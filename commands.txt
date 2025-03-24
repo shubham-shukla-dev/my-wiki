@@ -1,0 +1,9 @@
+Communication System
+Signal and System
+Control System
+C, C++, UNIX, PERL -> basics and commands
+Data Structures -> linked list, binary trees (all kind of trees), 
+SQL basics and queries, 
+OS, OOPS, DBMS, Computer Networks,
+Distributed Process,
+HR interview

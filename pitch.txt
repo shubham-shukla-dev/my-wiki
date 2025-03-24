@@ -1,0 +1,20 @@
+Good evening sir, good evening ma'am
+I'm Shubham and with me is Ankit. So our project title is "Algotrading in derivatives" and we are doing this project under Manoj Thakur sir. 
+
+So first we will recap of the topic and then will explain what changes we have done this time and will explain the environment that we have made this time and result that we have got and what we are going to do in the coming month.
+
+So first thing is derivatives, derivatives are those instruments which derives it's property from the underlying assets like the 10 rupee note derive it's property from central bank in a similar manner coin derives it's property from the intrinsic metal it has.
+
+In a similar manner financial derivatives derives it's property mainly from the underlying stocks and we are using options derivatives. In options basically we give a premium to person to buy or sell a stock in future at current price by our knowledge that either stock price will go up or go down. Just here is a leverage that you have choice to buy or not so it is not compulsory for you to buy/sell stock so you loss would be of premium only.
+
+Now when we give premium for buying then it will be said as call option and when we will give premium for selling then it would be said as put option.
+
+Greek letters are mathematical expression which gives us insights about options like say velocity, acceleration etc.
+
+Now financial portfolio is your financial detail about everything like stocks, your bank account and others as the tree represents.
+
+Now for our portfolio we have taken 30 different stocks from major sector like banking, IT etc.
+
+Indicators are nothing just they indicate or give clues to help you make your decisions. A simple example can be of litmus paper which help us determining the acidic or basic strength of the given solution.
+
+Here we are using 7 very effective and standard indicator 
