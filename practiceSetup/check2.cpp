@@ -32,12 +32,8 @@ void start_code()
 }
 
 
-void solve()
-{
-    int k = 5;
-    int n = 0;
-
-    while(k>=n && n>=0)cout<<n++<<" ";
+void solve(){
+    
 }
 
 

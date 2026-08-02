@@ -39,7 +39,7 @@ template <class T> void _print(pr_q <T> st) {cerr << "[ "; while(!st.empty()) {_
 
 void start_code()
 {
-    ios::ios_base::sync_with_stdio(0); 
+    ios::ios_base::sync_with_stdio(0);
     cin.tie(0); cout.tie(0);
 
     #ifndef ONLINE_JUDGE
@@ -57,9 +57,8 @@ typedef tree<int, null_type, less<int>, rb_tree_tag, tree_order_statistics_node_
 
 class main2
 {
-    public : 
+    public :
     void solve();
-    // need not to destruct the shared_ptr
     ~main2(){};
 };
 
@@ -76,13 +75,51 @@ int32_t main()
 }
 
 bool comp(const pair<int, int>& lhs, const pair<int, int>& rhs) {
-    return lhs.first < rhs.first; // Only consider the first value for comparison
+    return lhs.first < rhs.first;
 }
+
+int searchInRage(int &low, int &high, vector<int> &arr, int &key) {
+        while(low <= high) {
+            int mid = (low + high) / 2;
+            
+            if(arr[mid] == key) return mid;
+            else if(arr[mid] < key) low = mid + 1;
+            else high = mid - 1;
+        }
+        
+        return -1;
+    }
+    
+    int search(vector<int>& arr, int key) {
+        // Code Here
+        int pivot = -1;
+        int start = 0;
+        int n = arr.size() - 1;
+        int low = 0, high = arr.size() - 1;
+        
+        int first = arr[0], last = arr[n];
+        
+        while(low <= high) {
+            int mid = (low + high) >> 1;
+            
+            if(arr[mid] >= first) {
+                low = mid + 1;
+            } else if(arr[mid] <= last) {
+                high = mid - 1;
+            }
+        }
+        
+        int idx = searchInRage(start, high, arr, key);
+        int idx2 = searchInRage(low, n, arr, key);
+        
+        if(idx != -1) return idx;
+        if(idx2 != -1) return idx2;
+        return -1;
+    }
 
 void main2 :: solve()
 {
-    int n1;
-    cin >> n1;
-
-    cout << n1 << endl;
+    int n, k; cin >> n >> k;
+    vi arr(n); f(i, 0, n) cin >> arr[i];
+    cout << "answer is : " << search(arr, k) << endl;
 }

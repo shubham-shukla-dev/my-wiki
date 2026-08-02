@@ -115,7 +115,7 @@ int main()
 
     int bit = 0;
     while((1 << bit) < maxi)bit ++;
-    bit --;3
+    bit --;
 
     TrieNode* root = getNode();
     f(i, 0, n)

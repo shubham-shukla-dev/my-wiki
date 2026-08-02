@@ -1,4 +1,4 @@
-driver := g++
+driver := g++-15
 # driverFlags := -std=c++11 -Wall
 
 # Define the default target
