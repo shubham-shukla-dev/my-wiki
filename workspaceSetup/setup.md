@@ -39,6 +39,7 @@
 | Category | Item                         | Brand       | Model | Specifications                                                                 |
 | -------- | ---------------------------- | ----------- | ----- | ------------------------------------------------------------------------------ |
 | Chair    | Amaze Medium Back Mesh Chair | Featherlite | Amaze | Grey, Mesh Back, Fabric Seat, Self-Calibrating Multilock Mechanism, Nylon Base |
+| Work Desk     | Customized desk(160cm * 75cm * 75cm) | N/A    | Unknown            | light wood and white mica with strong ply with a drawer and two open box above drawer(10 year warranty)                    |
 
 ## Home
 
@@ -81,6 +82,7 @@
 
 | Category        | Item                                  | Brand        | Model                                | Specifications                                                                               |
 | --------------- | ------------------------------------- | ------------ | ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Work Desk     | Customized desk(160cm * 75cm * 75cm) | N/A    | Unknown            | light wood and white mica with strong ply with a drawer and two open box above drawer(10 year warranty)                    |
 | Adapter         | 3-Pin Power Adapter                   | Havells      | Unknown                              | White/Red, 6A/16A, 240 V                                                                     |
 | Cable Organizer | Silicone Cable Organizer Straps       | Hian         | Unknown                              | Silicone, Multicolor, Set of 7                                                               |
 | Cable Organizer | Magnetic Cable Organizer Clips        | Spellwish    | Unknown                              | Black, 9-piece, Magnetic, Adhesive                                                           |
