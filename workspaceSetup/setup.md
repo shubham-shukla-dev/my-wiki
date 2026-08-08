@@ -44,7 +44,6 @@
 
 | Category      | Item                               | Brand     | Model    | Specifications                                           |
 | ------------- | ---------------------------------- | --------- | -------- | -------------------------------------------------------- |
-| Bedsheet      | Fitted Bedsheet with Pillow Covers | SEM B GRA | Unknown  | Ivory, Cotton, Queen 66 × 72 in, 600 TC, 2 Pillow Covers |
 | Mobile Holder | Wall Mounted Mobile Holder         | Prolet    | White-P3 | White, Pack of 3, Wall Mount                             |
 | Tape          | Double Sided Nano Tape             | Zulaxy    | Unknown  | Transparent, Acrylic, 3 m                                |
 
