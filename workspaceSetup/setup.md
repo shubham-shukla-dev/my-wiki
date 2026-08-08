@@ -4,7 +4,6 @@
 
 | Category | Item                             | Brand        | Model      | Specifications                                                                           |
 | -------- | -------------------------------- | ------------ | ---------- | ---------------------------------------------------------------------------------------- |
-| Watch    | Daniel Klein Men's Premium Watch | DANIEL KLEIN | DK11599-55 | Analog, Quartz, White round dial, Black leather strap, 45 mm case, 30 m water resistance |
 
 ## Computer Accessories
 
