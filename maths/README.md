@@ -1,14 +1,12 @@
-# JEE Mathematics Roadmap
+# Mathematics Roadmap
 
-> A structured roadmap to master **JEE Main & Advanced Mathematics**.
+> Following JEE Roadmap.
 
 ---
 
 ## 🎯 Goal
 
-This repository is a personal study tracker designed to build a strong mathematical foundation from beginner to advanced level.
-
-The roadmap follows a logical learning sequence instead of simply following the textbook order.
+> Revision and all time notes for future.
 
 ---
 
@@ -89,10 +87,8 @@ For every chapter:
 
 1. Watch the lecture.
 2. Prepare notes.
-3. Solve all lecture illustrations.
-4. Complete Cengage exercises.
-5. Solve JEE Main & Advanced PYQs.
-6. Revise before moving to the next chapter.
+3. Solve: Class and JEE Main & Advanced PYQs.
+4. Revise before moving to the next chapter.
 
 ---
 
@@ -109,17 +105,6 @@ For every chapter:
 
 ---
 
-# Rules
-
-- Stay consistent with one teacher.
-- Never skip solved examples.
-- Focus on concepts before speed.
-- Complete one chapter before starting the next.
-- Revise regularly.
-- Keep notes concise and organized.
-
----
-
 # Progress
 
 - [ ] Foundation
@@ -130,7 +115,5 @@ For every chapter:
 - [ ] Vector & 3D
 
 ---
-
-## Philosophy
 
 > *Thanks Maths ❤️*
