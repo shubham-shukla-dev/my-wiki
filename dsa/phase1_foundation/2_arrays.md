@@ -53,9 +53,9 @@ Array
 | - | ---------------------------------------------------------------- | ----------------------- |
 | ✓ | Move Zeroes — **LC 283**                                         | Two Pointers            |
 | ✓ | Rotate Array — **LC 189**                                        | Reversal                |
-| ☐ | Remove Duplicates from Sorted Array — **LC 26**                  | Slow/Fast Pointer       |
-| ☐ | Sort Colors — **LC 75**                                          | Dutch National Flag     |
-| ☐ | Two Sum — **LC 1**                                               | Hashing                 |
+| ✓ | Remove Duplicates from Sorted Array — **LC 26**                  | Slow/Fast Pointer       |
+| ✓ | Sort Colors — **LC 75**                                          | Dutch National Flag     |
+| ✓ | Two Sum — **LC 1**                                               | Hashing                 |
 | ☐ | Contains Duplicate — **LC 217**                                  | Hashing                 |
 | ☐ | Majority Element — **LC 169**                                    | Boyer-Moore             |
 | ☐ | Subarray Sum Equals K — **LC 560**                               | Prefix Sum + HashMap    |
