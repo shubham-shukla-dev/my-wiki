@@ -56,12 +56,12 @@ Array
 | ✓ | Remove Duplicates from Sorted Array — **LC 26**                  | Slow/Fast Pointer       |
 | ✓ | Sort Colors — **LC 75**                                          | Dutch National Flag     |
 | ✓ | Two Sum — **LC 1**                                               | Hashing                 |
-| ☐ | Contains Duplicate — **LC 217**                                  | Hashing                 |
-| ☐ | Majority Element — **LC 169**                                    | Boyer-Moore             |
-| ☐ | Subarray Sum Equals K — **LC 560**                               | Prefix Sum + HashMap    |
-| ☐ | Range Sum Query - Immutable — **LC 303**                         | Prefix Sum              |
-| ☐ | Product of Array Except Self — **LC 238**                        | Prefix/Suffix           |
-| ☐ | Two Sum II - Input Array Is Sorted — **LC 167**                  | Two Pointers            |
+| ✓ | Contains Duplicate — **LC 217**                                  | Hashing                 |
+| ✓ | Majority Element — **LC 169**                                    | Boyer-Moore             |
+| ✓ | Subarray Sum Equals K — **LC 560**                               | Prefix Sum + HashMap    |
+| ✓ | Range Sum Query - Immutable — **LC 303**                         | Prefix Sum              |
+| ✓ | Product of Array Except Self — **LC 238**                        | Prefix/Suffix           |
+| ✓ | Two Sum II - Input Array Is Sorted — **LC 167**                  | Two Pointers            |
 | ☐ | Container With Most Water — **LC 11**                            | Two Pointers            |
 | ☐ | 3Sum — **LC 15**                                                 | Sorting + Two Pointers  |
 | ☐ | Maximum Average Subarray I — **LC 643**                          | Fixed Sliding Window    |
