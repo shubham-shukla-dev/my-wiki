@@ -15,7 +15,17 @@ void inputOutputTemplate()
 }
 
 void startCode(){
-    
+    for(int i = 0; i < 26; i ++) {
+
+        cout << "<!-- Page break before the image -->" << endl << "<div style=\"page-break-after: always;\"></div>" << endl;
+
+        cout << "<div style=\"display: flex; justify-content: center; align-items: center; min-height: 80%;\">" << endl;
+        cout << " " << "<img src=\"source/" << (char) ('A' + i) << ".jpeg\" alt=\"Centered Image\" style=\"max-width: 80%; height: auto;\">" << endl;
+
+        cout << "</div>" << endl;
+
+        cout << "<!-- Page break after the image -->" << endl << "<div style=\"page-break-after: always;\"></div>" << endl;
+    }
 }
 
 int main()

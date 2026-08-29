@@ -1,3 +1,234 @@
-answer is : 7
-answer is : 1
-answer is : 5
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/A.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/B.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/C.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/D.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/E.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/F.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/G.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/H.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/I.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/J.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/K.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/L.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/M.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/N.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/O.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/P.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/Q.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/R.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/S.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/T.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/U.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/V.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/W.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/X.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/Y.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
+<!-- Page break before the image -->
+<div style="page-break-after: always;"></div>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80%;">
+ <img src="source/Z.jpeg" alt="Centered Image" style="max-width: 80%; height: auto;">
+</div>
+<!-- Page break after the image -->
+<div style="page-break-after: always;"></div>
+
+
