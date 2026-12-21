@@ -12,6 +12,18 @@ export const complexityTopic: DsaTopic = {
   summary:
     'Big-O, Ω, Θ notations, loop-counting instincts, mathematical amortized analysis proofs, Master Theorem recurrences, and bit manipulation fundamentals.',
   heroTagline: 'Count the real work — never guess growth rates blindly.',
+  workedExample: {
+    title: 'Finding a Name in a Phone Book (O(n) vs O(log n))',
+    analogy: 'Imagine looking up "Rahul" in a 1,000-page sorted phone book. Reading page 1, 2, 3… takes up to 1,000 flips (O(n)). Opening the middle page and throwing away the half that can’t contain "Rahul" finds him in at most 10 flips (O(log₂ 1000))!',
+    input: 'n = 1,000 sorted entries (search for "Rahul")',
+    steps: [
+      'Linear scan checks 1 entry per flip → worst case 1,000 steps = O(n).',
+      'Binary search cuts remaining pages in half: 1000 → 500 → 250 → 125 → 63 → 32 → 16 → 8 → 4 → 2 → 1.',
+      'Even if the book grows 1,000× bigger (n = 1,000,000), binary search only needs ~20 flips instead of 1,000,000!',
+    ],
+    output: 'Linear: 1,000 ops  vs  Binary Search: ~10 ops',
+    whyItClicks: 'Big-O measures how fast steps grow when input doubles — halving beats scanning dramatically as n gets big.',
+  },
   prerequisites: ['Basic loops & recursion', 'Logarithms & geometric series'],
   coreIdeas: [
     'Big-O (upper), Big-Ω (lower), Big-Θ (tight)',
@@ -116,13 +128,6 @@ export const complexityTopic: DsaTopic = {
 // n <= 2*10^5   -> O(n log n)         (Sorting / Heap / SegTree / BS)
 // n <= 10^6     -> O(n)               (Two Pointers / HashMap / Kadane)
 // n <= 10^18    -> O(log n) or O(1)   (Binary Search / Math / Bitwise)`,
-      templatePython: `# Rule of thumb for interview constraints:
-# n <= 20       -> O(2^n) / O(n!)      Backtracking, bitmask DP
-# n <= 500      -> O(n^3)              Floyd-Warshall, 3-loop DP
-# n <= 5,000    -> O(n^2)              Pair comparisons, 2D DP
-# n <= 2e5      -> O(n log n)          Sort, heap, divide & conquer
-# n <= 1e6      -> O(n)                Two pointers, sliding window, hash
-# n <= 1e18     -> O(log n) / O(1)     Binary search, math formulas`,
       flowOverview: 'Follow this 4-step pipeline whenever evaluating any function in an interview.',
       flowSteps: [
         {
@@ -205,21 +210,6 @@ int l = 0;
 for (int r = 0; r < n; r++) {
     while (l <= r && windowInvalid()) l++;
 }`,
-      templatePython: `# 1. O(log n) — halving / doubling
-i = 1
-while i <= n:
-    i *= 2
-
-# 2. O(n log n) — harmonic series
-for i in range(1, n + 1):
-    for j in range(i, n + 1, i):
-        pass
-
-# 3. O(n) — monotonic sliding window
-l = 0
-for r in range(n):
-    while l <= r and window_invalid():
-        l += 1`,
       flowOverview: 'Compare how growth rates diverge as input jumps from 10 to 10,000.',
       flowSteps: [
         { step: 1, title: 'O(1) Constant', state: '1 op', input: 'n = 10⁴', output: '1 step', detail: 'Array index access, bitwise mask, hash table lookup.', complexity: 'O(1)', intensity: 12 },
@@ -239,7 +229,7 @@ for r in range(n):
       intuition:
         'Amortized analysis does NOT make a resize cheap. A single push_back() resize still costs O(n). Instead, it proves that doubling makes resizes exponentially rare (only O(log n) of them across n inserts), and their total copy sum is 1 + 2 + 4 + … + n < 2n = O(n), so cost per insert is O(1).',
       whenToUse: [
-        'Dynamic array (std::vector / Python list) push_back / append with geometric growth.',
+        'Dynamic array (std::vector) push_back with geometric capacity doubling.',
         'Queue implemented with two stacks (each item transfers stack1 → stack2 at most once).',
         'Binary counter increments (bit k flips once every 2^k steps).',
         'Hash table resizing and DSU (Union-Find) with path compression + union by rank: O(α(n)).',
@@ -275,20 +265,6 @@ struct MyQueue {
         return val;
     }
 };`,
-      templatePython: `# Queue using two stacks — O(1) amortized per operation
-class MyQueue:
-    def __init__(self):
-        self.inp = []
-        self.out = []
-
-    def push(self, x: int) -> None:
-        self.inp.append(x)
-
-    def pop(self) -> int:
-        if not self.out:
-            while self.inp:
-                self.out.append(self.inp.pop())
-        return self.out.pop()`,
       flowOverview: 'Watch how geometric doubling accumulates cheap inserts and absorbs rare copy spikes.',
       flowSteps: [
         { step: 1, title: 'Normal Insert (cap=1..8)', state: 'Free slot', input: 'push_back(x)', output: 'Cost = 1', detail: 'Most insertions write directly into the next open cell in O(1) time.', complexity: 'O(1)', intensity: 18 },
@@ -335,11 +311,6 @@ class MyQueue:
 
 // Build Heap? No, tree traversal: T(n) = 2*T(n/2) + O(1)
 //   log_2(2) = 1 -> n^1 > 1          [Case 1] -> O(n)`,
-      templatePython: `# T(n) = a * T(n/b) + f(n)
-# Compare f(n) with n ** log_b(a):
-#   Binary Search: T(n) = 1*T(n/2) + O(1)  -> Case 2 -> O(log n)
-#   Merge Sort:    T(n) = 2*T(n/2) + O(n)  -> Case 2 -> O(n log n)
-#   DFS on tree:   T(n) = 2*T(n/2) + O(1)  -> Case 1 -> O(n)`,
       flowOverview: 'Resolve divide-and-conquer recurrences in three crisp checks.',
       flowSteps: [
         { step: 1, title: 'Extract a, b, f(n)', state: 'a≥1, b>1', input: 'T(n) = 2T(n/2) + n', output: 'a=2, b=2, f(n)=n', detail: 'a is subproblem count, b is shrink factor, f(n) is split/merge cost per call.', complexity: 'Setup', intensity: 25 },
@@ -369,7 +340,7 @@ class MyQueue:
         'n & -n isolates the rightmost 1-bit (used inside Fenwick Trees!).',
       ],
       pitfalls: [
-        'Operator precedence trap: == binds tighter than & in C++/Python! Always wrap `(n & 1) == 0`.',
+        'Operator precedence trap: == binds tighter than & in C++! Always wrap `(n & 1) == 0`.',
         'Signed overflow when shifting `1 << 31` on 32-bit int; use `1LL << k` for 64-bit masks.',
         'Forgetting `n > 0` check in Power of Two (0 and negatives fail!).',
       ],
@@ -383,13 +354,6 @@ class MyQueue:
 // Clear lowest set bit:    n = n & (n - 1)
 // Isolate lowest set bit:  n & (-n)
 // Power of two check:      n > 0 && (n & (n - 1)) == 0`,
-      templatePython: `# Check k-th bit:         (n >> k) & 1
-# Set k-th bit:           n | (1 << k)
-# Clear k-th bit:         n & ~(1 << k)
-# Toggle k-th bit:        n ^ (1 << k)
-# Clear lowest set bit:   n &= n - 1
-# Isolate lowest set bit: n & -n
-# Power of two check:     n > 0 and (n & (n - 1)) == 0`,
       flowOverview: 'Watch Brian Kernighan’s trick clear only the set bits of n = 13 (1101₂).',
       flowSteps: [
         { step: 1, title: 'Start n = 13 (1101₂)', state: 'count = 0', input: 'n = 1101₂', output: 'n-1 = 1100₂', detail: 'Subtracting 1 flips the rightmost 1-bit and all trailing 0s.', complexity: 'Iter 1', intensity: 90 },
@@ -425,8 +389,6 @@ class MyQueue:
       spaceComplexity: 'O(1) vs O(n)',
       codeCpp: `// Common Big-O growth ordering:
 // O(1) < O(log n) < O(sqrt(n)) < O(n) < O(n log n) < O(n^2) < O(2^n) < O(n!)`,
-      codePython: `# Growth ordering from fastest to slowest:
-# O(1) < O(log n) < O(sqrt(n)) < O(n) < O(n log n) < O(n^2) < O(2^n) < O(n!)`,
     },
     {
       id: 'loop-complexity-analysis',
@@ -455,16 +417,6 @@ for (int i = 1; i <= n; i *= 2) work();
 // (b) O(n log n) — Harmonic sum
 for (int i = 1; i <= n; i++)
     for (int j = i; j <= n; j += i) work();`,
-      codePython: `# (a) O(log n)
-i = 1
-while i <= n:
-    work()
-    i *= 2
-
-# (b) O(n log n) — Harmonic sum
-for i in range(1, n + 1):
-    for j in range(i, n + 1, i):
-        work()`,
     },
     {
       id: 'dynamic-array-amortized',
@@ -493,11 +445,6 @@ for i in range(1, n + 1):
 // Number of resizes        -> O(log n)
 // Total resize copy work   -> O(n)
 // Amortized cost / insert  -> O(1)`,
-      codePython: `# Doubling proof summary:
-# One resize cost          -> O(n)
-# Number of resizes        -> O(log n)
-# Total resize copy work   -> O(n)
-# Amortized cost / insert  -> O(1)`,
     },
     {
       id: 'count-set-bits',
@@ -535,12 +482,6 @@ public:
         return count;
     }
 };`,
-      codePython: `def hammingWeight(n: int) -> int:
-    count = 0
-    while n:
-        n &= n - 1
-        count += 1
-    return count`,
     },
     {
       id: 'power-of-two',
@@ -570,8 +511,6 @@ public:
       codeCpp: `bool isPowerOfTwo(int n) {
     return n > 0 && (n & (n - 1)) == 0;
 }`,
-      codePython: `def isPowerOfTwo(n: int) -> bool:
-    return n > 0 and (n & (n - 1)) == 0`,
     },
     {
       id: 'single-number',
@@ -603,11 +542,6 @@ public:
     for (int x : nums) ans ^= x;
     return ans;
 }`,
-      codePython: `def singleNumber(nums: list[int]) -> int:
-    ans = 0
-    for x in nums:
-        ans ^= x
-    return ans`,
     },
   ],
 };

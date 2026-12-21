@@ -12,6 +12,18 @@ export const arraysTopic: DsaTopic = {
   summary:
     'Master every core array pattern from your wiki roadmap: Hashing, Prefix/Suffix, Two Pointers, Sliding Window, Kadane, Binary Search, Greedy, Sorting+Scan, and Special In-Place Tricks.',
   heroTagline: 'Turn O(n²) brute-force scans into sharp O(n) or O(log n) invariants.',
+  workedExample: {
+    title: 'Why Remembering Past Values Beats Re-Scanning (Two Sum)',
+    analogy: 'Imagine checking a room of people to see who holds the matching ticket for `target = 9`. Brute force asks every person to talk to every other person (n² chats). Instead, keep a notepad (`unordered_map`): write down each ticket as you meet someone and check if their partner is already on the notepad!',
+    input: 'nums = [2, 7, 11, 15], target = 9',
+    steps: [
+      'Stand at index 0 (value 2): need `9 - 2 = 7`. Is 7 on the notepad? No → write `{2 → 0}`.',
+      'Stand at index 1 (value 7): need `9 - 7 = 2`. Is 2 on the notepad? YES, at index 0!',
+      'Stop immediately and return `{0, 1}` — only 2 checks total instead of checking every pair.',
+    ],
+    output: 'Indices {0, 1}  (nums[0] + nums[1] = 2 + 7 = 9)',
+    whyItClicks: 'Arrays shine when you pair a single linear pass with the right helper invariant (HashMap, Prefix Sum, Two Pointers, or Sliding Window).',
+  },
   prerequisites: ['Time & Space Complexity', 'Hash maps & sorting basics'],
   coreIdeas: [
     'Trade O(n) HashMap space for O(1) complement/prefix lookups',
@@ -156,12 +168,6 @@ for (int i = 0; i < (int)nums.size(); i++) {
     if (seen.count(need)) return {seen[need], i};
     seen[nums[i]] = i;
 }`,
-      templatePython: `seen = {}
-for i, x in enumerate(nums):
-    need = target - x
-    if need in seen:
-        return [seen[need], i]
-    seen[x] = i`,
       flowOverview: 'Single-pass lookup flow for nums = [2, 7, 11, 15], target = 9.',
       flowSteps: [
         { step: 1, title: 'Visit i=0 (val=2)', state: 'seen={}', input: 'need = 7', output: 'Miss → insert {2:0}', detail: 'Check before inserting so we never reuse index 0.', complexity: 'O(1)', intensity: 35 },
@@ -201,12 +207,6 @@ for (int x : nums) {
     if (freq.count(sum - k)) count += freq[sum - k];
     freq[sum]++;
 }`,
-      templatePython: `freq = {0: 1}
-prefix = count = 0
-for x in nums:
-    prefix += x
-    count += freq.get(prefix - k, 0)
-    freq[prefix] = freq.get(prefix, 0) + 1`,
       flowOverview: 'Watch how prefix sums accumulate and match `sum - k` for nums = [1, 1, 1], k = 2.',
       flowSteps: [
         { step: 1, title: 'Seed freq = {0: 1}', state: 'sum=0, ans=0', input: 'Empty prefix', output: 'freq[0]=1', detail: 'Represents the empty prefix before index 0.', complexity: 'Init', intensity: 20 },
@@ -254,23 +254,6 @@ while (l < r) {
     else if (sum < target) l++;
     else r--;
 }`,
-      templatePython: `# Same-direction (Slow/Fast)
-slow = 0
-for fast in range(len(nums)):
-    if keep(nums[fast]):
-        nums[slow], nums[fast] = nums[fast], nums[slow]
-        slow += 1
-
-# Opposite-direction (Sorted pair)
-l, r = 0, len(nums) - 1
-while l < r:
-    s = nums[l] + nums[r]
-    if s == target:
-        return [l + 1, r + 1]
-    elif s < target:
-        l += 1
-    else:
-        r -= 1`,
       flowOverview: 'Watch opposite pointers converge on nums = [2, 7, 11, 15], target = 9.',
       flowSteps: [
         { step: 1, title: 'Initialize l=0, r=3', state: '2 + 15 = 17', input: '17 > 9', output: 'Move r ← 2', detail: 'Because the array is sorted, any pair with 15 is too big — discard r.', complexity: 'O(1)', intensity: 82 },
@@ -319,15 +302,6 @@ for (int r = 0; r < (int)nums.size(); r++) {
         sum -= nums[l++];
     }
 }`,
-      templatePython: `# Variable shortest window with sum >= target (positive nums)
-l = s = 0
-ans = float('inf')
-for r, x in enumerate(nums):
-    s += x
-    while s >= target:
-        ans = min(ans, r - l + 1)
-        s -= nums[l]
-        l += 1`,
       flowOverview: 'Expand right to satisfy sum ≥ 7, shrink left to minimize length on [2, 3, 1, 2, 4, 3].',
       flowSteps: [
         { step: 1, title: 'Expand r=0..3', state: '[2,3,1,2]', input: 'sum = 8 ≥ 7', output: 'ans = 4', detail: 'Valid window reached with length 4.', complexity: 'Expand', intensity: 68 },
@@ -376,11 +350,6 @@ for (int i = 1; i < (int)nums.size(); i++) {
     best = max(best, curr);
 }
 return best;`,
-      templatePython: `curr = best = nums[0]
-for x in nums[1:]:
-    curr = max(x, curr + x)
-    best = max(best, curr)
-return best`,
       flowOverview: 'Track local-best (`curr`) vs global-best (`best`) on [-2, 1, -3, 4, -1, 2, 1, -5, 4].',
       flowSteps: [
         { step: 1, title: 'x = -2', state: 'curr=-2', input: 'init', output: 'best=-2', detail: 'Seed with first element to handle all-negative inputs.', complexity: 'i=0', intensity: 22 },
@@ -437,22 +406,6 @@ while (l <= r) {
     }
 }
 return -1;`,
-      templatePython: `l, r = 0, len(nums) - 1
-while l <= r:
-    mid = l + (r - l) // 2
-    if nums[mid] == target:
-        return mid
-    if nums[l] <= nums[mid]:
-        if nums[l] <= target < nums[mid]:
-            r = mid - 1
-        else:
-            l = mid + 1
-    else:
-        if nums[mid] < target <= nums[r]:
-            l = mid + 1
-        else:
-            r = mid - 1
-return -1`,
       flowOverview: 'Identify the sorted half and discard half the search space each iteration.',
       flowSteps: [
         { step: 1, title: 'Probe midpoint', state: 'mid = l+(r-l)/2', input: '[4,5,6,7,0,1,2]', output: 'nums[mid]=7', detail: 'Check if midpoint equals target.', complexity: 'O(1)', intensity: 55 },
@@ -497,12 +450,6 @@ for (int i = 0; i < (int)nums.size(); i++) {
     maxReach = max(maxReach, i + nums[i]);
 }
 return true;`,
-      templatePython: `max_reach = 0
-for i, jump in enumerate(nums):
-    if i > max_reach:
-        return False
-    max_reach = max(max_reach, i + jump)
-return True`,
       flowOverview: 'Expand farthest reach greedily on [2, 3, 1, 1, 4].',
       flowSteps: [
         { step: 1, title: 'i=0, jump=2', state: 'reach=2', input: '0 ≤ 0', output: 'maxReach=2', detail: 'Can jump to index 1 or 2.', complexity: 'i=0', intensity: 40 },
@@ -539,15 +486,6 @@ for (int i = 1; i < (int)intervals.size(); i++) {
     else prevEnd = intervals[i][1];
 }
 return removals;`,
-      templatePython: `intervals.sort(key=lambda x: x[1])
-removals = 0
-prev_end = intervals[0][1]
-for start, end in intervals[1:]:
-    if start < prev_end:
-        removals += 1
-    else:
-        prev_end = end
-return removals`,
       flowOverview: 'Sort by finish time, greedily keep earliest-finishing compatible intervals.',
       flowSteps: [
         { step: 1, title: 'Sort by end time', state: 'O(n log n)', input: 'Raw intervals', output: '[1,2],[2,3],[1,3],[3,4]', detail: 'Always finish as early as possible to maximize remaining timeline.', complexity: 'Sort', intensity: 60 },
@@ -595,18 +533,6 @@ for (int x : nums) {
     if (cnt == 0) cand = x;
     cnt += (x == cand) ? 1 : -1;
 }`,
-      templatePython: `# Dutch National Flag
-low = mid = 0
-high = len(nums) - 1
-while mid <= high:
-    if nums[mid] == 0:
-        nums[low], nums[mid] = nums[mid], nums[low]
-        low += 1; mid += 1
-    elif nums[mid] == 1:
-        mid += 1
-    else:
-        nums[mid], nums[high] = nums[high], nums[mid]
-        high -= 1`,
       flowOverview: '3-way invariant maintenance on [2, 0, 2, 1, 1, 0].',
       flowSteps: [
         { step: 1, title: 'mid=0 sees 2', state: 'low=0, mid=0, high=5', input: 'swap(0, 5)', output: '[0,0,2,1,1,2], high=4', detail: 'Do NOT advance mid because the swapped element (0) is unchecked.', complexity: 'Case 2', intensity: 72 },
@@ -663,12 +589,6 @@ while mid <= high:
         }
     }
 }`,
-      codePython: `def moveZeroes(nums: list[int]) -> None:
-    slow = 0
-    for i in range(len(nums)):
-        if nums[i] != 0:
-            nums[slow], nums[i] = nums[i], nums[slow]
-            slow += 1`,
       dryRunOverview: 'Trace slow/fast swap on [0, 1, 0, 3, 12].',
       dryRunSteps: [
         { step: 1, title: 'i=0 (0)', state: 'slow=0', input: '0 == 0', output: '[0,1,0,3,12]', detail: 'Skip zero; slow stays at 0.', complexity: 'skip', intensity: 25 },
@@ -721,16 +641,6 @@ while mid <= high:
     reverse(nums.begin(), nums.begin() + k);
     reverse(nums.begin() + k, nums.end());
 }`,
-      codePython: `def rotate(nums: list[int], k: int) -> None:
-    n = len(nums)
-    k %= n
-    def rev(l, r):
-        while l < r:
-            nums[l], nums[r] = nums[r], nums[l]
-            l += 1; r -= 1
-    rev(0, n - 1)
-    rev(0, k - 1)
-    rev(k, n - 1)`,
     },
     {
       id: 'remove-duplicates',
@@ -766,15 +676,6 @@ while mid <= high:
     }
     return slow + 1;
 }`,
-      codePython: `def removeDuplicates(nums: list[int]) -> int:
-    if not nums:
-        return 0
-    slow = 0
-    for fast in range(1, len(nums)):
-        if nums[fast] != nums[slow]:
-            slow += 1
-            nums[slow] = nums[fast]
-    return slow + 1`,
     },
     {
       id: 'sort-colors',
@@ -809,18 +710,6 @@ while mid <= high:
         else swap(nums[mid], nums[high--]);
     }
 }`,
-      codePython: `def sortColors(nums: list[int]) -> None:
-    low = mid = 0
-    high = len(nums) - 1
-    while mid <= high:
-        if nums[mid] == 0:
-            nums[low], nums[mid] = nums[mid], nums[low]
-            low += 1; mid += 1
-        elif nums[mid] == 1:
-            mid += 1
-        else:
-            nums[mid], nums[high] = nums[high], nums[mid]
-            high -= 1`,
     },
     {
       id: 'two-sum',
@@ -856,14 +745,6 @@ while mid <= high:
     }
     return {};
 }`,
-      codePython: `def twoSum(nums: list[int], target: int) -> list[int]:
-    seen = {}
-    for i, num in enumerate(nums):
-        comp = target - num
-        if comp in seen:
-            return [seen[comp], i]
-        seen[num] = i
-    return []`,
     },
     {
       id: 'contains-duplicate',
@@ -893,13 +774,6 @@ while mid <= high:
     }
     return false;
 }`,
-      codePython: `def containsDuplicate(nums: list[int]) -> bool:
-    seen = set()
-    for x in nums:
-        if x in seen:
-            return True
-        seen.add(x)
-    return False`,
     },
     {
       id: 'majority-element',
@@ -930,14 +804,6 @@ while mid <= high:
     }
     return cand;
 }`,
-      codePython: `def majorityElement(nums: list[int]) -> int:
-    cand = None
-    count = 0
-    for x in nums:
-        if count == 0:
-            cand = x
-        count += 1 if x == cand else -1
-    return cand`,
     },
     {
       id: 'subarray-sum-equals-k',
@@ -975,14 +841,6 @@ while mid <= high:
     }
     return count;
 }`,
-      codePython: `def subarraySum(nums: list[int], k: int) -> int:
-    freq = {0: 1}
-    prefix = count = 0
-    for x in nums:
-        prefix += x
-        count += freq.get(prefix - k, 0)
-        freq[prefix] = freq.get(prefix, 0) + 1
-    return count`,
     },
     {
       id: 'range-sum-query',
@@ -1016,14 +874,6 @@ public:
         return prefix[right + 1] - prefix[left];
     }
 };`,
-      codePython: `class NumArray:
-    def __init__(self, nums: list[int]):
-        self.prefix = [0] * (len(nums) + 1)
-        for i, x in enumerate(nums):
-            self.prefix[i + 1] = self.prefix[i] + x
-
-    def sumRange(self, left: int, right: int) -> int:
-        return self.prefix[right + 1] - self.prefix[left]`,
     },
     {
       id: 'product-except-self',
@@ -1055,18 +905,6 @@ public:
     for (int i = n - 1; i >= 0; i--) { out[i] *= right; right *= nums[i]; }
     return out;
 }`,
-      codePython: `def productExceptSelf(nums: list[int]) -> list[int]:
-    n = len(nums)
-    out = [1] * n
-    left = 1
-    for i in range(n):
-        out[i] = left
-        left *= nums[i]
-    right = 1
-    for i in range(n - 1, -1, -1):
-        out[i] *= right
-        right *= nums[i]
-    return out`,
     },
     {
       id: 'two-sum-ii',
@@ -1098,17 +936,6 @@ public:
     }
     return {};
 }`,
-      codePython: `def twoSum(numbers: list[int], target: int) -> list[int]:
-    l, r = 0, len(numbers) - 1
-    while l < r:
-        s = numbers[l] + numbers[r]
-        if s == target:
-            return [l + 1, r + 1]
-        elif s < target:
-            l += 1
-        else:
-            r -= 1
-    return []`,
     },
     {
       id: 'container-with-most-water',
@@ -1138,16 +965,6 @@ public:
     }
     return ans;
 }`,
-      codePython: `def maxArea(height: list[int]) -> int:
-    l, r = 0, len(height) - 1
-    ans = 0
-    while l < r:
-        ans = max(ans, min(height[l], height[r]) * (r - l))
-        if height[l] < height[r]:
-            l += 1
-        else:
-            r -= 1
-    return ans`,
     },
     {
       id: 'three-sum',
@@ -1188,25 +1005,6 @@ public:
     }
     return res;
 }`,
-      codePython: `def threeSum(nums: list[int]) -> list[list[int]]:
-    nums.sort()
-    res, n = [], len(nums)
-    for i in range(n - 2):
-        if i > 0 and nums[i] == nums[i - 1]:
-            continue
-        l, r = i + 1, n - 1
-        while l < r:
-            s = nums[i] + nums[l] + nums[r]
-            if s < 0:
-                l += 1
-            elif s > 0:
-                r -= 1
-            else:
-                res.append([nums[i], nums[l], nums[r]])
-                l += 1; r -= 1
-                while l < r and nums[l] == nums[l - 1]: l += 1
-                while l < r and nums[r] == nums[r + 1]: r -= 1
-    return res`,
     },
     {
       id: 'max-average-subarray',
@@ -1237,13 +1035,6 @@ public:
     }
     return (double)best / k;
 }`,
-      codePython: `def findMaxAverage(nums: list[int], k: int) -> float:
-    win = sum(nums[:k])
-    best = win
-    for i in range(k, len(nums)):
-        win += nums[i] - nums[i - k]
-        best = max(best, win)
-    return best / k`,
     },
     {
       id: 'longest-subarray-ones',
@@ -1275,17 +1066,6 @@ public:
     }
     return ans;
 }`,
-      codePython: `def longestSubarray(nums: list[int]) -> int:
-    l = zeros = ans = 0
-    for r, x in enumerate(nums):
-        if x == 0:
-            zeros += 1
-        while zeros > 1:
-            if nums[l] == 0:
-                zeros -= 1
-            l += 1
-        ans = max(ans, r - l)
-    return ans`,
     },
     {
       id: 'min-size-subarray-sum',
@@ -1318,16 +1098,6 @@ public:
     }
     return ans == INT_MAX ? 0 : ans;
 }`,
-      codePython: `def minSubArrayLen(target: int, nums: list[int]) -> int:
-    l = s = 0
-    ans = float('inf')
-    for r, x in enumerate(nums):
-        s += x
-        while s >= target:
-            ans = min(ans, r - l + 1)
-            s -= nums[l]
-            l += 1
-    return 0 if ans == float('inf') else ans`,
     },
     {
       id: 'maximum-subarray',
@@ -1356,12 +1126,6 @@ public:
     }
     return best;
 }`,
-      codePython: `def maxSubArray(nums: list[int]) -> int:
-    curr = best = nums[0]
-    for x in nums[1:]:
-        curr = max(x, curr + x)
-        best = max(best, curr)
-    return best`,
     },
     {
       id: 'maximum-product-subarray',
@@ -1393,15 +1157,6 @@ public:
     }
     return ans;
 }`,
-      codePython: `def maxProduct(nums: list[int]) -> int:
-    cur_max = cur_min = ans = nums[0]
-    for x in nums[1:]:
-        if x < 0:
-            cur_max, cur_min = cur_min, cur_max
-        cur_max = max(x, cur_max * x)
-        cur_min = min(x, cur_min * x)
-        ans = max(ans, cur_max)
-    return ans`,
     },
     {
       id: 'merge-sorted-array',
@@ -1429,14 +1184,6 @@ public:
         else a[k--] = b[j--];
     }
 }`,
-      codePython: `def merge(nums1: list[int], m: int, nums2: list[int], n: int) -> None:
-    i, j, k = m - 1, n - 1, m + n - 1
-    while j >= 0:
-        if i >= 0 and nums1[i] > nums2[j]:
-            nums1[k] = nums1[i]; i -= 1
-        else:
-            nums1[k] = nums2[j]; j -= 1
-        k -= 1`,
     },
     {
       id: 'non-overlapping-intervals',
@@ -1467,16 +1214,6 @@ public:
     }
     return drop;
 }`,
-      codePython: `def eraseOverlapIntervals(intervals: list[list[int]]) -> int:
-    intervals.sort(key=lambda x: x[1])
-    drop = 0
-    prev_end = intervals[0][1]
-    for s, e in intervals[1:]:
-        if s < prev_end:
-            drop += 1
-        else:
-            prev_end = e
-    return drop`,
     },
     {
       id: 'binary-search-classic',
@@ -1507,17 +1244,6 @@ public:
     }
     return -1;
 }`,
-      codePython: `def search(nums: list[int], target: int) -> int:
-    l, r = 0, len(nums) - 1
-    while l <= r:
-        m = l + (r - l) // 2
-        if nums[m] == target:
-            return m
-        if nums[m] < target:
-            l = m + 1
-        else:
-            r = m - 1
-    return -1`,
     },
     {
       id: 'search-rotated-sorted',
@@ -1553,19 +1279,6 @@ public:
     }
     return -1;
 }`,
-      codePython: `def search(nums: list[int], target: int) -> int:
-    l, r = 0, len(nums) - 1
-    while l <= r:
-        m = l + (r - l) // 2
-        if nums[m] == target:
-            return m
-        if nums[l] <= nums[m]:
-            if nums[l] <= target < nums[m]: r = m - 1
-            else: l = m + 1
-        else:
-            if nums[m] < target <= nums[r]: l = m + 1
-            else: r = m - 1
-    return -1`,
     },
     {
       id: 'find-min-rotated',
@@ -1595,15 +1308,6 @@ public:
     }
     return nums[l];
 }`,
-      codePython: `def findMin(nums: list[int]) -> int:
-    l, r = 0, len(nums) - 1
-    while l < r:
-        m = l + (r - l) // 2
-        if nums[m] > nums[r]:
-            l = m + 1
-        else:
-            r = m
-    return nums[l]`,
     },
     {
       id: 'best-time-stock',
@@ -1632,13 +1336,6 @@ public:
     }
     return best;
 }`,
-      codePython: `def maxProfit(prices: list[int]) -> int:
-    min_p = float('inf')
-    best = 0
-    for p in prices:
-        min_p = min(min_p, p)
-        best = max(best, p - min_p)
-    return best`,
     },
     {
       id: 'jump-game',
@@ -1667,13 +1364,6 @@ public:
     }
     return true;
 }`,
-      codePython: `def canJump(nums: list[int]) -> bool:
-    reach = 0
-    for i, jump in enumerate(nums):
-        if i > reach:
-            return False
-        reach = max(reach, i + jump)
-    return True`,
     },
     {
       id: 'next-permutation',
@@ -1704,17 +1394,6 @@ public:
     }
     reverse(nums.begin() + i + 1, nums.end());
 }`,
-      codePython: `def nextPermutation(nums: list[int]) -> None:
-    n = len(nums)
-    i = n - 2
-    while i >= 0 and nums[i] >= nums[i + 1]:
-        i -= 1
-    if i >= 0:
-        j = n - 1
-        while nums[j] <= nums[i]:
-            j -= 1
-        nums[i], nums[j] = nums[j], nums[i]
-    nums[i + 1:] = reversed(nums[i + 1:])`,
     },
     {
       id: 'trapping-rain-water',
@@ -1750,19 +1429,6 @@ public:
     }
     return water;
 }`,
-      codePython: `def trap(height: list[int]) -> int:
-    l, r = 0, len(height) - 1
-    left_max = right_max = water = 0
-    while l < r:
-        if height[l] <= height[r]:
-            left_max = max(left_max, height[l])
-            water += left_max - height[l]
-            l += 1
-        else:
-            right_max = max(right_max, height[r])
-            water += right_max - height[r]
-            r -= 1
-    return water`,
     },
     {
       id: 'kth-largest',
@@ -1793,14 +1459,6 @@ public:
     }
     return pq.top();
 }`,
-      codePython: `import heapq
-def findKthLargest(nums: list[int], k: int) -> int:
-    heap = []
-    for x in nums:
-        heapq.heappush(heap, x)
-        if len(heap) > k:
-            heapq.heappop(heap)
-    return heap[0]`,
     },
     {
       id: 'find-all-duplicates',
@@ -1830,15 +1488,6 @@ def findKthLargest(nums: list[int], k: int) -> int:
     }
     return res;
 }`,
-      codePython: `def findDuplicates(nums: list[int]) -> list[int]:
-    res = []
-    for x in nums:
-        idx = abs(x) - 1
-        if nums[idx] < 0:
-            res.append(abs(x))
-        else:
-            nums[idx] = -nums[idx]
-    return res`,
     },
     {
       id: 'set-mismatch',
@@ -1871,18 +1520,6 @@ def findKthLargest(nums: list[int], k: int) -> int:
     }
     return {dup, missing};
 }`,
-      codePython: `def findErrorNums(nums: list[int]) -> list[int]:
-    dup = missing = -1
-    for x in nums:
-        idx = abs(x) - 1
-        if nums[idx] < 0:
-            dup = abs(x)
-        else:
-            nums[idx] = -nums[idx]
-    for i, v in enumerate(nums):
-        if v > 0:
-            missing = i + 1
-    return [dup, missing]`,
     },
     {
       id: 'max-sum-circular-subarray',
@@ -1915,16 +1552,6 @@ def findKthLargest(nums: list[int], k: int) -> int:
     }
     return maxSum < 0 ? maxSum : max(maxSum, total - minSum);
 }`,
-      codePython: `def maxSubarraySumCircular(nums: list[int]) -> int:
-    total = cur_max = cur_min = 0
-    max_sum = min_sum = nums[0]
-    for x in nums:
-        total += x
-        cur_max = max(x, cur_max + x)
-        max_sum = max(max_sum, cur_max)
-        cur_min = min(x, cur_min + x)
-        min_sum = min(min_sum, cur_min)
-    return max_sum if max_sum < 0 else max(max_sum, total - min_sum)`,
     },
   ],
 };

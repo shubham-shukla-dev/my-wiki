@@ -260,16 +260,15 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
           <ArrayPointerVisualizer id={`q-av-${question.id}`} trace={question.arrayTrace} />
         )}
 
-        {(question.codeCpp || question.codePython) && (
+        {question.codeCpp && (
           <div class="dsa-accordion" id={`solution-acc-${question.id}`}>
             <details open>
-              <summary>Optimal Solution Code (C++ / Python)</summary>
+              <summary>Optimal C++ Solution</summary>
               <div class="bg-[var(--bg)] p-3.5">
                 <CodeTabs
                   id={`q-code-${question.id}`}
                   title={question.title}
                   cpp={question.codeCpp}
-                  python={question.codePython}
                 />
               </div>
             </details>

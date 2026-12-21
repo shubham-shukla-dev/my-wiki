@@ -20,28 +20,4 @@ export const SITE_META = {
   subtitle: 'Understanding & Practice Wiki',
   owner: 'Shubham Shukla',
   portfolioUrl: 'https://shubham-shukla-dev.github.io/chronicles/',
-  email: 'shubh.tan.shukla.2002@gmail.com',
 } as const;
-
-export const SOCIAL_PROFILES = [
-  {
-    id: 'github',
-    label: 'GitHub',
-    href: 'https://github.com/shubham-shukla-dev',
-  },
-  {
-    id: 'linkedin',
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/shukla-shubh',
-  },
-  {
-    id: 'codeforces',
-    label: 'Codeforces',
-    href: 'https://codeforces.com/profile/Avyukt',
-  },
-  {
-    id: 'gfg',
-    label: 'GFG',
-    href: 'https://www.geeksforgeeks.org/profile/shubham_shukla?tab=activity',
-  },
-] as const;

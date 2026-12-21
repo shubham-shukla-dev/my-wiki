@@ -47,6 +47,15 @@ export interface ArrayTrace {
   frames: ArrayTraceFrame[];
 }
 
+export interface WorkedExample {
+  title: string;
+  analogy: string;
+  input: string;
+  steps: string[];
+  output: string;
+  whyItClicks: string;
+}
+
 export interface LogicPage {
   slug: string;
   title: string;
@@ -59,8 +68,7 @@ export interface LogicPage {
   timeComplexity: string;
   spaceComplexity: string;
   templateTitle?: string;
-  templateCpp?: string;
-  templatePython?: string;
+  templateCpp: string;
   flowOverview: string;
   flowSteps: FlowStep[];
   arrayTrace?: ArrayTrace;
@@ -94,8 +102,7 @@ export interface DsaQuestion {
   keyTakeaway: string;
   timeComplexity: string;
   spaceComplexity: string;
-  codeCpp?: string;
-  codePython?: string;
+  codeCpp: string;
   dryRunOverview?: string;
   dryRunSteps?: FlowStep[];
   arrayTrace?: ArrayTrace;
@@ -112,6 +119,7 @@ export interface DsaTopic {
   order: number;
   summary: string;
   heroTagline: string;
+  workedExample: WorkedExample;
   prerequisites: string[];
   coreIdeas: string[];
   conceptMap: {

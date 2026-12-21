@@ -1,7 +1,6 @@
 ---
-import ProfileIcon from '../ui/ProfileIcon.astro';
 import SectionIcon from '../ui/SectionIcon.astro';
-import { SITE_META, SOCIAL_PROFILES } from '../../data/siteLinks';
+import { SITE_META } from '../../data/siteLinks';
 
 const year = new Date().getFullYear();
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
@@ -40,12 +39,6 @@ const linkClass =
         <SectionIcon name="portfolio" class="h-4 w-4 shrink-0" />
         <span>Portfolio ↗</span>
       </a>
-      {SOCIAL_PROFILES.map((profile) => (
-        <a href={profile.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
-          <ProfileIcon id={profile.id} class="h-4 w-4 shrink-0" />
-          <span>{profile.label}</span>
-        </a>
-      ))}
       <span class="pl-1 text-xs">© {year}</span>
     </div>
   </div>

@@ -12,6 +12,18 @@ export const roadmapTopics: DsaTopic[] = [
     order: 3,
     summary: 'String hashing, Rabin-Karp, KMP prefix function, Z-algorithm, Manacher, and Trie basics for fast pattern matching.',
     heroTagline: 'Avoid re-matching characters you have already verified.',
+    workedExample: {
+      title: 'How KMP Skips Useless Re-Checking',
+      analogy: 'Suppose you search for pattern "ABAB" inside "ABACABAB". After "ABA" matches and fails at "C", brute force goes all the way back to index 1. KMP remembers that the last "A" matches the first "A" (LPS), so it keeps moving forward without rewinding the text!',
+      input: 'haystack = "sadbutsad", needle = "sad"',
+      steps: [
+        'Build LPS for "sad": [0, 0, 0] (no repeated prefix/suffix).',
+        'Match s==s, a==a, d==d at indices 0, 1, 2 → full match of length 3!',
+        'Return start index: 2 - 3 + 1 = 0 in O(n + m) time.',
+      ],
+      output: '0 (first occurrence starts at index 0)',
+      whyItClicks: 'Text pointer `i` never moves backward — every mismatch reuses the matching prefix you already paid to check.',
+    },
     prerequisites: ['Arrays', 'Sliding Window'],
     coreIdeas: ['Rolling Hash (Rabin-Karp)', 'KMP LPS / Prefix Function', 'Z-Array matching', 'Frequency array of 26 chars'],
     conceptMap: {
@@ -32,7 +44,7 @@ export const roadmapTopics: DsaTopic[] = [
         title: 'String Hashing & Rabin-Karp',
         subtitle: 'Polynomial Rolling Hash',
         summary: 'Map substrings to integers mod M so equality checks run in O(1) after O(n) precomputation.',
-        intuition: 'Treat a string like a base-P number (e.g. P=31, M=10⁹+7). Dropping the left char and appending the right char updates the hash in O(1).',
+        intuition: 'Treat a string like a base-P number (e.g. P=31, M=10⁹+9). Dropping the left char and appending the right char updates the hash in O(1).',
         whenToUse: ['Multiple substring equality checks', 'Finding duplicate substrings of length k', 'Pattern search with rolling hash'],
         keyInvariants: ['Use two independent hashes (double hashing) in CP to virtually eliminate collisions.'],
         pitfalls: ['Negative modulo results: always add + M before % M.'],
@@ -40,12 +52,16 @@ export const roadmapTopics: DsaTopic[] = [
         spaceComplexity: 'O(n)',
         templateTitle: 'Prefix Hash Setup',
         templateCpp: `const long long P = 31, M = 1e9 + 9;
+int n = s.size();
 vector<long long> h(n + 1, 0), p(n + 1, 1);
 for (int i = 0; i < n; i++) {
     h[i + 1] = (h[i] * P + (s[i] - 'a' + 1)) % M;
     p[i + 1] = (p[i] * P) % M;
 }
-// Substring [l, r) hash: (h[r] - h[l] * p[r-l] % M + M) % M`,
+// Hash of substring s[l..r) in O(1):
+auto subHash = [&](int l, int r) {
+    return (h[r] - h[l] * p[r - l] % M + M) % M;
+};`,
         flowOverview: 'Precompute prefix hashes once, then query any substring slice in O(1).',
         flowSteps: [
           { step: 1, title: 'Choose Base P & Mod M', state: 'P=31, M=1e9+9', input: 'alphabet', output: 'power table p[]', detail: 'Pick prime base larger than alphabet size.', complexity: 'Setup', intensity: 30 },
@@ -93,6 +109,8 @@ for (int i = 0; i < n; i++) {
         logicSlug: 'kmp-algorithm',
         summary: 'Match needle inside haystack in guaranteed O(n + m) time using KMP LPS fallback.',
         problemStatement: 'Return the index of the first occurrence of needle in haystack, or -1 if needle is not part of haystack.',
+        exampleInput: 'haystack = "sadbutsad", needle = "sad"',
+        exampleOutput: '0',
         hints: ['Precompute LPS array on needle.', 'Never move the haystack index i backward on mismatch.'],
         approaches: [
           { name: 'Sliding Comparison', tag: 'Brute', time: 'O(n·m)', space: 'O(1)', explanation: 'Compare needle at every starting offset.' },
@@ -101,25 +119,26 @@ for (int i = 0; i < n; i++) {
         keyTakeaway: 'KMP guarantees linear worst-case time even on repetitive strings like "aaaaab".',
         timeComplexity: 'O(n + m)',
         spaceComplexity: 'O(m)',
-        codePython: `def strStr(haystack: str, needle: str) -> int:
-    m = len(needle)
-    lps = [0] * m
-    length = 0
-    for i in range(1, m):
-        while length and needle[i] != needle[length]:
-            length = lps[length - 1]
-        if needle[i] == needle[length]:
-            length += 1
-            lps[i] = length
-    j = 0
-    for i, ch in enumerate(haystack):
-        while j and ch != needle[j]:
-            j = lps[j - 1]
-        if ch == needle[j]:
-            j += 1
-            if j == m:
-                return i - m + 1
-    return -1`,
+        codeCpp: `int strStr(string haystack, string needle) {
+    int n = haystack.size(), m = needle.size();
+    vector<int> lps(m, 0);
+    for (int i = 1, len = 0; i < m; ) {
+        if (needle[i] == needle[len]) lps[i++] = ++len;
+        else if (len) len = lps[len - 1];
+        else lps[i++] = 0;
+    }
+    for (int i = 0, j = 0; i < n; ) {
+        if (haystack[i] == needle[j]) {
+            i++; j++;
+            if (j == m) return i - m;
+        } else if (j) {
+            j = lps[j - 1];
+        } else {
+            i++;
+        }
+    }
+    return -1;
+}`,
       },
     ],
   },
@@ -134,6 +153,18 @@ for (int i = 0; i < n; i++) {
     order: 4,
     summary: 'Comparison vs non-comparison sorts: Merge, Quick, Heap, Counting, Radix, stability, and in-place properties.',
     heroTagline: 'Know when stability, O(1) space, or linear bucket bounds matter.',
+    workedExample: {
+      title: 'Merge Sort — Divide Until Trivial, Then Zip Together',
+      analogy: 'Sorting 8 messy exam papers is hard. Splitting them into pairs of 1 paper makes each pile already sorted! Then repeatedly zip two sorted piles together by always picking the smaller top paper.',
+      input: 'nums = [5, 2, 3, 1]',
+      steps: [
+        'Split in half: [5, 2] and [3, 1]. Split again: [5], [2], [3], [1].',
+        'Merge pairs: [5]+[2] → [2, 5] and [3]+[1] → [1, 3].',
+        'Final merge: pick min(2,1)=1, min(2,3)=2, min(5,3)=3, then 5 → [1, 2, 3, 5].',
+      ],
+      output: '[1, 2, 3, 5]',
+      whyItClicks: 'log₂(n) split levels × O(n) merge work per level guarantees O(n log n) even on worst-case reversed arrays.',
+    },
     prerequisites: ['Time & Space Complexity'],
     coreIdeas: ['Stable vs Unstable', 'In-place vs Out-of-place', 'Ω(n log n) comparison lower bound', 'Counting/Radix beat n log n on bounded keys'],
     conceptMap: {
@@ -184,24 +215,31 @@ for (int i = 0; i < n; i++) {
         logicSlug: 'merge-sort',
         summary: 'Sort without built-in sort functions in guaranteed O(n log n).',
         problemStatement: 'Given an array of integers nums, sort the array in ascending order with O(n log n) worst-case time complexity.',
+        exampleInput: 'nums = [5, 2, 3, 1]',
+        exampleOutput: '[1, 2, 3, 5]',
         hints: ['Use Merge Sort or Heap Sort (plain QuickSort can degrade to O(n²) on adversarial inputs).'],
         approaches: [{ name: 'Merge Sort', tag: 'Optimal', time: 'O(n log n)', space: 'O(n)', explanation: 'Stable and immune to worst-case pivot splits.' }],
         keyTakeaway: 'When worst-case O(n log n) is required, pick Merge Sort or Heap Sort.',
         timeComplexity: 'O(n log n)',
         spaceComplexity: 'O(n)',
-        codePython: `def sortArray(nums: list[int]) -> list[int]:
-    if len(nums) <= 1:
-        return nums
-    mid = len(nums) // 2
-    left = sortArray(nums[:mid])
-    right = sortArray(nums[mid:])
-    res, i, j = [], 0, 0
-    while i < len(left) and j < len(right):
-        if left[i] <= right[j]:
-            res.append(left[i]); i += 1
-        else:
-            res.append(right[j]); j += 1
-    return res + left[i:] + right[j:]`,
+        codeCpp: `void mergeSort(vector<int>& a, int l, int r) {
+    if (l >= r) return;
+    int m = l + (r - l) / 2;
+    mergeSort(a, l, m);
+    mergeSort(a, m + 1, r);
+    vector<int> tmp;
+    int i = l, j = m + 1;
+    while (i <= m && j <= r)
+        tmp.push_back(a[i] <= a[j] ? a[i++] : a[j++]);
+    while (i <= m) tmp.push_back(a[i++]);
+    while (j <= r) tmp.push_back(a[j++]);
+    for (int k = 0; k < (int)tmp.size(); k++) a[l + k] = tmp[k];
+}
+
+vector<int> sortArray(vector<int>& nums) {
+    mergeSort(nums, 0, (int)nums.size() - 1);
+    return nums;
+}`,
       },
     ],
   },
@@ -216,6 +254,20 @@ for (int i = 0; i < n; i++) {
     order: 5,
     summary: 'LIFO matching, Min Stack, expression evaluation, and the powerhouse Monotonic Stack pattern.',
     heroTagline: 'Whenever you wait for the "next greater/smaller" element, think Monotonic Stack.',
+    workedExample: {
+      title: 'Waiting for a Warmer Day (Daily Temperatures)',
+      analogy: 'Think of colder days standing in a line (a stack) waiting for a warmer day. The moment a hot day arrives, every colder day at the top of the stack gets its answer immediately and sits down!',
+      input: 'temperatures = [73, 74, 75, 71, 69, 72]',
+      steps: [
+        'Day 0 (73°): push index 0.',
+        'Day 1 (74°): warmer than 73°! Pop 0 → wait = 1 - 0 = 1 day. Push 1.',
+        'Day 2 (75°): warmer than 74°! Pop 1 → wait = 2 - 1 = 1 day. Push 2.',
+        'Days 3 (71°) and 4 (69°): both cooler than top → push 3, then 4.',
+        'Day 5 (72°): pops 4 (wait 1) and pops 3 (wait 2). Push 5.',
+      ],
+      output: '[1, 1, 0, 2, 1, 0]',
+      whyItClicks: 'Every day is pushed ONCE and popped at most ONCE — total work across the whole loop is O(n), never O(n²).',
+    },
     prerequisites: ['Arrays'],
     coreIdeas: ['Monotonic increasing/decreasing stack', 'Store indices, not just values', 'Each element pushed & popped at most once → O(n)'],
     conceptMap: {
@@ -241,7 +293,7 @@ for (int i = 0; i < n; i++) {
         templateCpp: `vector<int> nextGreater(vector<int>& a) {
     int n = a.size();
     vector<int> ans(n, -1);
-    stack<int> st; // decreasing values
+    stack<int> st; // indices with decreasing values
     for (int i = 0; i < n; i++) {
         while (!st.empty() && a[i] > a[st.top()]) {
             ans[st.top()] = i - st.top(); // or a[i]
@@ -269,20 +321,27 @@ for (int i = 0; i < n; i++) {
         logicSlug: 'monotonic-stack',
         summary: 'Find how many days until a warmer temperature for every index using a decreasing monotonic stack.',
         problemStatement: 'Given daily temperatures, return an array answer where answer[i] is the number of days you must wait after day i for a warmer temperature.',
+        exampleInput: 'temperatures = [73, 74, 75, 71, 69, 72, 76, 73]',
+        exampleOutput: '[1, 1, 4, 2, 1, 1, 0, 0]',
         hints: ['Store indices of unresolved days on a decreasing stack.', 'When temps[i] > temps[st.top()], pop and record i - prevIdx.'],
         approaches: [{ name: 'Monotonic Decreasing Stack', tag: 'Optimal', time: 'O(n)', space: 'O(n)', explanation: 'Each day enters and leaves the stack at most once.' }],
         keyTakeaway: 'Distance to next greater element is just `i - popped_index`.',
         timeComplexity: 'O(n)',
         spaceComplexity: 'O(n)',
-        codePython: `def dailyTemperatures(temperatures: list[int]) -> list[int]:
-    ans = [0] * len(temperatures)
-    st = []
-    for i, t in enumerate(temperatures):
-        while st and t > temperatures[st[-1]]:
-            prev = st.pop()
-            ans[prev] = i - prev
-        st.append(i)
-    return ans`,
+        codeCpp: `vector<int> dailyTemperatures(vector<int>& temps) {
+    int n = temps.size();
+    vector<int> ans(n, 0);
+    stack<int> st;
+    for (int i = 0; i < n; i++) {
+        while (!st.empty() && temps[i] > temps[st.top()]) {
+            int prev = st.top();
+            st.pop();
+            ans[prev] = i - prev;
+        }
+        st.push(i);
+    }
+    return ans;
+}`,
       },
     ],
   },
@@ -297,6 +356,18 @@ for (int i = 0; i < n; i++) {
     order: 6,
     summary: 'FIFO processing, circular queues, double-ended queues, and Monotonic Deque for O(n) sliding window max.',
     heroTagline: 'Pop dominated elements from the back, expired indices from the front.',
+    workedExample: {
+      title: 'Sliding Window Maximum With a VIP Deque',
+      analogy: 'Imagine picking the tallest person visible through a 3-person moving window. If someone taller walks in on the right, any shorter person still inside the window can NEVER be the tallest again — ask them to leave from the back immediately!',
+      input: 'nums = [1, 3, -1, -3, 5], k = 3',
+      steps: [
+        'Window [1, 3, -1]: 3 kicks out 1 → deque holds indices for [3, -1]. Max = 3.',
+        'Window [3, -1, -3]: -3 enters behind -1 → deque [3, -1, -3]. Max = 3.',
+        'Window [-1, -3, 5]: 3 expired off the front; 5 kicks out -3 & -1! Max = 5.',
+      ],
+      output: '[3, 3, 5]',
+      whyItClicks: 'Front always holds the winner in O(1), and every index enters/exits the deque at most once → strict O(n).',
+    },
     prerequisites: ['Stack', 'Sliding Window'],
     coreIdeas: ['Monotonic Deque maintains window max/min at front()', 'Circular buffer uses modulo arithmetic'],
     conceptMap: {
@@ -345,23 +416,24 @@ for (int i = 0; i < (int)nums.size(); i++) {
         logicSlug: 'monotonic-queue',
         summary: 'Compute maximum of every window of size k in strict O(n) using a monotonic deque.',
         problemStatement: 'Return the max sliding window for each contiguous subarray of length k.',
+        exampleInput: 'nums = [1, 3, -1, -3, 5, 3, 6, 7], k = 3',
+        exampleOutput: '[3, 3, 5, 5, 6, 7]',
         hints: ['Keep indices in a deque sorted by descending value.', 'Expire front if <= i-k; pop back while value <= nums[i].'],
         approaches: [{ name: 'Monotonic Deque', tag: 'Optimal', time: 'O(n)', space: 'O(k)', explanation: 'Front always exposes the current window max.' }],
         keyTakeaway: 'Monotonic deque beats Heap (O(n log k)) by dropping the log factor.',
         timeComplexity: 'O(n)',
         spaceComplexity: 'O(k)',
-        codePython: `from collections import deque
-def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
-    dq, ans = deque(), []
-    for i, x in enumerate(nums):
-        if dq and dq[0] <= i - k:
-            dq.popleft()
-        while dq and nums[dq[-1]] <= x:
-            dq.pop()
-        dq.append(i)
-        if i >= k - 1:
-            ans.append(nums[dq[0]])
-    return ans`,
+        codeCpp: `vector<int> maxSlidingWindow(vector<int>& nums, int k) {
+    deque<int> dq;
+    vector<int> ans;
+    for (int i = 0; i < (int)nums.size(); i++) {
+        if (!dq.empty() && dq.front() <= i - k) dq.pop_front();
+        while (!dq.empty() && nums[dq.back()] <= nums[i]) dq.pop_back();
+        dq.push_back(i);
+        if (i >= k - 1) ans.push_back(nums[dq.front()]);
+    }
+    return ans;
+}`,
       },
     ],
   },
@@ -376,6 +448,19 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
     order: 7,
     summary: 'Dummy head nodes, in-place reversal, Floyd’s fast/slow pointers, merging k lists, and LRU Cache design.',
     heroTagline: 'A dummy head + clean pointer rewiring prevents 90% of null bugs.',
+    workedExample: {
+      title: 'Two Runners on a Circular Track (Floyd’s Cycle Check)',
+      analogy: 'Put a slow jogger (+1 step) and a fast runner (+2 steps) on a path. If the path ends at a dead end, the fast runner hits null first. If the path loops back into a circle, the fast runner laps and catches the slow jogger inside the loop!',
+      input: '3 → 2 → 0 → -4 → (loops back to 2)',
+      steps: [
+        'Start both at head (3): slow=3, fast=3.',
+        'Step 1: slow moves to 2, fast moves to 0.',
+        'Step 2: slow moves to 0, fast loops through -4 to 2.',
+        'Step 3: slow moves to -4, fast moves to -4 → COLLISION! Cycle proven.',
+      ],
+      output: 'true (cycle detected in O(1) extra space)',
+      whyItClicks: 'Because fast gains exactly +1 node per turn inside a loop, it can never skip past slow!',
+    },
     prerequisites: ['Two Pointers'],
     coreIdeas: ['Dummy sentinel eliminates head edge cases', 'Fast (2×) & Slow (1×) detect cycles & midpoints', 'Save `next` before rewiring pointers'],
     conceptMap: {
@@ -398,13 +483,15 @@ def maxSlidingWindow(nums: list[int], k: int) -> list[int]:
         timeComplexity: 'O(n)',
         spaceComplexity: 'O(1)',
         templateTitle: 'Floyd Cycle Detection',
-        templateCpp: `ListNode *slow = head, *fast = head;
-while (fast && fast->next) {
-    slow = slow->next;
-    fast = fast->next->next;
-    if (slow == fast) return true;
-}
-return false;`,
+        templateCpp: `bool hasCycle(ListNode* head) {
+    ListNode *slow = head, *fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) return true;
+    }
+    return false;
+}`,
         flowOverview: 'Differential speed guarantees meeting inside any cycle without a visited set.',
         flowSteps: [
           { step: 1, title: 'Step 1× and 2×', state: 'gap shrinks by 1', input: 'slow, fast', output: 'advance', detail: 'Both walk forward until null or collision.', complexity: 'O(n)', intensity: 60 },
@@ -423,19 +510,22 @@ return false;`,
         logicSlug: 'fast-slow-pointers',
         summary: 'Detect whether a singly linked list contains a cycle in O(1) extra space.',
         problemStatement: 'Given head of a linked list, return true if there is a cycle in the linked list.',
+        exampleInput: 'head = [3, 2, 0, -4], pos = 1',
+        exampleOutput: 'true',
         hints: ['Use slow (+1) and fast (+2) pointers.', 'If fast reaches null, no cycle exists.'],
         approaches: [{ name: 'Floyd’s Tortoise & Hare', tag: 'Optimal', time: 'O(n)', space: 'O(1)', explanation: 'Fast catches slow iff a cycle exists.' }],
         keyTakeaway: 'Relative speed of +1 prevents fast from ever jumping over slow.',
         timeComplexity: 'O(n)',
         spaceComplexity: 'O(1)',
-        codePython: `def hasCycle(head) -> bool:
-    slow = fast = head
-    while fast and fast.next:
-        slow = slow.next
-        fast = fast.next.next
-        if slow is fast:
-            return True
-    return False`,
+        codeCpp: `bool hasCycle(ListNode* head) {
+    ListNode *slow = head, *fast = head;
+    while (fast && fast->next) {
+        slow = slow->next;
+        fast = fast->next->next;
+        if (slow == fast) return true;
+    }
+    return false;
+}`,
       },
     ],
   },
@@ -450,6 +540,19 @@ return false;`,
     order: 8,
     summary: 'Frequency counting, grouping keys (anagrams), longest consecutive sequences, and prefix+hash combos.',
     heroTagline: 'Whenever lookup dominates your runtime, ask: what should I index by?',
+    workedExample: {
+      title: 'Longest Consecutive Sequence Without Sorting',
+      analogy: 'Imagine shuffled numbered playing cards on a table. To count the longest straight without sorting, ONLY start counting from cards whose left neighbor (x − 1) is missing — so you never recount the middle of a run!',
+      input: 'nums = [100, 4, 200, 1, 3, 2]',
+      steps: [
+        'Drop all values into an `unordered_set`: {1, 2, 3, 4, 100, 200}.',
+        'Check 4: is 3 in the set? Yes → skip! Same for 3 and 2.',
+        'Check 1: is 0 in the set? NO → start counting: 1 → 2 → 3 → 4 (length 4)!',
+        'Check 100 & 200: both length 1.',
+      ],
+      output: '4 (sequence [1, 2, 3, 4])',
+      whyItClicks: 'Skipping non-roots ensures every number is scanned at most twice → strict O(n) instead of O(n log n) sorting.',
+    },
     prerequisites: ['Arrays'],
     coreIdeas: ['Canonical keys for grouping', 'O(1) set membership for streak starts', 'Frequency maps for bijections'],
     conceptMap: {
@@ -499,21 +602,25 @@ for (int x : s) {
         logicSlug: 'hash-streak-pattern',
         summary: 'Find the longest consecutive integer streak in O(n) without sorting.',
         problemStatement: 'Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence in O(n) time.',
+        exampleInput: 'nums = [100, 4, 200, 1, 3, 2]',
+        exampleOutput: '4',
         hints: ['Put all numbers into a HashSet.', 'Only count upward from x when (x - 1) is NOT in the set.'],
         approaches: [{ name: 'HashSet Sequence Roots', tag: 'Optimal', time: 'O(n)', space: 'O(n)', explanation: 'Each integer visited at most twice.' }],
         keyTakeaway: 'Checking `!set.count(x - 1)` turns an apparent O(n²) loop into strict O(n).',
         timeComplexity: 'O(n)',
         spaceComplexity: 'O(n)',
-        codePython: `def longestConsecutive(nums: list[int]) -> int:
-    s = set(nums)
-    best = 0
-    for x in s:
-        if x - 1 not in s:
-            cur = x
-            while cur + 1 in s:
-                cur += 1
-            best = max(best, cur - x + 1)
-    return best`,
+        codeCpp: `int longestConsecutive(vector<int>& nums) {
+    unordered_set<int> s(nums.begin(), nums.end());
+    int best = 0;
+    for (int x : s) {
+        if (!s.count(x - 1)) {
+            int cur = x;
+            while (s.count(cur + 1)) cur++;
+            best = max(best, cur - x + 1);
+        }
+    }
+    return best;
+}`,
       },
     ],
   },
@@ -528,6 +635,18 @@ for (int x : s) {
     order: 9,
     summary: 'Min/Max Heaps, Top-K streaming queries, Merge K Sorted Lists, Two-Heap Median, and greedy scheduling.',
     heroTagline: 'Maintain the running top-k or extremum in O(log k) per update.',
+    workedExample: {
+      title: 'Why Top-K Largest Uses a MIN-Heap',
+      analogy: 'You run a VIP club that holds only k = 2 highest-scoring players. You don’t need to know the #1 player to kick someone out — you always need the LOWEST scorer currently inside so you know who loses their seat when a stronger player walks in!',
+      input: 'nums = [1, 1, 1, 2, 2, 3], k = 2',
+      steps: [
+        'Count frequencies: {1: 3, 2: 2, 3: 1}.',
+        'Push (3, 1) and (2, 2) into min-heap of size 2 → weakest on top is (2, 2).',
+        'Push (1, 3): heap size hits 3 → pop weakest (1, 3)!',
+      ],
+      output: '[1, 2] (top 2 most frequent)',
+      whyItClicks: 'Capping the min-heap at size k keeps every push/pop at O(log k) instead of sorting everything in O(n log n).',
+    },
     prerequisites: ['Arrays'],
     coreIdeas: ['Min-heap of size k for K Largest (counter-intuitive!)', 'Two heaps (max-left, min-right) for running median'],
     conceptMap: {
@@ -546,14 +665,14 @@ for (int x : s) {
         intuition: 'To guard the VIP room of top-k largest elements, you need instant access to the weakest member inside so you know who to kick out first — that is a MIN-heap!',
         whenToUse: ['Top K Frequent / K Closest / Kth Largest', 'Merge K Sorted Lists', 'Find Median from Data Stream'],
         keyInvariants: ['Keep heap size ≤ k for O(n log k) time instead of O(n log n).'],
-        pitfalls: ['Python `heapq` is min-only — negate values to simulate a max-heap.'],
+        pitfalls: ['Default C++ `priority_queue<int>` is a MAX-heap — pass `greater<>` for a MIN-heap!'],
         timeComplexity: 'O(n log k)',
         spaceComplexity: 'O(k)',
         templateTitle: 'Min-Heap Top-K',
-        templateCpp: `priority_queue<int, vector<int>, greater<int>> pq;
+        templateCpp: `priority_queue<int, vector<int>, greater<int>> pq; // min-heap
 for (int x : nums) {
     pq.push(x);
-    if ((int)pq.size() > k) pq.pop();
+    if ((int)pq.size() > k) pq.pop(); // evict weakest
 }`,
         flowOverview: 'Evict smallest element whenever heap exceeds k.',
         flowSteps: [
@@ -571,18 +690,32 @@ for (int x : nums) {
         difficulty: 'Medium',
         pattern: 'Heap / Top-K',
         logicSlug: 'top-k-pattern',
-        summary: 'Return the k most frequent elements in O(n log k) with a min-heap (or O(n) via bucket sort).',
+        summary: 'Return the k most frequent elements in O(n log k) using a C++ min-heap.',
         problemStatement: 'Given an integer array nums and integer k, return the k most frequent elements.',
-        hints: ['Count frequencies with a hashmap first.', 'Maintain a min-heap of (freq, val) capped at size k.'],
+        exampleInput: 'nums = [1, 1, 1, 2, 2, 3], k = 2',
+        exampleOutput: '[1, 2]',
+        hints: ['Count frequencies with an unordered_map first.', 'Maintain a min-heap of {freq, val} capped at size k.'],
         approaches: [{ name: 'Frequency Map + Min-Heap', tag: 'Optimal', time: 'O(n log k)', space: 'O(n)', explanation: 'Evict least frequent item whenever heap exceeds k.' }],
         keyTakeaway: 'For k largest, use a MIN-heap; for k smallest, use a MAX-heap.',
         timeComplexity: 'O(n log k)',
         spaceComplexity: 'O(n)',
-        codePython: `import heapq
-from collections import Counter
-def topKFrequent(nums: list[int], k: int) -> list[int]:
-    freq = Counter(nums)
-    return [val for val, _ in heapq.nlargest(k, freq.items(), key=lambda x: x[1])]`,
+        codeCpp: `vector<int> topKFrequent(vector<int>& nums, int k) {
+    unordered_map<int, int> freq;
+    for (int x : nums) freq[x]++;
+
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
+    for (auto& [val, cnt] : freq) {
+        pq.push({cnt, val});
+        if ((int)pq.size() > k) pq.pop();
+    }
+
+    vector<int> res;
+    while (!pq.empty()) {
+        res.push_back(pq.top().second);
+        pq.pop();
+    }
+    return res;
+}`,
       },
     ],
   },
@@ -597,6 +730,18 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
     order: 10,
     summary: 'DFS traversals (pre/in/post), BFS level-order, diameter, LCA, tree views, boundary, and serialization.',
     heroTagline: 'Decide what each subtree returns up, and what state you pass down.',
+    workedExample: {
+      title: 'Finding the Meeting Point in a Family Tree (LCA)',
+      analogy: 'Ask every person in a family tree: "Does p or q appear somewhere below you?" If your LEFT child says "yes, I found p" and your RIGHT child says "yes, I found q", then YOU are the exact split point where both branches meet — the Lowest Common Ancestor!',
+      input: 'Root = 3, children 5 (left) and 1 (right), p = 5, q = 1',
+      steps: [
+        'Node 3 asks left child (5): returns node 5 immediately!',
+        'Node 3 asks right child (1): returns node 1 immediately!',
+        'Both left AND right returned non-null → node 3 returns itself!',
+      ],
+      output: 'Node 3 (LCA of 5 and 1)',
+      whyItClicks: 'Post-order DFS solves bottom-up tree problems cleanly in one single pass.',
+    },
     prerequisites: ['Recursion', 'Queue'],
     coreIdeas: ['Post-order computes bottom-up subtree answers (height, diameter, LCA)', 'BFS queue handles level-order & views'],
     conceptMap: {
@@ -644,19 +789,20 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
         logicSlug: 'lca-and-diameter',
         summary: 'Find the lowest node having both p and q as descendants in a single post-order DFS.',
         problemStatement: 'Given a binary tree and two nodes p and q, find their lowest common ancestor (LCA).',
+        exampleInput: 'root = [3,5,1,6,2,0,8], p = 5, q = 1',
+        exampleOutput: '3',
         hints: ['Recurse left and right; return root if root is null, p, or q.', 'If both left and right return non-null, root is the LCA.'],
         approaches: [{ name: 'Post-Order DFS', tag: 'Optimal', time: 'O(n)', space: 'O(h)', explanation: 'Single clean traversal returning matched nodes upward.' }],
         keyTakeaway: 'When p is an ancestor of q, early returning `p` automatically handles it.',
         timeComplexity: 'O(n)',
         spaceComplexity: 'O(h)',
-        codePython: `def lowestCommonAncestor(root, p, q):
-    if not root or root is p or root is q:
-        return root
-    left = lowestCommonAncestor(root.left, p, q)
-    right = lowestCommonAncestor(root.right, p, q)
-    if left and right:
-        return root
-    return left or right`,
+        codeCpp: `TreeNode* lowestCommonAncestor(TreeNode* root, TreeNode* p, TreeNode* q) {
+    if (!root || root == p || root == q) return root;
+    TreeNode* left = lowestCommonAncestor(root->left, p, q);
+    TreeNode* right = lowestCommonAncestor(root->right, p, q);
+    if (left && right) return root;
+    return left ? left : right;
+}`,
       },
     ],
   },
@@ -671,6 +817,18 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
     order: 11,
     summary: 'Search, insert, delete, validate BST with bounds, kth smallest via inorder, and successor/predecessor.',
     heroTagline: 'Inorder traversal of a valid BST is strictly sorted.',
+    workedExample: {
+      title: 'Why Checking Only Parent vs Child Fails BST Validation',
+      analogy: 'Every node in a BST inherits a strict "allowed number range" `(lo, hi)` from ALL ancestors above it — like a hallway getting narrower at each turn.',
+      input: 'Root=5, left=1, right=4 (with children 3 and 6)',
+      steps: [
+        'Start at 5 with range (-∞, +∞) → valid!',
+        'Go left to 1 with range (-∞, 5) → valid.',
+        'Go right to 4 with range (5, +∞) → FAIL! 4 is not strictly greater than 5.',
+      ],
+      output: 'false (not a valid BST)',
+      whyItClicks: 'Passing `(lo, hi)` downward catches sneaky deep violations in one clean DFS.',
+    },
     prerequisites: ['Binary Tree'],
     coreIdeas: ['Pass (minBound, maxBound) when validating BST', 'Inorder traversal yields sorted order'],
     conceptMap: {
@@ -696,7 +854,8 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
         templateCpp: `bool valid(TreeNode* node, long long lo, long long hi) {
     if (!node) return true;
     if (node->val <= lo || node->val >= hi) return false;
-    return valid(node->left, lo, node->val) && valid(node->right, node->val, hi);
+    return valid(node->left, lo, node->val) &&
+           valid(node->right, node->val, hi);
 }`,
         flowOverview: 'Tighten the allowed interval on every left/right step.',
         flowSteps: [
@@ -716,17 +875,23 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
         logicSlug: 'bst-invariant',
         summary: 'Ensure every node satisfies global ancestor min/max bounds.',
         problemStatement: 'Given the root of a binary tree, determine if it is a valid binary search tree (BST).',
-        hints: ['Pass (lo, hi) down from (-inf, +inf).', 'Going left updates hi = node.val; going right updates lo = node.val.'],
+        exampleInput: 'root = [5, 1, 4, null, null, 3, 6]',
+        exampleOutput: 'false',
+        hints: ['Pass (lo, hi) down from (LLONG_MIN, LLONG_MAX).', 'Going left updates hi = node->val; going right updates lo = node->val.'],
         approaches: [{ name: 'Bound Propagation DFS', tag: 'Optimal', time: 'O(n)', space: 'O(h)', explanation: 'Enforces strict global ordering at every node.' }],
         keyTakeaway: 'Local parent-child checks are NOT enough to validate a BST.',
         timeComplexity: 'O(n)',
         spaceComplexity: 'O(h)',
-        codePython: `def isValidBST(root, lo=float('-inf'), hi=float('inf')) -> bool:
-    if not root:
-        return True
-    if not (lo < root.val < hi):
-        return False
-    return isValidBST(root.left, lo, root.val) and isValidBST(root.right, root.val, hi)`,
+        codeCpp: `bool helper(TreeNode* root, long long lo, long long hi) {
+    if (!root) return true;
+    if (root->val <= lo || root->val >= hi) return false;
+    return helper(root->left, lo, root->val) &&
+           helper(root->right, root->val, hi);
+}
+
+bool isValidBST(TreeNode* root) {
+    return helper(root, LLONG_MIN, LLONG_MAX);
+}`,
       },
     ],
   },
@@ -741,6 +906,18 @@ def topKFrequent(nums: list[int], k: int) -> list[int]:
     order: 12,
     summary: 'Lower/upper bound templates, rotated arrays, and Binary Search on Answer with monotonic feasibility predicates.',
     heroTagline: 'Whenever the answer forms [F, F, F, T, T, T], binary search the boundary.',
+    workedExample: {
+      title: 'Binary Search on Answer — Guessing Koko’s Minimum Speed',
+      analogy: 'Imagine testing shower temperatures from cold to hot until it feels warm enough. Instead of trying speed 1, 2, 3, 4… one by one, test the middle speed: if she finishes in time, try slower; if too slow, try faster!',
+      input: 'piles = [3, 6, 7, 11], h = 8 hours',
+      steps: [
+        'Speed range is [1..11]. Try mid = 6: hours = 1+1+2+2 = 6 ≤ 8 → WORKS! Try slower (hi = 6).',
+        'Try mid = 3: hours = 1+2+3+4 = 10 > 8 → TOO SLOW! Try faster (lo = 4).',
+        'Try mid = 4: hours = 1+2+2+3 = 8 ≤ 8 → WORKS! Answer converges to lo = hi = 4.',
+      ],
+      output: '4 bananas / hour',
+      whyItClicks: 'Even without a sorted input array, ANY yes/no feasibility function `canDo(mid)` unlocks O(log range) speed.',
+    },
     prerequisites: ['Arrays'],
     coreIdeas: ['Monotonic predicate ok(mid)', 'Minimize maximum / maximize minimum', 'Overflow-safe mid = l + (r - l) / 2'],
     conceptMap: {
@@ -788,21 +965,24 @@ return lo;`,
         logicSlug: 'binary-search-answer',
         summary: 'Binary search minimum eating speed k where ceil(pile / k) hours ≤ h.',
         problemStatement: 'Return the minimum integer eating speed k such that Koko can eat all banana piles within h hours.',
-        hints: ['Search range is [1, max(piles)].', 'Ceiling division is `(p + k - 1) // k`.'],
+        exampleInput: 'piles = [3, 6, 7, 11], h = 8',
+        exampleOutput: '4',
+        hints: ['Search range is [1, max(piles)].', 'Ceiling division in C++ is `(p + k - 1) / k`.'],
         approaches: [{ name: 'Binary Search on Speed', tag: 'Optimal', time: 'O(n log M)', space: 'O(1)', explanation: 'Feasibility is strictly monotonic in k.' }],
         keyTakeaway: 'Phrase the question as "can I do it with budget X?" to unlock BS on Answer.',
         timeComplexity: 'O(n log M)',
         spaceComplexity: 'O(1)',
-        codePython: `def minEatingSpeed(piles: list[int], h: int) -> int:
-    lo, hi = 1, max(piles)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        hours = sum((p + mid - 1) // mid for p in piles)
-        if hours <= h:
-            hi = mid
-        else:
-            lo = mid + 1
-    return lo`,
+        codeCpp: `int minEatingSpeed(vector<int>& piles, int h) {
+    int lo = 1, hi = *max_element(piles.begin(), piles.end());
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        long long hours = 0;
+        for (int p : piles) hours += (p + mid - 1) / mid;
+        if (hours <= h) hi = mid;
+        else lo = mid + 1;
+    }
+    return lo;
+}`,
       },
     ],
   },
@@ -817,6 +997,18 @@ return lo;`,
     order: 13,
     summary: 'BFS/DFS components, Kahn’s Topological Sort, Dijkstra/Bellman-Ford/Floyd-Warshall, Prim/Kruskal MST, bridges & SCC.',
     heroTagline: 'Model relationships as vertices & edges — then pick the right traversal.',
+    workedExample: {
+      title: 'Unlocking Courses With Kahn’s Topological Sort',
+      analogy: 'Think of prerequisites like locked quests in a video game. Count how many prerequisites each course needs (`indegree`). Start taking every course with 0 prerequisites — each finished course unlocks the next ones!',
+      input: 'numCourses = 2, prerequisites = [[1, 0]]  (take 0 before 1)',
+      steps: [
+        'Build directed edge 0 → 1. Indegrees: course 0 has 0, course 1 has 1.',
+        'Queue starts with [0]. Pop 0 (taken = 1) and decrement indegree[1] from 1 → 0!',
+        'Now course 1 is unlocked! Push and pop 1 (taken = 2). All 2 courses completed!',
+      ],
+      output: 'true (no cycle; valid order: 0 → 1)',
+      whyItClicks: 'If a cycle exists (0 needs 1 AND 1 needs 0), nobody hits indegree 0 so `taken < numCourses` catches it immediately!',
+    },
     prerequisites: ['Queue & Deque', 'Heap / PQ', 'Recursion'],
     coreIdeas: ['BFS finds unweighted shortest path', 'Kahn’s indegree queue solves DAG order & cycle detection', 'Dijkstra needs non-negative weights'],
     conceptMap: {
@@ -934,28 +1126,33 @@ while (!pq.empty()) {
         logicSlug: 'topological-sort',
         summary: 'Determine if all courses can be finished by checking whether the prerequisite graph is acyclic.',
         problemStatement: 'Given numCourses and prerequisite pairs [a, b] meaning b must be taken before a, return true if you can finish all courses.',
+        exampleInput: 'numCourses = 2, prerequisites = [[1, 0]]',
+        exampleOutput: 'true',
         hints: ['Build directed edge b → a and compute indegree[a].', 'Run Kahn’s BFS; return taken == numCourses.'],
         approaches: [{ name: 'Kahn’s Topological Sort', tag: 'Optimal', time: 'O(V+E)', space: 'O(V+E)', explanation: 'Cycle exists iff fewer than V nodes reach indegree 0.' }],
         keyTakeaway: 'Prerequisite ordering problems map straight to Kahn’s DAG cycle check.',
         timeComplexity: 'O(V + E)',
         spaceComplexity: 'O(V + E)',
-        codePython: `from collections import deque
-def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
-    adj = [[] for _ in range(numCourses)]
-    indeg = [0] * numCourses
-    for a, b in prerequisites:
-        adj[b].append(a)
-        indeg[a] += 1
-    q = deque(i for i in range(numCourses) if indeg[i] == 0)
-    taken = 0
-    while q:
-        u = q.popleft()
-        taken += 1
-        for v in adj[u]:
-            indeg[v] -= 1
-            if indeg[v] == 0:
-                q.append(v)
-    return taken == numCourses`,
+        codeCpp: `bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+    vector<vector<int>> adj(numCourses);
+    vector<int> indeg(numCourses, 0);
+    for (auto& e : prerequisites) {
+        adj[e[1]].push_back(e[0]);
+        indeg[e[0]]++;
+    }
+    queue<int> q;
+    for (int i = 0; i < numCourses; i++)
+        if (indeg[i] == 0) q.push(i);
+
+    int taken = 0;
+    while (!q.empty()) {
+        int u = q.front(); q.pop();
+        taken++;
+        for (int v : adj[u])
+            if (--indeg[v] == 0) q.push(v);
+    }
+    return taken == numCourses;
+}`,
       },
     ],
   },
@@ -970,6 +1167,18 @@ def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
     order: 14,
     summary: 'Decision trees, subsets, permutations, combination sum, N-Queens, and Sudoku Solver pruning.',
     heroTagline: 'Choose → Explore → Unchoose. Copy the snapshot at the base case.',
+    workedExample: {
+      title: 'Building Every Subset With Choose / Explore / Unchoose',
+      analogy: 'Think of walking down a hallway of decisions for each item: "Put it in my backpack, see what combinations follow, then take it back out before trying the next door."',
+      input: 'nums = [1, 2]',
+      steps: [
+        'Start empty: save [].',
+        'Choose 1 → save [1]. Recurse → choose 2 → save [1, 2]. Unchoose 2.',
+        'Unchoose 1. Move to start = 1 → choose 2 → save [2]. Unchoose 2.',
+      ],
+      output: '[[], [1], [1, 2], [2]] (all 2² = 4 subsets)',
+      whyItClicks: 'Mutating ONE shared `path` vector avoids copying arrays on every branch — just remember `pop_back()`!',
+    },
     prerequisites: ['Arrays', 'Time & Space Complexity'],
     coreIdeas: ['Explicit state restoration (pop_back)', 'Pruning invalid branches early', 'Pass `start` index for combinations to avoid duplicates'],
     conceptMap: {
@@ -988,7 +1197,7 @@ def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
         intuition: 'Instead of copying the array at every branch, mutate one `path` vector: push before recursing, pop immediately after.',
         whenToUse: ['Subsets, Permutations, Combination Sum', 'N-Queens, Word Search, Sudoku Solver'],
         keyInvariants: ['Undo EVERY mutation you made before the recursive call returns.'],
-        pitfalls: ['Pushing a reference to `path` instead of a copy into `res`.'],
+        pitfalls: ['Forgetting `path.pop_back()` leaks state into sibling branches.'],
         timeComplexity: 'O(2ⁿ) or O(n!) × work',
         spaceComplexity: 'O(n) recursion depth',
         templateTitle: 'Subsets Backtracking Template',
@@ -1002,8 +1211,8 @@ def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
 }`,
         flowOverview: 'Single shared path walks every subset leaf cleanly.',
         flowSteps: [
-          { step: 1, title: 'Choose', state: 'path.push(x)', input: 'branch i', output: 'extended path', detail: 'Commit to candidate i.', complexity: 'O(1)', intensity: 60 },
-          { step: 2, title: 'Explore & Unchoose', state: 'path.pop()', input: 'return', output: 'clean sibling state', detail: 'Restore state exactly as before entering branch i.', complexity: 'O(1)', intensity: 88 },
+          { step: 1, title: 'Choose', state: 'path.push_back(x)', input: 'branch i', output: 'extended path', detail: 'Commit to candidate i.', complexity: 'O(1)', intensity: 60 },
+          { step: 2, title: 'Explore & Unchoose', state: 'path.pop_back()', input: 'return', output: 'clean sibling state', detail: 'Restore state exactly as before entering branch i.', complexity: 'O(1)', intensity: 88 },
         ],
       },
     ],
@@ -1018,21 +1227,28 @@ def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
         logicSlug: 'decision-tree-backtracking',
         summary: 'Return the power set (all 2ⁿ subsets) of unique integers using Choose/Explore/Unchoose.',
         problemStatement: 'Given an integer array nums of unique elements, return all possible subsets (the power set).',
+        exampleInput: 'nums = [1, 2, 3]',
+        exampleOutput: '[[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]',
         hints: ['Record a copy of path at every node of the recursion tree.', 'Pass `i + 1` as next start index so elements are never reused.'],
         approaches: [{ name: 'Backtracking DFS', tag: 'Optimal', time: 'O(n·2ⁿ)', space: 'O(n) aux', explanation: 'Every element is either included or skipped.' }],
-        keyTakeaway: 'Copying `path[:]` at the base/entry is essential because `path` is mutated in place.',
+        keyTakeaway: '`res.push_back(path)` in C++ copies the vector value safely before `pop_back()`.',
         timeComplexity: 'O(n · 2ⁿ)',
         spaceComplexity: 'O(n) aux',
-        codePython: `def subsets(nums: list[int]) -> list[list[int]]:
-    res, path = [], []
-    def dfs(start):
-        res.append(path[:])
-        for i in range(start, len(nums)):
-            path.append(nums[i])
-            dfs(i + 1)
-            path.pop()
-    dfs(0)
-    return res`,
+        codeCpp: `void dfs(int start, vector<int>& nums, vector<int>& path, vector<vector<int>>& res) {
+    res.push_back(path);
+    for (int i = start; i < (int)nums.size(); i++) {
+        path.push_back(nums[i]);
+        dfs(i + 1, nums, path, res);
+        path.pop_back();
+    }
+}
+
+vector<vector<int>> subsets(vector<int>& nums) {
+    vector<vector<int>> res;
+    vector<int> path;
+    dfs(0, nums, path, res);
+    return res;
+}`,
       },
     ],
   },
@@ -1047,6 +1263,20 @@ def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
     order: 15,
     summary: 'Recursion → Memoization → Tabulation → Space Optimization across 1D, Knapsack, LCS, LIS, Grid, Interval, and Tree DP.',
     heroTagline: 'Define the state clearly, write the transition, then cache or compress.',
+    workedExample: {
+      title: 'House Robber — Remember Just the Last Two Decisions',
+      analogy: 'Walking past houses in a row, at each house you have only 2 choices: SKIP it (keep your best loot from yesterday `prev1`) or ROB it (take today’s cash + best loot from two doors ago `prev2 + money`).',
+      input: 'nums = [2, 7, 9, 3, 1]',
+      steps: [
+        'House 0 (2): best = 2.',
+        'House 1 (7): max(skip=2, rob=7) = 7.',
+        'House 2 (9): max(skip=7, rob=2+9=11) = 11.',
+        'House 3 (3): max(skip=11, rob=7+3=10) = 11.',
+        'House 4 (1): max(skip=11, rob=11+1=12) = 12!',
+      ],
+      output: '12 (rob houses 0, 2, 4 → 2 + 9 + 1)',
+      whyItClicks: 'Every DP is just smart caching — once you see only the last 2 states matter, drop the whole array for O(1) space!',
+    },
     prerequisites: ['Recursion & Backtracking'],
     coreIdeas: ['State definition = exact meaning of dp[i]', 'Transition connects smaller solved states', 'Space optimization drops one dimension when only prev row/2 vars needed'],
     conceptMap: {
@@ -1069,13 +1299,15 @@ def canFinish(numCourses: int, prerequisites: list[list[int]]) -> bool:
         timeComplexity: 'O(states × transition)',
         spaceComplexity: 'Compressible by 1 dimension',
         templateTitle: 'House Robber (O(1) Space DP)',
-        templateCpp: `int prev2 = 0, prev1 = 0;
-for (int money : nums) {
-    int cur = max(prev1, prev2 + money);
-    prev2 = prev1;
-    prev1 = cur;
-}
-return prev1;`,
+        templateCpp: `int rob(vector<int>& nums) {
+    int prev2 = 0, prev1 = 0;
+    for (int money : nums) {
+        int cur = max(prev1, prev2 + money);
+        prev2 = prev1;
+        prev1 = cur;
+    }
+    return prev1;
+}`,
         flowOverview: 'Climb systematically from brute recursion to optimal O(1) space.',
         flowSteps: [
           { step: 1, title: 'Define State & Recurrence', state: 'dp[i]', input: 'choices at i', output: 'formula', detail: 'Write the exact meaning of f(i) in plain English.', complexity: 'Exp.', intensity: 40 },
@@ -1095,16 +1327,22 @@ return prev1;`,
         logicSlug: 'dp-basics',
         summary: 'Choose skip (`prev1`) vs rob (`prev2 + x`) in O(n) time and O(1) space.',
         problemStatement: 'Given non-negative house values, find the maximum amount you can rob without robbing two adjacent houses.',
+        exampleInput: 'nums = [2, 7, 9, 3, 1]',
+        exampleOutput: '12',
         hints: ['At house i: max(rob i + best up to i-2, skip i + best up to i-1).'],
         approaches: [{ name: 'Rolling 2-Variable DP', tag: 'Optimal', time: 'O(n)', space: 'O(1)', explanation: 'Compresses dp[] table down to prev2 and prev1.' }],
         keyTakeaway: 'When `dp[i]` only reads `dp[i-1]` and `dp[i-2]`, never allocate an O(n) array.',
         timeComplexity: 'O(n)',
         spaceComplexity: 'O(1)',
-        codePython: `def rob(nums: list[int]) -> int:
-    prev2 = prev1 = 0
-    for x in nums:
-        prev2, prev1 = prev1, max(prev1, prev2 + x)
-    return prev1`,
+        codeCpp: `int rob(vector<int>& nums) {
+    int prev2 = 0, prev1 = 0;
+    for (int x : nums) {
+        int cur = max(prev1, prev2 + x);
+        prev2 = prev1;
+        prev1 = cur;
+    }
+    return prev1;
+}`,
       },
     ],
   },
@@ -1119,6 +1357,18 @@ return prev1;`,
     order: 16,
     summary: 'Activity selection, interval scheduling, Huffman coding, fractional knapsack, Jump Game, and Gas Station.',
     heroTagline: 'Always prove why a local best choice can never ruin the global optimum.',
+    workedExample: {
+      title: 'Gas Station — Skip Every Failed Prefix in One Jump',
+      analogy: 'If you drive from station `start` and run out of fuel at station `i`, could ANY station in between have gotten you past `i`? No — you arrived at each middle station with ≥ 0 extra fuel and still failed! So jump straight to `i + 1`.',
+      input: 'gas = [1, 2, 3, 4, 5], cost = [3, 4, 5, 1, 2]',
+      steps: [
+        'Total gas (15) ≥ total cost (15), so a valid answer is guaranteed.',
+        'i=0..2: net gains are -2, -2, -2 — tank drops below 0 each time, resetting start to i+1.',
+        'Start at i=3: tank = 4-1 = 3, then at i=4 tank = 3 + (5-2) = 6 → succeeds!',
+      ],
+      output: '3 (start at station index 3)',
+      whyItClicks: 'A greedy reset eliminates entire doomed segments at once — turning O(n²) simulation into one O(n) sweep.',
+    },
     prerequisites: ['Sorting Algorithms'],
     coreIdeas: ['Exchange argument validates greedy order', 'Sort by finish time for interval packing'],
     conceptMap: {
@@ -1141,14 +1391,17 @@ return prev1;`,
         timeComplexity: 'O(n log n)',
         spaceComplexity: 'O(1) extra',
         templateTitle: 'Minimum Arrows to Burst Balloons',
-        templateCpp: `sort(points.begin(), points.end(),
-     [](auto& a, auto& b) { return a[1] < b[1]; });
-int arrows = 1, arrowX = points[0][1];
-for (int i = 1; i < (int)points.size(); i++) {
-    if (points[i][0] > arrowX) {
-        arrows++;
-        arrowX = points[i][1];
+        templateCpp: `int findMinArrowShots(vector<vector<int>>& points) {
+    sort(points.begin(), points.end(),
+         [](const auto& a, const auto& b) { return a[1] < b[1]; });
+    int arrows = 1, arrowX = points[0][1];
+    for (int i = 1; i < (int)points.size(); i++) {
+        if (points[i][0] > arrowX) {
+            arrows++;
+            arrowX = points[i][1];
+        }
     }
+    return arrows;
 }`,
         flowOverview: 'Shoot each arrow at the rightmost safe edge of the earliest-ending balloon.',
         flowSteps: [
@@ -1168,21 +1421,26 @@ for (int i = 1; i < (int)points.size(); i++) {
         logicSlug: 'interval-scheduling',
         summary: 'Reset candidate start to `i + 1` whenever running tank drops below zero.',
         problemStatement: 'Given gas[i] and cost[i] around a circular route, return the unique starting station index or -1 if impossible.',
+        exampleInput: 'gas = [1, 2, 3, 4, 5], cost = [3, 4, 5, 1, 2]',
+        exampleOutput: '3',
         hints: ['If total gas < total cost, return -1.', 'If starting at `start` fails at `i`, NO station in `[start..i]` can succeed — jump straight to `i + 1`!'],
         approaches: [{ name: 'Single-Pass Greedy', tag: 'Optimal', time: 'O(n)', space: 'O(1)', explanation: 'Track total surplus and current tank simultaneously.' }],
         keyTakeaway: 'When a prefix runs negative, skip the entire failed segment in one jump.',
         timeComplexity: 'O(n)',
         spaceComplexity: 'O(1)',
-        codePython: `def canCompleteCircuit(gas: list[int], cost: list[int]) -> int:
-    if sum(gas) < sum(cost):
-        return -1
-    tank = start = 0
-    for i in range(len(gas)):
-        tank += gas[i] - cost[i]
-        if tank < 0:
-            tank = 0
-            start = i + 1
-    return start`,
+        codeCpp: `int canCompleteCircuit(vector<int>& gas, vector<int>& cost) {
+    int total = 0, tank = 0, start = 0;
+    for (int i = 0; i < (int)gas.size(); i++) {
+        int diff = gas[i] - cost[i];
+        total += diff;
+        tank += diff;
+        if (tank < 0) {
+            tank = 0;
+            start = i + 1;
+        }
+    }
+    return total < 0 ? -1 : start;
+}`,
       },
     ],
   },
@@ -1197,6 +1455,18 @@ for (int i = 1; i < (int)points.size(); i++) {
     order: 17,
     summary: 'Trie, Segment Tree, Fenwick Tree (BIT), and Disjoint Set Union (DSU) with path compression + union by size.',
     heroTagline: 'Unlock O(log n) mutable range queries and nearly-O(1) connectivity.',
+    workedExample: {
+      title: 'Spotting the Redundant Edge With Union-Find (DSU)',
+      analogy: 'Think of friend groups! Each time two people connect, merge their friend circles. The very first time an edge tries to connect two people who are ALREADY in the same circle, that edge creates a cycle!',
+      input: 'edges = [[1, 2], [1, 3], [2, 3]]',
+      steps: [
+        'Edge [1, 2]: roots differ → merge {1, 2}.',
+        'Edge [1, 3]: roots differ → merge {1, 2, 3}.',
+        'Edge [2, 3]: find(2) == find(3)! Already connected → redundant edge found!',
+      ],
+      output: '[2, 3]',
+      whyItClicks: 'Path compression + union by size makes every lookup practically constant time: O(α(n)).',
+    },
     prerequisites: ['Binary Tree', 'Graphs'],
     coreIdeas: ['DSU runs in O(α(n)) amortized', 'Segment Tree handles arbitrary associative range queries + updates', 'Trie indexes string prefixes in O(L)'],
     conceptMap: {
@@ -1245,10 +1515,10 @@ for (int i = 1; i < (int)points.size(); i++) {
         summary: 'Store aggregate values over recursive halves `[l..r]` so both updates and arbitrary range queries run in O(log n).',
         intuition: 'Any range `[ql, qr]` splits cleanly into at most 2·log(n) precomputed tree segments. Never scan all elements again after an update!',
         whenToUse: ['Mutable range sum / min / max / GCD queries', 'Range updates with lazy propagation', 'Inversion counting / order statistics'],
-        keyInvariants: ['Allocate size `4 * n` for safe recursive 1-indexed binary heap storage.'],
+        keyInvariants: ['Allocate size `2 * n` (iterative) or `4 * n` (recursive).'],
         pitfalls: ['Returning wrong identity element on disjoint ranges (0 for sum, +INF for min, -INF for max).'],
         timeComplexity: 'O(n) build, O(log n) update & query',
-        spaceComplexity: 'O(4n)',
+        spaceComplexity: 'O(2n) iterative',
         templateTitle: 'Iterative Segment Tree (2n space)',
         templateCpp: `struct SegTree {
     int n; vector<long long> t;
@@ -1284,24 +1554,33 @@ for (int i = 1; i < (int)points.size(); i++) {
         logicSlug: 'dsu-pattern',
         summary: 'Find the first edge connecting two vertices that are already in the same DSU component.',
         problemStatement: 'Given edges of a tree with one extra edge added, return the edge that can be removed to restore a tree.',
+        exampleInput: 'edges = [[1, 2], [1, 3], [2, 3]]',
+        exampleOutput: '[2, 3]',
         hints: ['Iterate edges in order; call dsu.unite(u, v).', 'The first edge returning false closes the cycle!'],
         approaches: [{ name: 'DSU Cycle Edge Check', tag: 'Optimal', time: 'O(n·α(n))', space: 'O(n)', explanation: 'Adding an edge between same-root vertices guarantees a cycle.' }],
         keyTakeaway: 'Whenever adding edges sequentially and asking for cycles, reach straight for DSU.',
         timeComplexity: 'O(n · α(n))',
         spaceComplexity: 'O(n)',
-        codePython: `def findRedundantConnection(edges: list[list[int]]) -> list[int]:
-    n = len(edges)
-    p = list(range(n + 1))
-    def find(x):
-        while p[x] != x:
-            p[x] = p[p[x]]
-            x = p[x]
-        return x
-    for u, v in edges:
-        ru, rv = find(u), find(v)
-        if ru == rv:
-            return [u, v]
-        p[ru] = rv`,
+        codeCpp: `struct DSU {
+    vector<int> p, sz;
+    DSU(int n) : p(n + 1), sz(n + 1, 1) { iota(p.begin(), p.end(), 0); }
+    int find(int x) { return p[x] == x ? x : p[x] = find(p[x]); }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;
+        if (sz[a] < sz[b]) swap(a, b);
+        p[b] = a; sz[a] += sz[b];
+        return true;
+    }
+};
+
+vector<int> findRedundantConnection(vector<vector<int>>& edges) {
+    DSU dsu(edges.size());
+    for (auto& e : edges) {
+        if (!dsu.unite(e[0], e[1])) return e;
+    }
+    return {};
+}`,
       },
     ],
   },
