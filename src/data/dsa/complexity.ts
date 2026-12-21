@@ -10,7 +10,7 @@ export const complexityTopic: DsaTopic = {
   targetProblems: 12,
   order: 1,
   summary:
-    'Easy-to-understand guide covering step counting vs seconds, Big-O/Ω/Θ, recursion trees vs call-stack space, recurrence unrolling, Master Theorem, amortized proofs, and Easy/Medium/Hard C++ practice.',
+    'Time and space complexity measure how the number of operations and extra memory used by an algorithm grow as input size n increases.',
   heroTagline: 'Count the real work — never measure growth in seconds.',
   workedExample: {
     title: 'Finding a Name in a Phone Book (O(n) vs O(log n))',
@@ -28,83 +28,88 @@ export const complexityTopic: DsaTopic = {
   },
   prerequisites: ['Basic C++ loops & functions', 'Logarithms & geometric series'],
   coreIdeas: [
-    'A Priori math analysis beats hardware-dependent wall-clock timing',
-    '3 Golden Rules: worst case, drop constants, drop lower-order terms (~10⁸ ops/sec)',
-    'fib(n) uses O(2ⁿ) time (tighter Θ(φⁿ)) yet ONLY O(n) call-stack space!',
-    'Solve recurrences easily with step-by-step unrolling or Master Theorem',
-    'Dynamic array doubling gives O(1) amortized push_back via geometric series',
+    'Count steps on paper instead of timing seconds on one computer',
+    '3 Rules: worst case, drop constants, keep only the biggest term (~10⁸ steps/sec)',
+    'fib(n) uses O(2ⁿ) time (tighter Θ(1.618ⁿ)) yet only O(n) stack memory',
+    'Solve recursive equations by expanding step by step or using the Master Theorem',
+    'Doubling vector size gives O(1) average push_back cost across many inserts',
   ],
   conceptMap: {
     overview:
-      'Start with step-counting and asymptotic bounds, analyze loops and recursion call stacks, solve recurrences, then prove amortized costs.',
+      'Follow the numbered order 1 → 6. Each subtopic builds directly on the previous one before you move to practice.',
     nodes: [
       {
         id: 'notations',
-        label: 'Asymptotic Bounds',
+        step: 1,
+        label: 'Big-O, Ω, Θ Bounds',
         layer: 'Foundation',
-        role: 'A Priori vs A Posteriori analysis plus Big-O (upper), Big-Ω (lower), Big-Θ (tight), and little o/ω bounds.',
+        role: 'Start here: count steps before running, then learn Big-O (at most), Big-Ω (at least), Big-Θ (exact match), and little o/ω.',
         tags: ['O(f(n))', 'Ω(f(n))', 'Θ(f(n))'],
         logicSlug: 'asymptotic-notations',
-        x: 22,
-        y: 16,
+        x: 20,
+        y: 25,
       },
       {
         id: 'loops',
+        step: 2,
         label: 'Loop & Pattern Counting',
         layer: 'Foundation',
-        role: 'Don’t guess "nested loop = O(n²)". Doubling loops give O(log n), harmonic loops give O(n log n), monotonic pointers give O(n).',
+        role: 'Apply those bounds to real loops: doubling gives O(log n), harmonic loops give O(n log n), one-way inner pointers give O(n).',
         tags: ['O(log n)', 'Harmonic', 'Sliding'],
         logicSlug: 'complexity-patterns',
-        x: 72,
-        y: 16,
+        x: 50,
+        y: 25,
       },
       {
         id: 'recursion',
+        step: 3,
         label: 'Recursion Time & Stack',
         layer: 'Pattern',
-        role: 'Contrast factorial (O(n) time, O(n) stack) against Fibonacci (O(2ⁿ) time, ONLY O(n) stack!) plus the 5-step recursion recipe.',
+        role: 'Move from loops to recursive calls: contrast fact(n) (O(n) time, O(n) stack) against fib(n) (O(2ⁿ) time, ONLY O(n) stack).',
         tags: ['fact(n)', 'fib(n)', 'Call Stack'],
         logicSlug: 'recursion-complexity',
-        x: 22,
-        y: 44,
+        x: 80,
+        y: 25,
       },
       {
         id: 'master',
+        step: 4,
         label: 'Recurrences & Master',
         layer: 'Pattern',
-        role: 'Unroll T(n)=T(n−1)+1 by substitution and solve divide-and-conquer T(n)=aT(n/b)+f(n) with Master Theorem.',
+        role: 'Write equations for recursive code: unroll T(n)=T(n−1)+1 by substitution and solve T(n)=aT(n/b)+f(n) with Master Theorem.',
         tags: ['Substitution', 'Master Theorem'],
         logicSlug: 'master-theorem',
-        x: 72,
-        y: 44,
+        x: 20,
+        y: 75,
       },
       {
         id: 'amortized',
+        step: 5,
         label: 'Amortized Analysis',
         layer: 'Technique',
-        role: 'Average total cost across a worst-case sequence: vector doubling O(1), 2-stack queue O(1), DSU O(α(n)).',
+        role: 'Average rare expensive spikes over a sequence: std::vector doubling O(1), 2-stack queue O(1), DSU O(α(n)).',
         tags: ['Vector', '2-Stack Queue', 'DSU'],
         logicSlug: 'amortized-analysis',
-        x: 30,
-        y: 74,
+        x: 50,
+        y: 75,
       },
       {
         id: 'bits',
+        step: 6,
         label: 'Bit Manipulation',
         layer: 'Technique',
-        role: 'O(1)-space integer tricks: x & (x-1) clears the lowest set bit, XOR cancels duplicates, shifts compute powers of 2.',
+        role: 'O(1)-space integer tricks: n & (n-1) clears the lowest set bit, XOR cancels duplicates, shifts compute powers of 2.',
         tags: ['XOR', 'n & (n-1)', 'Masks'],
         logicSlug: 'bit-manipulation',
-        x: 72,
-        y: 74,
+        x: 80,
+        y: 75,
       },
     ],
     edges: [
-      { from: 'notations', to: 'loops', label: 'count ops' },
-      { from: 'notations', to: 'recursion', label: 'call tree' },
-      { from: 'loops', to: 'master', label: 'recurrence' },
-      { from: 'recursion', to: 'master', label: 'unroll T(n)' },
-      { from: 'recursion', to: 'amortized', label: 'sequence cost' },
+      { from: 'notations', to: 'loops', label: 'apply to loops' },
+      { from: 'loops', to: 'recursion', label: 'loops → calls' },
+      { from: 'recursion', to: 'master', label: 'turn tree into T(n)' },
+      { from: 'master', to: 'amortized', label: 'sequence cost' },
       { from: 'amortized', to: 'bits', label: 'binary counter' },
     ],
   },
@@ -112,11 +117,11 @@ export const complexityTopic: DsaTopic = {
     {
       slug: 'asymptotic-notations',
       title: 'Asymptotic Notations (O, Ω, Θ)',
-      subtitle: 'A Priori Bounds · Upper, Lower & Tight Growth',
+      subtitle: 'Count Steps · At Most, At Least & Exact Growth',
       summary:
-        'Big-O tells you how bad growth can get, Big-Ω gives the minimum work required, and Big-Θ pins the exact order when both match.',
+        'Big-O tells you the most work your code can take, Big-Ω gives the least work, and Big-Θ gives the exact growth when both match.',
       intuition:
-        'When n hits 10⁶, constants and lower-order terms become noise. Asymptotic notation ignores machine speed (A Priori analysis) and isolates the dominant shape of the growth curve.',
+        'When n hits 10⁶, small numbers and extra multipliers stop mattering. These symbols ignore computer speed and focus only on the growth shape as n gets bigger.',
       whenToUse: [
         'Use Big-O to guarantee a worst-case limit against constraints (n ≤ 10⁵ demands O(n log n) or better).',
         'Use Big-Ω for best-case or lower bounds (e.g., comparison sorting is Ω(n log n)).',
@@ -128,9 +133,9 @@ export const complexityTopic: DsaTopic = {
         'Keep separate variables for distinct inputs: O(n + m), or O(V + E) for graphs.',
       ],
       pitfalls: [
-        'Measuring wall-clock seconds (A Posteriori) instead of operation growth rate (A Priori).',
-        'Forgetting auxiliary recursion stack space (DFS on a skewed tree takes O(n) space!).',
-        'Assuming Big-O means "worst case" — Big-O is an upper bound concept applicable to any case.',
+        'Timing seconds on your laptop instead of counting how steps grow.',
+        'Forgetting recursion stack memory (DFS on a skewed tree takes O(n) space!).',
+        'Thinking Big-O only means "worst case" — it is just an upper limit for any case.',
       ],
       timeComplexity: 'Framework (O(1) → O(n!))',
       spaceComplexity: 'Auxiliary + Recursion Stack',
@@ -145,7 +150,7 @@ export const complexityTopic: DsaTopic = {
 // n <= 10^18     -> O(log n) or O(1)  (Binary Search / Fast Pow / Math)`,
       flowOverview: 'Follow this 4-step pipeline whenever analyzing any C++ function.',
       flowSteps: [
-        { step: 1, title: 'Identify Input Variables', state: 'n, m, V, E', input: 'Function signature', output: 'Distinct scaling parameters', detail: 'Never collapse independent sizes (like matrix R × C or graph V + E) into a single n prematurely.', complexity: 'Scope', intensity: 30 },
+        { step: 1, title: 'Find Input Sizes', state: 'n, m, V, E', input: 'Function signature', output: 'Separate input sizes', detail: 'Keep different sizes (like grid R × C or graph V + E) separate instead of mixing them into one n.', complexity: 'Scope', intensity: 30 },
         { step: 2, title: 'Count Loop & Call Work', state: 'Iterations × Body', input: 'Loops & recursive calls', output: 'Exact operation sum', detail: 'Express how many times the innermost statement executes as a sum or recurrence in terms of n.', complexity: 'Sum', intensity: 62 },
         { step: 3, title: 'Simplify Dominant Term', state: 'Drop constants', input: 'e.g. 3n² + 12n + 7', output: 'Θ(n²)', detail: 'Keep only the fastest-growing term as n → ∞.', complexity: 'Simplify', intensity: 80 },
         { step: 4, title: 'Check Memory & Stack', state: 'Aux + Call Stack', input: 'Allocations & recursion depth', output: 'Space complexity', detail: 'Include extra containers AND max recursion depth.', complexity: 'Space', intensity: 95 },
@@ -167,7 +172,7 @@ export const complexityTopic: DsaTopic = {
       ],
       keyInvariants: [
         'Multiplicative step (i *= 2 or i /= 2) runs Θ(log n) times.',
-        'Monotonic inner pointer (l only increments) contributes O(n) TOTAL.',
+        'Inner pointer that only moves forward (never goes back) adds O(n) TOTAL.',
         'Sieve of Eratosthenes runs in O(n log log n) because it crosses multiples only for primes.',
       ],
       pitfalls: [
@@ -184,7 +189,7 @@ for (int i = 1; i <= n; i *= 2) { /* O(1) */ }
 for (int i = 1; i <= n; i++)
     for (int j = i; j <= n; j += i) { /* O(1) */ }
 
-// 3. O(n) — monotonic inner pointer (each index visited <= 2 times)
+// 3. O(n) — one-way inner pointer (each index visited <= 2 times)
 int l = 0;
 for (int r = 0; r < n; r++) {
     while (l <= r && windowInvalid()) l++;
@@ -193,7 +198,7 @@ for (int r = 0; r < n; r++) {
       flowSteps: [
         { step: 1, title: 'O(1) Constant', state: '1 op', input: 'n = 10⁴', output: '1 step', detail: 'Array index access, bitwise mask, hash table lookup.', complexity: 'O(1)', intensity: 12 },
         { step: 2, title: 'O(log n) Halving', state: '14 ops', input: 'n = 10⁴', output: '≈14 steps', detail: 'Binary search or repeated i *= 2 loops.', complexity: 'O(log n)', intensity: 28 },
-        { step: 3, title: 'O(n) Single Pass', state: '10⁴ ops', input: 'n = 10⁴', output: '10,000 steps', detail: 'Linear scan, prefix sum, monotonic two pointers.', complexity: 'O(n)', intensity: 52 },
+        { step: 3, title: 'O(n) Single Pass', state: '10⁴ ops', input: 'n = 10⁴', output: '10,000 steps', detail: 'Single loop, prefix sum, one-way two pointers.', complexity: 'O(n)', intensity: 52 },
         { step: 4, title: 'O(n log n) Divide', state: '1.4×10⁵ ops', input: 'n = 10⁴', output: '≈140,000 steps', detail: 'Merge sort, heap ops, harmonic nested loops.', complexity: 'O(n log n)', intensity: 76 },
         { step: 5, title: 'O(n²) Pairs', state: '10⁸ ops', input: 'n = 10⁴', output: '100M steps (borderline TLE)', detail: 'All-pairs nested loops without pruning.', complexity: 'O(n²)', intensity: 100 },
       ],
@@ -370,7 +375,7 @@ struct MyQueue {
         'Representing subsets of size ≤ 20 as bitmasks.',
       ],
       keyInvariants: [
-        'a ^ a = 0 and a ^ 0 = a (XOR is commutative & associative).',
+        'a ^ a = 0 and a ^ 0 = a (order does not matter when XORing).',
         'n & (n - 1) strips the rightmost 1-bit.',
         'n & -n isolates the rightmost 1-bit (used inside Fenwick Trees!).',
       ],
@@ -403,21 +408,21 @@ struct MyQueue {
     // ---- THEORY (3) ----
     {
       id: 'big-o-basics',
-      title: 'Big-O & A Priori vs A Posteriori',
+      title: 'Big-O & Counting Steps vs Timing Seconds',
       difficulty: 'Theory',
-      pattern: 'Asymptotic Notations',
+      pattern: 'Big-O, Ω, Θ Bounds',
       logicSlug: 'asymptotic-notations',
       defaultSolved: true,
-      summary: 'Distinguish O, Ω, Θ and explain why we measure operation growth rather than wall-clock seconds.',
+      summary: 'Learn the difference between O, Ω, Θ and why we count steps instead of seconds.',
       problemStatement:
-        'Given T(n) = 4n² + 12n + 50, derive its Big-O, Big-Ω, and Big-Θ bounds. Also explain why A Priori analysis is preferred over A Posteriori wall-clock timing.',
+        'Given T(n) = 4n² + 12n + 50, find its Big-O, Big-Ω, and Big-Θ bounds. Also explain why counting steps on paper beats timing seconds on a laptop.',
       hints: [
-        'Drop constants (4, 12, 50) and lower-order terms (12n, 50).',
-        'When upper and lower bounds match the same function f(n), the tight bound is Θ(f(n)).',
-        'Wall-clock seconds vary across CPUs and compilers; operation growth rates do not.',
+        'Drop constants (4, 12, 50) and smaller terms (12n, 50).',
+        'When the ceiling and floor match the same term f(n), write Θ(f(n)).',
+        'Seconds change across laptops and CPUs; step growth does not.',
       ],
       approaches: [
-        { name: 'Asymptotic Simplification', tag: 'Theory', time: 'Θ(n²)', space: 'Depends on aux', explanation: '4n² dominates for all large n, so T(n) = O(n²), Ω(n²), and Θ(n²).' },
+        { name: 'Simplify Growth Terms', tag: 'Theory', time: 'Θ(n²)', space: 'Depends on extra memory', explanation: '4n² grows fastest for large n, so T(n) = O(n²), Ω(n²), and Θ(n²).' },
         { name: 'Time-Space Tradeoff (Two Sum)', tag: 'Optimal', time: 'O(n)', space: 'O(n)', explanation: 'Brute force uses O(n²) time and O(1) space. unordered_map invests O(n) memory to cut runtime to O(n).' },
       ],
       keyTakeaway: 'Always state both time and auxiliary space complexity (including recursion stack).',
@@ -433,7 +438,7 @@ struct MyQueue {
       pattern: 'Complexity Patterns',
       logicSlug: 'complexity-patterns',
       defaultSolved: true,
-      summary: 'Determine exact complexity when inner loops double, follow harmonic steps, or share a monotonic pointer.',
+      summary: 'Find exact time when inner loops double, follow harmonic steps, or move a pointer one way only.',
       problemStatement:
         'Determine the time complexity of: (a) for (i=1; i<=n; i*=2), (b) for (i=1; i<=n; i++) for (j=i; j<=n; j+=i), and (c) a sliding window while-loop inside a for-loop.',
       hints: [
@@ -567,9 +572,9 @@ for (int i = 1; i <= n; i++)
       ],
       approaches: [
         { name: 'Frequency HashMap', tag: 'Brute', time: 'O(n)', space: 'O(n)', explanation: 'Count each element and return the one with count 1.' },
-        { name: 'XOR Accumulator', tag: 'Optimal', time: 'O(n)', space: 'O(1)', explanation: 'Because XOR is commutative and associative, all paired values cancel to 0 leaving the unique number.' },
+        { name: 'XOR Accumulator', tag: 'Optimal', time: 'O(n)', space: 'O(1)', explanation: 'Because XOR order does not matter, every matching pair cancels to 0 and leaves the single number.' },
       ],
-      keyTakeaway: 'XOR acts like modular addition mod 2 — duplicates annihilate each other.',
+      keyTakeaway: 'Pairs cancel each other to 0 with XOR — only the unique number stays.',
       timeComplexity: 'O(n)',
       spaceComplexity: 'O(1)',
       codeCpp: `int singleNumber(vector<int>& nums) {
@@ -807,13 +812,13 @@ public:
       hints: [
         'Nested pairs takes O(n²) → ~2.5×10⁹ ops for n = 5×10⁴ (TLE!).',
         'During Merge Sort, BOTH halves [l..m] and [m+1..r] are already sorted!',
-        'Count valid cross-pairs using a monotonic two-pointer pass (O(n)!) BEFORE merging. Cast `2LL * a[j]` to prevent overflow.',
+        'Count valid pairs across halves using a one-way two-pointer loop (O(n)!) BEFORE merging. Cast `2LL * a[j]` to prevent overflow.',
       ],
       approaches: [
         { name: 'All Pairs Loop', tag: 'Brute', time: 'O(n²)', space: 'O(1)', explanation: 'Simple double loop — guaranteed TLE at n = 5×10⁴.' },
         { name: 'Merge Sort + Cross Count', tag: 'Optimal', time: 'O(n log n)', space: 'O(n)', explanation: 'T(n) = 2T(n/2) + O(n) count + O(n) merge → Θ(n log n) via Master Theorem Case 2.' },
       ],
-      keyTakeaway: 'Adding an O(n) monotonic pass inside Merge Sort keeps total runtime strictly Θ(n log n)!',
+      keyTakeaway: 'Adding an O(n) one-way counting loop inside Merge Sort keeps total runtime at Θ(n log n)!',
       timeComplexity: 'O(n log n)',
       spaceComplexity: 'O(n)',
       codeCpp: `int mergeCount(vector<int>& a, int l, int r) {
@@ -821,7 +826,7 @@ public:
     int m = l + (r - l) / 2;
     int cnt = mergeCount(a, l, m) + mergeCount(a, m + 1, r);
 
-    // O(n) monotonic two-pointer count before merging
+    // O(n) one-way two-pointer count before merging
     int j = m + 1;
     for (int i = l; i <= m; i++) {
         while (j <= r && (long long)a[i] > 2LL * a[j]) j++;

@@ -90,7 +90,7 @@ export const arraysTopic: DsaTopic = {
         id: 'binary-search',
         label: 'Binary Search',
         layer: 'Pattern',
-        role: 'Halve sorted or rotated monotonic arrays to hit O(log n) lookup.',
+        role: 'Cut sorted or rotated arrays in half to hit O(log n) lookup.',
         tags: ['Sorted', 'Rotated'],
         logicSlug: 'binary-search-arrays',
         x: 80,
@@ -132,7 +132,7 @@ export const arraysTopic: DsaTopic = {
       { from: 'prefix-suffix', to: 'sliding-window', label: 'positive window' },
       { from: 'two-pointers', to: 'sliding-window', label: 'expand / shrink' },
       { from: 'sorting-scan', to: 'two-pointers', label: 'sorted pairs' },
-      { from: 'sorting-scan', to: 'binary-search', label: 'monotonic order' },
+      { from: 'sorting-scan', to: 'binary-search', label: 'sorted order' },
       { from: 'sliding-window', to: 'kadane', label: 'drop negatives' },
       { from: 'sorting-scan', to: 'greedy', label: 'interval end' },
       { from: 'two-pointers', to: 'special', label: '3-way partition' },
@@ -157,7 +157,7 @@ export const arraysTopic: DsaTopic = {
       ],
       pitfalls: [
         'Inserting before checking breaks Two Sum when target == 2 * nums[i].',
-        'Worst-case hash collisions in C++ unordered_map (reserve or custom hash on adversarial CP inputs).',
+        'Rare hash collisions in C++ unordered_map on tricky worst-case test inputs.',
       ],
       timeComplexity: 'O(n) expected',
       spaceComplexity: 'O(n)',
@@ -220,7 +220,7 @@ for (int x : nums) {
       slug: 'two-pointers',
       title: 'Two Pointers',
       subtitle: 'Opposite Direction · Slow/Fast · Three-Way Merge',
-      summary: 'Walk two indices monotonically across an array to solve in-place compaction, sorted pairs, and bounded-water problems in O(1) space.',
+      summary: 'Move two indices forward (never backward) to solve in-place cleanup, sorted pairs, and water problems in O(1) space.',
       intuition:
         'Each pointer movement provably eliminates an entire row/column of impossible pairs. Opposite pointers close in from both ends on sorted or symmetric arrays; slow/fast pointers partition or compact elements in-place preserving order.',
       whenToUse: [
@@ -384,7 +384,7 @@ return best;`,
       ],
       keyInvariants: [
         'Always compute `mid = l + (r - l) / 2` to prevent integer overflow.',
-        'In Find Minimum, compare `nums[mid]` with `nums[r]` (NOT `nums[l]`!) to preserve monotonicity cleanly.',
+        'In Find Minimum, compare `nums[mid]` with `nums[r]` (NOT `nums[l]`!) to keep the check simple and bug-free.',
       ],
       pitfalls: [
         'Using `<` instead of `<=` in `nums[l] <= nums[mid]` breaks when `l == mid` (2-element window).',
@@ -506,7 +506,7 @@ return removals;`,
         'Sort 0s, 1s, 2s in one pass → Dutch National Flag.',
         'Majority element > n/2 → Boyer-Moore voting.',
         'Find duplicates / mismatch with values in 1..n → Sign / Index marking.',
-        'Lexicographical next ordering → Find rightmost pivot, swap next-greater, reverse suffix.',
+        'Next bigger dictionary-order arrangement → Find rightmost dip, swap next-bigger, reverse suffix.',
       ],
       keyInvariants: [
         'Dutch National Flag: `[0..low-1]=0`, `[low..mid-1]=1`, `[mid..high]=unknown`, `[high+1..n-1]=2`. Only do NOT advance `mid` after swapping with `high`!',
@@ -922,7 +922,7 @@ public:
       hints: ['Start l at 0 and r at n-1.', 'If sum < target move l++; if sum > target move r--.'],
       approaches: [
         { name: 'HashMap', tag: 'Better', time: 'O(n)', space: 'O(n)', explanation: 'Works but ignores sorted property and breaks O(1) space.' },
-        { name: 'Opposite Two Pointers', tag: 'Optimal', time: 'O(n)', space: 'O(1)', explanation: 'Monotonicity discards a full row/column each comparison.' },
+        { name: 'Opposite Two Pointers', tag: 'Optimal', time: 'O(n)', space: 'O(1)', explanation: 'Sorted order lets each check skip a full row/column of bad pairs.' },
       ],
       keyTakeaway: 'Sorted + pair target = opposite two pointers.',
       timeComplexity: 'O(n)',
@@ -1084,7 +1084,7 @@ public:
         { name: 'Prefix Sum + Binary Search', tag: 'Better', time: 'O(n log n)', space: 'O(n)', explanation: 'Binary search first prefix >= prefix[i] + target.' },
         { name: 'Variable Sliding Window', tag: 'Optimal', time: 'O(n)', space: 'O(1)', explanation: 'Each index enters once and leaves at most once.' },
       ],
-      keyTakeaway: 'Positivity unlocks monotonic variable sliding window.',
+      keyTakeaway: 'All-positive numbers make sliding window work smoothly.',
       timeComplexity: 'O(n)',
       spaceComplexity: 'O(1)',
       codeCpp: `int minSubArrayLen(int target, vector<int>& nums) {
@@ -1143,7 +1143,7 @@ public:
       approaches: [
         { name: 'Dual-State Kadane', tag: 'Optimal', time: 'O(n)', space: 'O(1)', explanation: 'Maintain running max and min ending here; swap them upon seeing a negative.' },
       ],
-      keyTakeaway: 'Multiplication isn’t monotonic across negatives — always keep the min state too.',
+      keyTakeaway: 'Negative numbers flip sign when multiplied — always keep the min value too.',
       timeComplexity: 'O(n)',
       spaceComplexity: 'O(1)',
       codeCpp: `int maxProduct(vector<int>& nums) {
@@ -1374,7 +1374,7 @@ public:
       pattern: 'Special Techniques',
       logicSlug: 'special-techniques',
       summary: 'Find rightmost dip i, swap with smallest larger suffix value, and reverse [i+1..n-1].',
-      problemStatement: 'Rearrange nums into the lexicographically next greater permutation in-place (or lowest sorted order if already maximal).',
+      problemStatement: 'Rearrange nums into the next bigger dictionary-order arrangement in-place (or lowest sorted order if already maximal).',
       exampleInput: 'nums = [1, 2, 3]',
       exampleOutput: '[1, 3, 2]',
       hints: ['Scan from right to find first index i where nums[i] < nums[i+1].', 'Swap nums[i] with rightmost j where nums[j] > nums[i].', 'Reverse suffix [i+1..n-1] (which is descending → becomes ascending!).'],
@@ -1448,7 +1448,7 @@ public:
         { name: 'Min-Heap of size k', tag: 'Better', time: 'O(n log k)', space: 'O(k)', explanation: 'Push each item; pop whenever heap size > k.' },
         { name: 'Quickselect', tag: 'Optimal', time: 'O(n) avg', space: 'O(1)', explanation: 'Randomized Lomuto partition narrows onto target rank.' },
       ],
-      keyTakeaway: 'Min-heap of size k beats Quickselect on streaming data or adversarial duplicates.',
+      keyTakeaway: 'Min-heap of size k beats Quickselect on live streams or tricky duplicate inputs.',
       timeComplexity: 'O(n log k) / O(n) avg',
       spaceComplexity: 'O(k) / O(1)',
       codeCpp: `int findKthLargest(vector<int>& nums, int k) {

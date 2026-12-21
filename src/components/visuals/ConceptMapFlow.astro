@@ -1,5 +1,5 @@
 ---
-import type { ConceptNode, ConceptEdge, ConceptLayer } from '../../data/dsa/types';
+import type { ConceptNode, ConceptEdge } from '../../data/dsa/types';
 
 interface Props {
   title: string;
@@ -15,59 +15,131 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-const allLayers: { name: ConceptLayer; color: string; dot: string }[] = [
-  { name: 'Foundation', color: 'rgba(245, 158, 11, 0.08)', dot: '#f59e0b' },
-  { name: 'Pattern', color: 'rgba(56, 189, 248, 0.07)', dot: '#38bdf8' },
-  { name: 'Technique', color: 'rgba(16, 185, 129, 0.07)', dot: '#10b981' },
-  { name: 'Application', color: 'rgba(168, 85, 247, 0.07)', dot: '#a855f7' },
-];
+// Sort strictly by step number (or original array order) so the learning sequence is crystal clear.
+const orderedNodes = [...nodes]
+  .map((n, i) => ({ ...n, stepNum: n.step ?? i + 1 }))
+  .sort((a, b) => a.stepNum - b.stepNum);
 
-const presentLayers = allLayers.filter((l) => nodes.some((n) => n.layer === l.name));
-const svgW = 900;
-const svgH = Math.max(300, presentLayers.length * 102 + 24);
-const bandStep = (svgH - 12) / Math.max(1, presentLayers.length);
+// Build a clean edge-label lookup from previous node -> next node if provided in data.
+const edgeLabelMap = new Map<string, string>();
+for (const e of edges) {
+  edgeLabelMap.set(`${e.from}->${e.to}`, e.label);
+}
 
-const layerIndexMap = new Map(presentLayers.map((l, i) => [l.name, i]));
-const normalizedNodes = nodes.map((n) => {
-  const bandIdx = layerIndexMap.get(n.layer) ?? 0;
-  const bandCenterY = ((bandIdx * bandStep + 6 + (bandStep - 8) / 2) / svgH) * 100;
-  return { ...n, renderY: presentLayers.length <= 1 ? 50 : bandCenterY };
+// Compute a calm, non-crossing grid layout:
+// - Up to 3 nodes: single left-to-right row
+// - 4+ nodes: rows of 3 flowing left-to-right with smooth connector curves between rows
+const cols = Math.min(3, Math.max(1, orderedNodes.length));
+const rows = Math.ceil(orderedNodes.length / cols);
+const svgW = 860;
+const rowH = 148;
+const padTop = 30;
+const svgH = rows * rowH + padTop + 26;
+
+const cardW = cols === 1 ? 260 : cols === 2 ? 250 : 210;
+const gapX = cols === 1 ? 0 : (svgW - 60 - cols * cardW) / (cols - 1);
+
+const placedNodes = orderedNodes.map((n, idx) => {
+  const r = Math.floor(idx / cols);
+  const c = idx % cols;
+  const cx = 30 + c * (cardW + gapX) + cardW / 2;
+  const cy = padTop + r * rowH + 46;
+  const prev = idx > 0 ? orderedNodes[idx - 1] : undefined;
+  const next = idx < orderedNodes.length - 1 ? orderedNodes[idx + 1] : undefined;
+  const connLabel = next ? (edgeLabelMap.get(`${n.id}->${next.id}`) ?? 'next') : '';
+  return {
+    ...n,
+    cx,
+    cy,
+    row: r,
+    col: c,
+    leftPct: (cx / svgW) * 100,
+    topPct: (cy / svgH) * 100,
+    prevLabel: prev ? `${prev.stepNum}. ${prev.label}` : 'Start here',
+    nextLabel: next ? `${next.stepNum}. ${next.label}` : 'Practice Questions',
+    connLabel,
+  };
 });
 
-const nodeMap = new Map(normalizedNodes.map((n) => [n.id, n]));
-const defaultNode = normalizedNodes[0];
+// Build strictly sequential arrows between node i -> node i+1 (ZERO messy crossings!)
+const seqArrows = placedNodes.slice(0, -1).map((from, idx) => {
+  const to = placedNodes[idx + 1];
+  const sameRow = from.row === to.row;
+  let d = '';
+  let lx = 0;
+  let ly = 0;
+
+  if (sameRow) {
+    const x1 = from.cx + cardW / 2 + 4;
+    const x2 = to.cx - cardW / 2 - 8;
+    const y = from.cy;
+    d = `M ${x1} ${y} L ${x2} ${y}`;
+    lx = (x1 + x2) / 2;
+    ly = y - 16;
+  } else {
+    // Clean rounded U-channel connecting end of row r down to start of row r+1
+    const startX = from.cx;
+    const startY = from.cy + 40;
+    const midY = from.cy + rowH / 2;
+    const endX = to.cx;
+    const endY = to.cy - 44;
+    d = `M ${startX} ${startY} L ${startX} ${midY - 8} Q ${startX} ${midY}, ${startX - 10} ${midY} L ${endX + 10} ${midY} Q ${endX} ${midY}, ${endX} ${midY + 8} L ${endX} ${endY}`;
+    lx = (startX + endX) / 2;
+    ly = midY - 11;
+  }
+
+  return {
+    idx,
+    fromId: from.id,
+    toId: to.id,
+    label: from.connLabel,
+    d,
+    lx,
+    ly,
+  };
+});
+
+const defaultNode = placedNodes[0];
 ---
 
 <section
   class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
-  data-concept-map
+  data-learning-path
   data-base-url={`${baseUrl}topics/${topicSlug}/logic/`}
+  data-questions-url={`${baseUrl}topics/${topicSlug}/questions`}
   aria-labelledby="concept-map-heading"
 >
   <div class="flex flex-wrap items-start justify-between gap-4">
     <div>
-      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-        Topic Architecture &amp; Mental Model
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+        Ordered Learning Path · Follow 1 → {placedNodes.length}
       </p>
-      <h2 id="concept-map-heading" class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
+      <h2 id="concept-map-heading" class="mt-1 font-display text-2xl font-bold text-[var(--text)]">
         Concept Map — {title}
       </h2>
-      <p class="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">{overview}</p>
+      <p class="mt-1.5 max-w-2xl text-sm text-[var(--text-muted)]">{overview}</p>
     </div>
 
-    {normalizedNodes.length > 1 && (
-      <div class="flex items-center gap-2">
+    {placedNodes.length > 1 && (
+      <div class="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
-          data-map-prev
-          class="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
+          data-lp-prev
+          class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
         >
           ← Prev
         </button>
         <button
           type="button"
-          data-map-next
-          class="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
+          data-lp-play
+          class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+        >
+          ▶ Walk Path
+        </button>
+        <button
+          type="button"
+          data-lp-next
+          class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
         >
           Next →
         </button>
@@ -75,95 +147,82 @@ const defaultNode = normalizedNodes[0];
     )}
   </div>
 
-  <div class="mt-4 flex flex-wrap gap-2 text-[11px] font-medium text-[var(--text-muted)]">
-    {presentLayers.map((b) => (
-      <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1">
-        <span class="h-2 w-2 rounded-full" style={`background:${b.dot}`} aria-hidden="true"></span>
-        <span>{b.name}</span>
-      </span>
-    ))}
-  </div>
-
-  <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <!-- Numbered Sequence Canvas -->
+  <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
     <div class="lg:col-span-8">
-      <div class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-        <div class="relative min-w-[620px] w-full select-none" style={`height: ${svgH}px;`}>
+      <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <div class="relative mx-auto min-w-[660px] w-full select-none" style={`height: ${svgH}px;`}>
           <svg
             viewBox={`0 0 ${svgW} ${svgH}`}
             class="h-full w-full"
             role="img"
-            aria-label={`Concept dependency diagram for ${title}`}
+            aria-label={`Sequential learning path for ${title}`}
           >
             <defs>
-              <marker id="cmap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+              <marker id="lp-arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border)" />
+              </marker>
+              <marker id="lp-arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
               </marker>
             </defs>
 
-            {presentLayers.map((band, idx) => (
-              <g>
-                <rect
-                  x="8"
-                  y={idx * bandStep + 6}
-                  width={svgW - 16}
-                  height={bandStep - 8}
-                  rx="10"
-                  fill={band.color}
+            {seqArrows.map((arrow) => (
+              <g data-lp-edge={arrow.idx} class="transition-all duration-300">
+                <path
+                  data-lp-path
+                  d={arrow.d}
+                  fill="none"
                   stroke="var(--border)"
-                  stroke-dasharray="4 4"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  marker-end="url(#lp-arrow-muted)"
                 />
-                <text x="20" y={idx * bandStep + 23} font-size="10" font-weight="700" letter-spacing="1.4" fill="var(--text-muted)">
-                  {band.name.toUpperCase()}
-                </text>
+                {arrow.label && (
+                  <text
+                    x={arrow.lx}
+                    y={arrow.ly}
+                    text-anchor="middle"
+                    font-size="10"
+                    font-weight="600"
+                    fill="var(--text-muted)"
+                    data-lp-edge-label
+                  >
+                    {arrow.label}
+                  </text>
+                )}
               </g>
             ))}
-
-            {edges.map((edge, idx) => {
-              const fromNode = nodeMap.get(edge.from);
-              const toNode = nodeMap.get(edge.to);
-              if (!fromNode || !toNode) return null;
-              const x1 = (fromNode.x / 100) * svgW;
-              const y1 = (fromNode.renderY / 100) * svgH;
-              const x2 = (toNode.x / 100) * svgW;
-              const y2 = (toNode.renderY / 100) * svgH;
-              const curveOffset = (idx % 2 === 0 ? -1 : 1) * 14;
-              const mx = (x1 + x2) / 2 + curveOffset * 0.4;
-              const my = (y1 + y2) / 2 + curveOffset;
-              const d = `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`;
-              const lx = 0.25 * x1 + 0.5 * mx + 0.25 * x2;
-              const ly = 0.25 * y1 + 0.5 * my + 0.25 * y2;
-              const boxW = Math.max(76, Math.min(144, edge.label.length * 6.2 + 16));
-
-              return (
-                <g data-arch-edge data-from={edge.from} data-to={edge.to} class="text-[var(--text-muted)] transition-opacity duration-200">
-                  <path data-edge-line d={d} fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.7" marker-end="url(#cmap-arrow)" />
-                  <rect x={lx - boxW / 2} y={ly - 9} width={boxW} height="18" rx="6" fill="var(--surface)" stroke="var(--border)" />
-                  <text x={lx} y={ly + 3.5} text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text)">
-                    {edge.label}
-                  </text>
-                </g>
-              );
-            })}
           </svg>
 
-          {normalizedNodes.map((node, index) => (
+          {placedNodes.map((node, index) => (
             <button
               type="button"
-              data-map-node={node.id}
-              data-node-index={index}
+              data-lp-node={index}
+              data-node-step={node.stepNum}
               data-node-label={node.label}
               data-node-layer={node.layer}
               data-node-role={node.role}
               data-node-tags={node.tags.join('|')}
               data-node-logic={node.logicSlug ?? ''}
+              data-node-prev={node.prevLabel}
+              data-node-next={node.nextLabel}
               aria-pressed={index === 0 ? 'true' : 'false'}
-              style={`left: ${node.x}%; top: ${node.renderY}%; transform: translate(-50%, -50%);`}
-              class="absolute min-h-11 min-w-[136px] max-w-[180px] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left shadow-sm transition-all hover:border-[var(--accent)] aria-[pressed=true]:border-2 aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:ring-2 aria-[pressed=true]:ring-[var(--accent)]/25"
+              style={`left: ${node.leftPct}%; top: ${node.topPct}%; width: ${cardW}px; transform: translate(-50%, -50%);`}
+              class="absolute flex min-h-[78px] flex-col justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-left shadow-sm transition-all duration-300 hover:border-[var(--accent)] aria-[pressed=true]:border-2 aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent-soft)]/70 aria-[pressed=true]:ring-4 aria-[pressed=true]:ring-[var(--accent)]/12"
             >
-              <span class="block text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
-                {node.layer}
-              </span>
-              <span class="mt-0.5 block text-xs font-semibold leading-tight text-[var(--text)]">
+              <div class="flex items-center justify-between gap-2">
+                <span
+                  data-lp-step-pill
+                  class="inline-flex h-5 items-center rounded-full bg-[var(--surface-muted)] px-2 font-mono text-[10px] font-bold text-[var(--text)]"
+                >
+                  Step {node.stepNum}
+                </span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  {node.layer}
+                </span>
+              </div>
+              <span class="mt-1.5 block text-xs font-bold leading-snug text-[var(--text)] sm:text-[13px]">
                 {node.label}
               </span>
             </button>
@@ -171,46 +230,61 @@ const defaultNode = normalizedNodes[0];
         </div>
       </div>
 
-      <div class="mt-3 flex gap-1.5 overflow-x-auto pb-1">
-        {normalizedNodes.map((node, index) => (
+      <!-- Compact Numbered Step Chips -->
+      <div class="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Jump to step">
+        {placedNodes.map((node, index) => (
           <button
             type="button"
-            data-map-chip={index}
+            data-lp-chip={index}
             aria-pressed={index === 0 ? 'true' : 'false'}
-            class="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent)] aria-[pressed=true]:text-[var(--accent-contrast)]"
+            class="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent)] aria-[pressed=true]:text-[var(--accent-contrast)]"
           >
-            {index + 1}. {node.label}
+            <span class="font-mono">{node.stepNum}.</span>
+            <span>{node.label}</span>
           </button>
         ))}
       </div>
     </div>
 
+    <!-- Step Inspector Panel -->
     <div class="lg:col-span-4">
       {defaultNode && (
-        <div class="flex h-full flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/45 p-5">
+        <div class="flex h-full flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)]/45 p-5">
           <div>
             <div class="flex items-center justify-between gap-2">
-              <span data-map-layer class="inline-flex rounded-full bg-[var(--accent)]/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
-                {defaultNode.layer}
+              <span data-lp-badge class="inline-flex rounded-full bg-[var(--accent-soft)] px-3 py-0.5 font-mono text-xs font-bold text-[var(--accent)]">
+                Step {defaultNode.stepNum} of {placedNodes.length}
               </span>
-              <span data-map-count class="text-xs font-medium text-[var(--text-muted)]">
-                1 / {normalizedNodes.length}
+              <span data-lp-layer class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                {defaultNode.layer}
               </span>
             </div>
 
-            <h3 data-map-title class="mt-3 font-display text-xl font-semibold text-[var(--text)]">
+            <h3 data-lp-title class="mt-3 font-display text-xl font-bold text-[var(--text)]">
               {defaultNode.label}
             </h3>
 
-            <p data-map-role class="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
+            <p data-lp-role class="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
               {defaultNode.role}
             </p>
 
+            <!-- Explicit Before / After Context -->
+            <div class="mt-4 space-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-[var(--text-muted)]">Comes after:</span>
+                <span data-lp-prev-label class="font-mono font-bold text-[var(--text)] text-right">{defaultNode.prevLabel}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 border-t border-[var(--border)]/60 pt-2">
+                <span class="font-semibold text-[var(--text-muted)]">Leads to:</span>
+                <span data-lp-next-label class="font-mono font-bold text-[var(--accent)] text-right">{defaultNode.nextLabel}</span>
+              </div>
+            </div>
+
             <div class="mt-4">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                Key Sub-Patterns
+              <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Key Topics
               </p>
-              <div data-map-tags class="mt-2 flex flex-wrap gap-1.5">
+              <div data-lp-tags class="mt-2 flex flex-wrap gap-1.5">
                 {defaultNode.tags.map((t) => (
                   <span class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text)]">
                     {t}
@@ -222,11 +296,11 @@ const defaultNode = normalizedNodes[0];
 
           <div class="mt-6 border-t border-[var(--border)] pt-4">
             <a
-              data-map-link
+              data-lp-link
               href={defaultNode.logicSlug ? `${baseUrl}topics/${topicSlug}/logic/${defaultNode.logicSlug}` : `${baseUrl}topics/${topicSlug}/logic`}
               class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
             >
-              Open Logic Deep-Dive →
+              Open Step {defaultNode.stepNum} Subtopic →
             </a>
           </div>
         </div>
@@ -236,46 +310,90 @@ const defaultNode = normalizedNodes[0];
 </section>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-concept-map]').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-learning-path]').forEach((root) => {
     const logicBase = root.dataset.baseUrl ?? '';
-    const nodeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-map-node]'));
-    const chipBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-map-chip]'));
-    const edgeEls = Array.from(root.querySelectorAll<SVGGElement>('[data-arch-edge]'));
-    const prevBtn = root.querySelector<HTMLButtonElement>('[data-map-prev]');
-    const nextBtn = root.querySelector<HTMLButtonElement>('[data-map-next]');
+    const nodes = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lp-node]'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-lp-chip]'));
+    const edges = Array.from(root.querySelectorAll<SVGGElement>('[data-lp-edge]'));
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-lp-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-lp-next]');
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-lp-play]');
 
-    const layerEl = root.querySelector<HTMLElement>('[data-map-layer]');
-    const countEl = root.querySelector<HTMLElement>('[data-map-count]');
-    const titleEl = root.querySelector<HTMLElement>('[data-map-title]');
-    const roleEl = root.querySelector<HTMLElement>('[data-map-role]');
-    const tagsEl = root.querySelector<HTMLElement>('[data-map-tags]');
-    const linkEl = root.querySelector<HTMLAnchorElement>('[data-map-link]');
+    const badgeEl = root.querySelector<HTMLElement>('[data-lp-badge]');
+    const layerEl = root.querySelector<HTMLElement>('[data-lp-layer]');
+    const titleEl = root.querySelector<HTMLElement>('[data-lp-title]');
+    const roleEl = root.querySelector<HTMLElement>('[data-lp-role]');
+    const prevLbl = root.querySelector<HTMLElement>('[data-lp-prev-label]');
+    const nextLbl = root.querySelector<HTMLElement>('[data-lp-next-label]');
+    const tagsEl = root.querySelector<HTMLElement>('[data-lp-tags]');
+    const linkEl = root.querySelector<HTMLAnchorElement>('[data-lp-link]');
 
-    if (nodeBtns.length === 0) return;
-    let activeIndex = 0;
+    if (nodes.length === 0) return;
+    let active = 0;
+    let timerId: number | null = null;
 
-    const selectNode = (index: number) => {
-      activeIndex = (index + nodeBtns.length) % nodeBtns.length;
-      const btn = nodeBtns[activeIndex];
-      const id = btn.dataset.mapNode ?? '';
+    const selectStep = (index: number) => {
+      active = (index + nodes.length) % nodes.length;
+      const btn = nodes[active];
+      const stepNum = btn.dataset.nodeStep ?? String(active + 1);
 
-      nodeBtns.forEach((n, idx) => n.setAttribute('aria-pressed', idx === activeIndex ? 'true' : 'false'));
-      chipBtns.forEach((c, idx) => c.setAttribute('aria-pressed', idx === activeIndex ? 'true' : 'false'));
-      edgeEls.forEach((edge) => {
-        const connected = edge.dataset.from === id || edge.dataset.to === id;
-        edge.style.opacity = connected ? '1' : '0.25';
-        edge.classList.toggle('is-active-edge', connected);
-        edge.classList.toggle('text-[var(--accent)]', connected);
-        edge.classList.toggle('text-[var(--text-muted)]', !connected);
+      nodes.forEach((n, idx) => {
+        const isCurrent = idx === active;
+        const isVisited = idx < active;
+        n.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        const pill = n.querySelector<HTMLElement>('[data-lp-step-pill]');
+        if (pill) {
+          pill.className = isCurrent
+            ? 'inline-flex h-5 items-center rounded-full bg-[var(--accent)] px-2 font-mono text-[10px] font-bold text-[var(--accent-contrast)]'
+            : isVisited
+              ? 'inline-flex h-5 items-center rounded-full bg-[var(--accent-soft)] px-2 font-mono text-[10px] font-bold text-[var(--accent)]'
+              : 'inline-flex h-5 items-center rounded-full bg-[var(--surface-muted)] px-2 font-mono text-[10px] font-bold text-[var(--text)]';
+        }
       });
 
+      chips.forEach((c, idx) => c.setAttribute('aria-pressed', idx === active ? 'true' : 'false'));
+
+      edges.forEach((edge, idx) => {
+        const path = edge.querySelector<SVGPathElement>('[data-lp-path]');
+        const lbl = edge.querySelector<SVGTextElement>('[data-lp-edge-label]');
+        const isLeading = idx === active - 1;
+        const isPassed = idx < active;
+        if (path) {
+          if (isLeading) {
+            path.setAttribute('stroke', 'var(--accent)');
+            path.setAttribute('stroke-width', '3');
+            path.setAttribute('stroke-dasharray', '6 5');
+            path.setAttribute('marker-end', 'url(#lp-arrow-active)');
+            path.style.animation = 'svg-dash-flow 1.1s linear infinite';
+          } else if (isPassed) {
+            path.setAttribute('stroke', 'var(--accent)');
+            path.setAttribute('stroke-width', '2.5');
+            path.removeAttribute('stroke-dasharray');
+            path.setAttribute('marker-end', 'url(#lp-arrow-active)');
+            path.style.animation = '';
+          } else {
+            path.setAttribute('stroke', 'var(--border)');
+            path.setAttribute('stroke-width', '2.2');
+            path.removeAttribute('stroke-dasharray');
+            path.setAttribute('marker-end', 'url(#lp-arrow-muted)');
+            path.style.animation = '';
+          }
+        }
+        if (lbl) {
+          lbl.setAttribute('fill', isPassed ? 'var(--accent)' : 'var(--text-muted)');
+        }
+      });
+
+      if (badgeEl) badgeEl.textContent = `Step ${stepNum} of ${nodes.length}`;
       if (layerEl) layerEl.textContent = btn.dataset.nodeLayer ?? '';
-      if (countEl) countEl.textContent = `${activeIndex + 1} / ${nodeBtns.length}`;
       if (titleEl) titleEl.textContent = btn.dataset.nodeLabel ?? '';
       if (roleEl) roleEl.textContent = btn.dataset.nodeRole ?? '';
+      if (prevLbl) prevLbl.textContent = btn.dataset.nodePrev ?? 'Start here';
+      if (nextLbl) nextLbl.textContent = btn.dataset.nodeNext ?? 'Practice Questions';
       if (linkEl) {
         const slug = btn.dataset.nodeLogic ?? '';
         linkEl.href = slug ? `${logicBase}${slug}` : logicBase;
+        linkEl.textContent = `Open Step ${stepNum} Subtopic →`;
       }
       if (tagsEl) {
         const items = (btn.dataset.nodeTags ?? '').split('|').filter(Boolean);
@@ -290,10 +408,24 @@ const defaultNode = normalizedNodes[0];
       }
     };
 
-    nodeBtns.forEach((btn, idx) => btn.addEventListener('click', () => selectNode(idx)));
-    chipBtns.forEach((chip, idx) => chip.addEventListener('click', () => selectNode(idx)));
-    prevBtn?.addEventListener('click', () => selectNode(activeIndex - 1));
-    nextBtn?.addEventListener('click', () => selectNode(activeIndex + 1));
-    selectNode(0);
+    const stopPlay = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+      if (playBtn) playBtn.textContent = '▶ Walk Path';
+    };
+
+    nodes.forEach((n, i) => n.addEventListener('click', () => { stopPlay(); selectStep(i); }));
+    chips.forEach((c, i) => c.addEventListener('click', () => { stopPlay(); selectStep(i); }));
+    prevBtn?.addEventListener('click', () => { stopPlay(); selectStep(active - 1); });
+    nextBtn?.addEventListener('click', () => { stopPlay(); selectStep(active + 1); });
+    playBtn?.addEventListener('click', () => {
+      if (timerId !== null) { stopPlay(); return; }
+      playBtn.textContent = '⏸ Pause';
+      timerId = window.setInterval(() => selectStep(active + 1), 1600);
+    });
+
+    selectStep(0);
   });
 </script>

@@ -217,7 +217,7 @@ auto subHash = [&](int l, int r) {
         problemStatement: 'Given an array of integers nums, sort the array in ascending order with O(n log n) worst-case time complexity.',
         exampleInput: 'nums = [5, 2, 3, 1]',
         exampleOutput: '[1, 2, 3, 5]',
-        hints: ['Use Merge Sort or Heap Sort (plain QuickSort can degrade to O(n²) on adversarial inputs).'],
+        hints: ['Use Merge Sort or Heap Sort (plain QuickSort can slow down to O(n²) on tricky inputs).'],
         approaches: [{ name: 'Merge Sort', tag: 'Optimal', time: 'O(n log n)', space: 'O(n)', explanation: 'Stable and immune to worst-case pivot splits.' }],
         keyTakeaway: 'When worst-case O(n log n) is required, pick Merge Sort or Heap Sort.',
         timeComplexity: 'O(n log n)',
@@ -462,7 +462,7 @@ for (int i = 0; i < (int)nums.size(); i++) {
       whyItClicks: 'Because fast gains exactly +1 node per turn inside a loop, it can never skip past slow!',
     },
     prerequisites: ['Two Pointers'],
-    coreIdeas: ['Dummy sentinel eliminates head edge cases', 'Fast (2×) & Slow (1×) detect cycles & midpoints', 'Save `next` before rewiring pointers'],
+    coreIdeas: ['Helper start node avoids head edge cases', 'Fast (2×) & Slow (1×) detect cycles & midpoints', 'Save `next` before rewiring pointers'],
     conceptMap: {
       overview: 'Combine dummy nodes, pointer reversal, and Floyd’s tortoise-and-hare for O(1)-space list mastery.',
       nodes: [
@@ -554,7 +554,7 @@ for (int i = 0; i < (int)nums.size(); i++) {
       whyItClicks: 'Skipping non-roots ensures every number is scanned at most twice → strict O(n) instead of O(n log n) sorting.',
     },
     prerequisites: ['Arrays'],
-    coreIdeas: ['Canonical keys for grouping', 'O(1) set membership for streak starts', 'Frequency maps for bijections'],
+    coreIdeas: ['Same sorted key for grouping', 'O(1) set lookup for streak starts', 'Frequency maps for 1-to-1 matching'],
     conceptMap: {
       overview: 'Design smart keys to collapse O(n²) scanning into linear hash lookups.',
       nodes: [
@@ -565,7 +565,7 @@ for (int i = 0; i < (int)nums.size(); i++) {
     logics: [
       {
         slug: 'hash-streak-pattern',
-        title: 'HashSet Streak & Canonical Keys',
+        title: 'HashSet Streak & Shared Keys',
         subtitle: 'Avoiding Redundant Work in O(n)',
         summary: 'Use a set to only start scanning at true sequence roots (`x - 1` absent), guaranteeing every item is visited once.',
         intuition: 'If `x - 1` exists in the set, `x` is in the middle of a sequence — skip it! Only expand from the true minimum of each streak.',
@@ -846,7 +846,7 @@ for (int x : nums) {
         summary: 'Validate BSTs by passing strict `(lo, hi)` bounds down every recursive call.',
         intuition: 'Checking only `left < root < right` fails when a deep node inside the left subtree exceeds the grandparent! Pass `(lo, hi)` bounds down instead.',
         whenToUse: ['Validate BST', 'Kth Smallest Element (inorder)', 'LCA in BST (O(h))'],
-        keyInvariants: ['Use `long long` sentinels (`LLONG_MIN`, `LLONG_MAX`) to avoid INT_MIN/INT_MAX boundary bugs.'],
+        keyInvariants: ['Use safe `long long` start values (`LLONG_MIN`, `LLONG_MAX`) to avoid INT_MIN/INT_MAX bugs.'],
         pitfalls: ['Checking only direct children misses deep ancestor violations.'],
         timeComplexity: 'O(n) validate / O(h) search',
         spaceComplexity: 'O(h)',
@@ -904,7 +904,7 @@ bool isValidBST(TreeNode* root) {
     days: '2 Days',
     targetProblems: 20,
     order: 12,
-    summary: 'Lower/upper bound templates, rotated arrays, and Binary Search on Answer with monotonic feasibility predicates.',
+    summary: 'Lower/upper bound templates, rotated arrays, and Binary Search on Answer using a simple yes/no check.',
     heroTagline: 'Whenever the answer forms [F, F, F, T, T, T], binary search the boundary.',
     workedExample: {
       title: 'Binary Search on Answer — Guessing Koko’s Minimum Speed',
@@ -916,10 +916,10 @@ bool isValidBST(TreeNode* root) {
         'Try mid = 4: hours = 1+2+2+3 = 8 ≤ 8 → WORKS! Answer converges to lo = hi = 4.',
       ],
       output: '4 bananas / hour',
-      whyItClicks: 'Even without a sorted input array, ANY yes/no feasibility function `canDo(mid)` unlocks O(log range) speed.',
+      whyItClicks: 'Even without a sorted input array, ANY yes/no check `canDo(mid)` unlocks O(log range) speed.',
     },
     prerequisites: ['Arrays'],
-    coreIdeas: ['Monotonic predicate ok(mid)', 'Minimize maximum / maximize minimum', 'Overflow-safe mid = l + (r - l) / 2'],
+    coreIdeas: ['One-way yes/no check ok(mid)', 'Minimize maximum / maximize minimum', 'Overflow-safe mid = l + (r - l) / 2'],
     conceptMap: {
       overview: 'Go beyond searching arrays — binary search directly on the space of possible answers.',
       nodes: [
@@ -932,7 +932,7 @@ bool isValidBST(TreeNode* root) {
         slug: 'binary-search-answer',
         title: 'Binary Search on Answer',
         subtitle: 'Finding First True in [F, F, …, T, T]',
-        summary: 'Search the answer range `[lo, hi]` directly whenever feasibility `canDo(mid)` is monotonic.',
+        summary: 'Search the answer range `[lo, hi]` directly whenever `canDo(mid)` switches once from false to true.',
         intuition: 'If speed `k` finishes all bananas in time, every speed `> k` also succeeds! That gives a sorted boolean array `[F, F, T, T, T]` — binary search for the first `T`.',
         whenToUse: ['Koko Eating Bananas / Ship Packages Within D Days', 'Aggressive Cows / Allocate Minimum Pages', 'Split Array Largest Sum'],
         keyInvariants: ['Invariant: answer always lives inside `[lo, hi]` with `while (lo < hi)`.'],
@@ -1310,7 +1310,7 @@ vector<vector<int>> subsets(vector<int>& nums) {
 }`,
         flowOverview: 'Climb systematically from brute recursion to optimal O(1) space.',
         flowSteps: [
-          { step: 1, title: 'Define State & Recurrence', state: 'dp[i]', input: 'choices at i', output: 'formula', detail: 'Write the exact meaning of f(i) in plain English.', complexity: 'Exp.', intensity: 40 },
+          { step: 1, title: 'Define State & Recurrence', state: 'dp[i]', input: 'choices at i', output: 'formula', detail: 'Write the exact meaning of f(i) before coding.', complexity: 'Exp.', intensity: 40 },
           { step: 2, title: 'Memoize / Tabulate', state: 'cache', input: 'base cases', output: 'O(n) table', detail: 'Ensure each state is computed strictly once.', complexity: 'O(n)', intensity: 76 },
           { step: 3, title: 'Compress Memory', state: 'rolling vars', input: 'dependency window', output: 'O(1) space', detail: 'Keep only previous row or last 2 scalars.', complexity: 'O(1) space', intensity: 95 },
         ],
@@ -1505,7 +1505,7 @@ vector<vector<int>> subsets(vector<int>& nums) {
         flowOverview: 'Two tiny optimizations flatten trees to near-constant depth.',
         flowSteps: [
           { step: 1, title: 'Path Compression', state: 'p[x] = find(p[x])', input: 'lookup x', output: 'flat tree', detail: 'Point visited nodes straight to component root.', complexity: 'O(α(n))', intensity: 72 },
-          { step: 2, title: 'Union by Size', state: 'attach small→big', input: 'two roots', output: 'depth ≤ log n', detail: 'Avoids degenerate linked-list chains.', complexity: 'O(1)', intensity: 92 },
+          { step: 2, title: 'Union by Size', state: 'attach small→big', input: 'two roots', output: 'depth ≤ log n', detail: 'Stops trees from becoming tall one-sided chains.', complexity: 'O(1)', intensity: 92 },
         ],
       },
       {

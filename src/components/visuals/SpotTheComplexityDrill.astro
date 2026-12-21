@@ -1,0 +1,273 @@
+---
+interface Props {
+  id?: string;
+}
+
+const { id = 'complexity-drill' } = Astro.props;
+
+const questions = [
+  {
+    prompt: 'What is the TIME complexity of this loop?',
+    code: `for (int i = 1; i <= n; i *= 2) {\n    sum += i;\n}`,
+    options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    answer: 1,
+    why: 'i doubles every turn: 1, 2, 4, 8, …, n. After k turns, 2^k = n, so k = log₂ n steps.',
+  },
+  {
+    prompt: 'Careful! What is the TIME complexity here?',
+    code: `for (int i = 0; i < n; i++)\n    for (int j = 0; j < m; j++)\n        count++;`,
+    options: ['O(n²)', 'O(n + m)', 'O(n × m)', 'O(log n)'],
+    answer: 2,
+    why: 'n and m are two DIFFERENT input sizes! Never merge them into O(n²). Total work = n × m.',
+  },
+  {
+    prompt: 'What is the TIME complexity of this nested loop?',
+    code: `int l = 0;\nfor (int r = 0; r < n; r++) {\n    sum += a[r];\n    while (sum > k && l <= r) sum -= a[l++];\n}`,
+    options: ['O(n²)', 'O(n log n)', 'O(n)', 'O(log n)'],
+    answer: 2,
+    why: 'Both l and r only move FORWARD (never reset to 0). Each element enters once and leaves at most once → O(n) total!',
+  },
+  {
+    prompt: 'What is the SPACE complexity (memory) of naive fib(n)?',
+    code: `int fib(int n) {\n    if (n <= 1) return n;\n    return fib(n - 1) + fib(n - 2);\n}`,
+    options: ['O(1)', 'O(log n)', 'O(n)', 'O(2ⁿ)'],
+    answer: 2,
+    why: 'Time is O(2ⁿ), YES — but finished left calls are FREED before right calls start! Peak stack height is only n → O(n) space.',
+  },
+  {
+    prompt: 'What is the TIME complexity of this harmonic loop?',
+    code: `for (int i = 1; i <= n; i++)\n    for (int j = i; j <= n; j += i)\n        hits[j]++;`,
+    options: ['O(n²)', 'O(n log n)', 'O(n√n)', 'O(n)'],
+    answer: 1,
+    why: 'Inner loop runs n/1 + n/2 + n/3 + … + n/n times. That sum equals n × Hₙ ≈ n log n!',
+  },
+  {
+    prompt: 'Average cost of push_back() across n inserts into std::vector?',
+    code: `vector<int> v;\nfor (int i = 0; i < n; i++)\n    v.push_back(i);`,
+    options: ['O(1) amortized', 'O(log n)', 'O(n)', 'O(n²)'],
+    answer: 0,
+    why: 'One resize costs O(n), but doubling makes total copies < 2n across all n inserts → < 3n / n = O(1) amortized!',
+  },
+];
+const drillJson = JSON.stringify(questions);
+---
+
+<section
+  class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+  data-drill
+  data-questions={drillJson}
+  aria-labelledby={`${id}-heading`}
+>
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+        Active Practice · Rapid Drill
+      </p>
+      <h2 id={`${id}-heading`} class="mt-1 font-display text-xl font-bold text-[var(--text)] sm:text-2xl">
+        Spot the Complexity (6 Questions)
+      </h2>
+      <p class="mt-1 text-xs text-[var(--text-muted)] sm:text-sm">
+        Guess first, then check why. Use keys <span class="inline-code">1</span>–<span class="inline-code">4</span> or click an option.
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2 font-mono text-xs">
+      <span data-drill-score class="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 font-bold text-[var(--text)]">
+        Score: 0 / 6
+      </span>
+      <span data-drill-streak class="rounded-full bg-[var(--accent-soft)] px-3 py-1 font-bold text-[var(--accent)]">
+        Streak: 0
+      </span>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="mt-4 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+    <div data-drill-bar class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%;"></div>
+  </div>
+
+  <!-- Active Question Card -->
+  <div data-drill-stage class="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+    <div class="flex items-center justify-between gap-2 text-xs font-mono text-[var(--text-muted)]">
+      <span data-drill-qnum class="font-bold text-[var(--accent)]">Question 1 of 6</span>
+      <span data-drill-status>Pick one answer</span>
+    </div>
+
+    <p data-drill-prompt class="mt-2 text-base font-bold text-[var(--text)]"></p>
+    <pre tabindex="0" class="dsa-code-block mt-3 rounded-xl border border-[var(--border)]"><code data-drill-code></code></pre>
+
+    <div data-drill-options class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
+
+    <div data-drill-feedback hidden class="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+      <p data-drill-verdict class="text-sm font-bold"></p>
+      <p data-drill-why class="mt-1 text-sm leading-relaxed text-[var(--text-muted)]"></p>
+      <div class="mt-3 flex justify-end">
+        <button
+          type="button"
+          data-drill-next
+          class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+        >
+          Next Question →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Screen -->
+  <div data-drill-summary hidden class="mt-5 rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-6 text-center">
+    <p class="font-mono text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Drill Complete</p>
+    <p data-drill-final class="mt-2 font-display text-3xl font-bold text-[var(--text)]"></p>
+    <p data-drill-msg class="mt-2 text-sm text-[var(--text-muted)]"></p>
+    <div class="mt-5 flex flex-wrap justify-center gap-3">
+      <button
+        type="button"
+        data-drill-retry-wrong
+        hidden
+        class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+      >
+        Retry Missed Questions
+      </button>
+      <button
+        type="button"
+        data-drill-restart
+        class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
+      >
+        Restart All 6
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  interface DrillQ { prompt: string; code: string; options: string[]; answer: number; why: string }
+
+  document.querySelectorAll<HTMLElement>('[data-drill]').forEach((root) => {
+    const raw = root.dataset.questions;
+    if (!raw) return;
+    let all: DrillQ[] = [];
+    try { all = JSON.parse(raw); } catch { return; }
+
+    const scoreEl = root.querySelector<HTMLElement>('[data-drill-score]');
+    const streakEl = root.querySelector<HTMLElement>('[data-drill-streak]');
+    const barEl = root.querySelector<HTMLElement>('[data-drill-bar]');
+    const stageEl = root.querySelector<HTMLElement>('[data-drill-stage]');
+    const qnumEl = root.querySelector<HTMLElement>('[data-drill-qnum]');
+    const statusEl = root.querySelector<HTMLElement>('[data-drill-status]');
+    const promptEl = root.querySelector<HTMLElement>('[data-drill-prompt]');
+    const codeEl = root.querySelector<HTMLElement>('[data-drill-code]');
+    const optsEl = root.querySelector<HTMLElement>('[data-drill-options]');
+    const fbEl = root.querySelector<HTMLElement>('[data-drill-feedback]');
+    const verdictEl = root.querySelector<HTMLElement>('[data-drill-verdict]');
+    const whyEl = root.querySelector<HTMLElement>('[data-drill-why]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-drill-next]');
+    const summaryEl = root.querySelector<HTMLElement>('[data-drill-summary]');
+    const finalEl = root.querySelector<HTMLElement>('[data-drill-final]');
+    const msgEl = root.querySelector<HTMLElement>('[data-drill-msg]');
+    const retryWrongBtn = root.querySelector<HTMLButtonElement>('[data-drill-retry-wrong]');
+    const restartBtn = root.querySelector<HTMLButtonElement>('[data-drill-restart]');
+
+    let pool: DrillQ[] = [...all];
+    let idx = 0;
+    let score = 0;
+    let streak = 0;
+    let answered = false;
+    let missed: DrillQ[] = [];
+
+    const updateTop = () => {
+      if (scoreEl) scoreEl.textContent = `Score: ${score} / ${pool.length}`;
+      if (streakEl) streakEl.textContent = `Streak: ${streak}`;
+      if (barEl) barEl.style.width = `${Math.round(((idx + (answered ? 1 : 0)) / pool.length) * 100)}%`;
+    };
+
+    const renderQ = () => {
+      if (idx >= pool.length) {
+        if (stageEl) stageEl.hidden = true;
+        if (summaryEl) summaryEl.hidden = false;
+        if (finalEl) finalEl.textContent = `${score} / ${pool.length}`;
+        if (msgEl) {
+          msgEl.textContent =
+            score === pool.length
+              ? 'Perfect score — you can spot loop & recursion costs fast!'
+              : `Nice work. Retry the ${missed.length} question(s) you missed to lock them in.`;
+        }
+        if (retryWrongBtn) retryWrongBtn.hidden = missed.length === 0;
+        try { localStorage.setItem('dsa-drill-complexity-best', String(Math.max(score, Number(localStorage.getItem('dsa-drill-complexity-best') || '0')))); } catch {}
+        return;
+      }
+
+      answered = false;
+      const q = pool[idx];
+      if (stageEl) stageEl.hidden = false;
+      if (summaryEl) summaryEl.hidden = true;
+      if (fbEl) fbEl.hidden = true;
+      if (qnumEl) qnumEl.textContent = `Question ${idx + 1} of ${pool.length}`;
+      if (statusEl) statusEl.textContent = 'Pick one answer';
+      if (promptEl) promptEl.textContent = q.prompt;
+      if (codeEl) codeEl.textContent = q.code;
+      if (nextBtn) nextBtn.textContent = idx === pool.length - 1 ? 'Finish Drill →' : 'Next Question →';
+
+      if (optsEl) {
+        optsEl.replaceChildren(
+          ...q.options.map((opt, oIdx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'min-h-11 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 font-mono text-xs font-bold text-[var(--text)] transition-all hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]';
+            b.textContent = `${oIdx + 1}. ${opt}`;
+            b.addEventListener('click', () => pick(oIdx));
+            return b;
+          })
+        );
+      }
+      updateTop();
+    };
+
+    const pick = (chosen: number) => {
+      if (answered || idx >= pool.length) return;
+      answered = true;
+      const q = pool[idx];
+      const ok = chosen === q.answer;
+      if (ok) { score++; streak++; }
+      else { streak = 0; missed.push(q); }
+
+      const buttons = Array.from(optsEl?.querySelectorAll('button') ?? []);
+      buttons.forEach((b, oIdx) => {
+        b.disabled = true;
+        if (oIdx === q.answer) {
+          b.className = 'min-h-11 rounded-xl border-2 border-[var(--accent)] bg-[var(--accent)] px-3 font-mono text-xs font-bold text-[var(--accent-contrast)]';
+        } else if (oIdx === chosen && !ok) {
+          b.className = 'min-h-11 rounded-xl border-2 border-[var(--trap)] bg-[var(--trap-soft)] px-3 font-mono text-xs font-bold text-[var(--trap)]';
+        } else {
+          b.classList.add('opacity-45');
+        }
+      });
+
+      if (statusEl) statusEl.textContent = ok ? 'Correct ✓' : 'Missed';
+      if (fbEl) fbEl.hidden = false;
+      if (verdictEl) {
+        verdictEl.textContent = ok ? 'Correct!' : `Answer: ${q.options[q.answer]}`;
+        verdictEl.className = ok ? 'text-sm font-bold text-[var(--accent)]' : 'text-sm font-bold text-[var(--trap)]';
+      }
+      if (whyEl) whyEl.textContent = q.why;
+      updateTop();
+    };
+
+    nextBtn?.addEventListener('click', () => { idx++; renderQ(); });
+    restartBtn?.addEventListener('click', () => {
+      pool = [...all]; idx = 0; score = 0; streak = 0; missed = []; renderQ();
+    });
+    retryWrongBtn?.addEventListener('click', () => {
+      pool = [...missed]; idx = 0; score = 0; streak = 0; missed = []; renderQ();
+    });
+
+    root.addEventListener('keydown', (e) => {
+      if (answered) {
+        if (e.key === 'Enter') { idx++; renderQ(); }
+        return;
+      }
+      const n = Number(e.key);
+      if (n >= 1 && n <= 4) pick(n - 1);
+    });
+
+    renderQ();
+  });
+</script>

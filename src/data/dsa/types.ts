@@ -4,6 +4,7 @@ export type ConceptLayer = 'Foundation' | 'Pattern' | 'Technique' | 'Application
 
 export interface ConceptNode {
   id: string;
+  step?: number;
   label: string;
   layer: ConceptLayer;
   role: string;
