@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import PhaseRoadmap from '../../components/visuals/PhaseRoadmap.astro';
+import SectionHeader from '../../components/ui/SectionHeader.astro';
+import { WEEKLY_ROUTINE } from '../../data/dsa';
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout
+  title="Roadmap — DSA Atlas"
+  description="8-phase Data Structures & Algorithms revision roadmap and weekly practice routine."
+>
+  <section class="border-b border-[var(--border)] bg-[var(--surface-muted)]/35">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+      <a href={baseUrl} class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)]">
+        ← Back to DSA Hub
+      </a>
+      <p class="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+        Study Schedule
+      </p>
+      <h1 class="fluid-hero-title mt-2 font-display font-semibold text-[var(--text)]">
+        DSA Roadmap &amp; Weekly Routine
+      </h1>
+      <p class="mt-4 max-w-2xl text-base text-[var(--text-muted)] sm:text-lg">
+        Balanced Revision: <strong>10–12 Weeks</strong> · Intensive Revision: <strong>6–8 Weeks</strong>. Total target: ~460 curated problems across 8 progressive phases.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <PhaseRoadmap />
+
+    <div class="mt-16 border-t border-[var(--border)] pt-12">
+      <SectionHeader
+        eyebrow="Consistency System"
+        title="Weekly Revision Routine"
+        subtitle="A calm, sustainable loop so solved patterns stay sharp under interview pressure."
+      />
+
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+        {WEEKLY_ROUTINE.map((slot) => (
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">{slot.day}</p>
+            <h3 class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{slot.label}</h3>
+            <ul class="mt-4 space-y-2.5 text-sm text-[var(--text-muted)]">
+              {slot.items.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

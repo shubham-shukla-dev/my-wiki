@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../../components/layout/BaseLayout.astro';
+import Badge from '../../components/ui/Badge.astro';
+import { getAllTopics, DSA_PHASES } from '../../data/dsa';
+
+const topics = getAllTopics();
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout
+  title="Topics — DSA Atlas"
+  description="Browse all Data Structures & Algorithms topics organized across 8 study phases."
+>
+  <section class="border-b border-[var(--border)] bg-[var(--surface-muted)]/35">
+    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+      <a href={baseUrl} class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)]">
+        ← Back to DSA Hub
+      </a>
+      <p class="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+        Step 1 · Topic Directory
+      </p>
+      <h1 class="fluid-hero-title mt-2 font-display font-semibold text-[var(--text)]">
+        All DSA Topics
+      </h1>
+      <p class="mt-4 max-w-2xl text-base text-[var(--text-muted)] sm:text-lg">
+        Filter by roadmap phase or pick any topic to explore its interactive Concept Map, Logic deep-dives, and Practice Questions.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <div class="mb-8 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter topics by phase" data-phase-filters>
+      <button
+        type="button"
+        data-phase-btn="all"
+        aria-pressed="true"
+        class="inline-flex min-h-11 shrink-0 items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text-muted)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent)] aria-[pressed=true]:text-[var(--accent-contrast)]"
+      >
+        All Phases ({topics.length})
+      </button>
+      {DSA_PHASES.map((phase) => (
+        <button
+          type="button"
+          data-phase-btn={String(phase.number)}
+          aria-pressed="false"
+          class="inline-flex min-h-11 shrink-0 items-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text-muted)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent)] aria-[pressed=true]:text-[var(--accent-contrast)]"
+        >
+          Phase {phase.number}: {phase.title}
+        </button>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {topics.map((topic) => (
+        <article
+          data-topic-card
+          data-phase={String(topic.phase)}
+          data-topic-progress={topic.slug}
+          data-total={topic.questions.length}
+          data-sheen
+          class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <Badge variant="accent">Phase {topic.phase}</Badge>
+            <span class="text-xs font-medium text-[var(--text-muted)]">Target ~{topic.targetProblems}</span>
+          </div>
+
+          <a href={`${baseUrl}topics/${topic.slug}`} class="mt-3 block">
+            <h2 class="font-display text-2xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
+              {topic.name}
+            </h2>
+            <p class="mt-2 text-sm text-[var(--text-muted)]">{topic.summary}</p>
+          </a>
+
+          <div class="mt-5">
+            <div class="flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)]">
+              <span><strong class="text-[var(--text)]" data-progress-count>0</strong> / {topic.questions.length} solved</span>
+              <span data-progress-pct>0%</span>
+            </div>
+            <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+              <div data-progress-bar class="h-full rounded-full bg-[var(--accent)]" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="mt-auto flex items-center justify-between border-t border-[var(--border)]/60 pt-4 mt-5 text-xs font-semibold">
+            <div class="flex items-center gap-3 text-[var(--text-muted)]">
+              <a href={`${baseUrl}topics/${topic.slug}/logic`} class="hover:text-[var(--accent)]">{topic.logics.length} Logic</a>
+              <a href={`${baseUrl}topics/${topic.slug}/questions`} class="hover:text-[var(--accent)]">{topic.questions.length} Questions</a>
+            </div>
+            <a href={`${baseUrl}topics/${topic.slug}`} class="text-[var(--accent)]">Open Topic →</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const group = document.querySelector('[data-phase-filters]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-topic-card]');
+  group?.addEventListener('click', (event) => {
+    const btn = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-phase-btn]') : null;
+    if (!btn) return;
+    const phase = btn.dataset.phaseBtn ?? 'all';
+    group.querySelectorAll<HTMLButtonElement>('[data-phase-btn]').forEach((b) => {
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    });
+    cards.forEach((card) => {
+      card.hidden = phase !== 'all' && card.dataset.phase !== phase;
+    });
+  });
+</script>

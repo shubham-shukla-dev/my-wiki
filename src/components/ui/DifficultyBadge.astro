@@ -1,0 +1,20 @@
+---
+import type { Difficulty } from '../../data/dsa/types';
+
+interface Props {
+  difficulty: Difficulty;
+}
+
+const { difficulty } = Astro.props;
+
+const classes: Record<Difficulty, string> = {
+  Easy: 'border-emerald-600/30 bg-emerald-600/12 text-emerald-800 dark:text-emerald-300',
+  Medium: 'border-amber-600/35 bg-amber-500/15 text-amber-900 dark:text-amber-300',
+  Hard: 'border-rose-600/35 bg-rose-500/12 text-rose-800 dark:text-rose-300',
+  Theory: 'border-[var(--accent)]/35 bg-[var(--accent)]/12 text-[var(--accent)]',
+};
+---
+
+<span class={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${classes[difficulty]}`}>
+  {difficulty}
+</span>

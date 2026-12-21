@@ -1,0 +1,277 @@
+---
+import type { FlowStep } from '../../data/dsa/types';
+
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  heading?: string;
+  overview: string;
+  steps: FlowStep[];
+}
+
+const {
+  id = 'exec-flow',
+  eyebrow = 'Visual Walkthrough & Dry Run',
+  heading = 'Step-by-Step Execution Flow',
+  overview,
+  steps,
+} = Astro.props;
+
+const count = Math.max(1, steps.length);
+const width = Math.max(700, count * 145);
+const height = 225;
+const padX = 72;
+const padTop = 36;
+const padBottom = 48;
+const plotH = height - padTop - padBottom;
+
+const points = steps.map((s, idx) => {
+  const x = count === 1 ? width / 2 : padX + (idx / (count - 1)) * (width - padX * 2);
+  const y = padTop + ((100 - s.intensity) / 100) * plotH;
+  return { ...s, x, y };
+});
+
+function buildSmoothPath(pts: { x: number; y: number }[]): string {
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const cx = (p0.x + p1.x) / 2;
+    d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+  }
+  return d;
+}
+
+const linePath = buildSmoothPath(points);
+const areaPath =
+  points.length > 0
+    ? `${linePath} L ${points[points.length - 1].x} ${height - padBottom} L ${points[0].x} ${height - padBottom} Z`
+    : '';
+const defaultStep = points[0];
+const gradId = `${id}-grad`;
+---
+
+<section
+  class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+  data-exec-flow
+  aria-labelledby={`${id}-heading`}
+>
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+        {eyebrow}
+      </p>
+      <h2 id={`${id}-heading`} class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
+        {heading}
+      </h2>
+      <p class="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">{overview}</p>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        data-flow-play
+        class="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+      >
+        ▶ Trace Steps
+      </button>
+    </div>
+  </div>
+
+  <div class="mt-6 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      class="h-[225px] w-full"
+      style={`min-width: ${Math.max(540, count * 120)}px;`}
+      role="img"
+      aria-label={heading}
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.32" />
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+
+      {[25, 50, 75, 100].map((val) => {
+        const gy = padTop + ((100 - val) / 100) * plotH;
+        return (
+          <line x1={padX - 18} y1={gy} x2={width - padX + 18} y2={gy} stroke="var(--border)" stroke-dasharray="3 4" />
+        );
+      })}
+
+      {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
+      {linePath && <path d={linePath} fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />}
+
+      {points.map((pt, idx) => (
+        <g
+          data-flow-node={idx}
+          tabindex="0"
+          role="button"
+          aria-label={`Step ${pt.step}: ${pt.title}`}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+          class="cursor-pointer focus:outline-none"
+        >
+          <line x1={pt.x} y1={pt.y} x2={pt.x} y2={height - padBottom} stroke="var(--border)" stroke-dasharray="2 3" />
+          <circle
+            cx={pt.x}
+            cy={pt.y}
+            r="16"
+            fill="var(--accent)"
+            fill-opacity="0.16"
+            data-node-halo
+            class={idx === 0 ? 'svg-node-beacon opacity-100' : 'opacity-0'}
+          />
+          <circle
+            cx={pt.x}
+            cy={pt.y}
+            r="9"
+            fill={idx === 0 ? 'var(--accent)' : 'var(--surface)'}
+            stroke="var(--accent)"
+            stroke-width="2.5"
+            data-node-dot
+          />
+          <text x={pt.x} y={pt.y - 16} text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)">
+            S{pt.step}
+          </text>
+          <text x={pt.x} y={height - 16} text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--text-muted)">
+            {pt.title.length > 18 ? `${pt.title.slice(0, 17)}…` : pt.title}
+          </text>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <div class="mt-4 flex gap-2 overflow-x-auto pb-1">
+    {points.map((pt, idx) => (
+      <button
+        type="button"
+        data-flow-pill={idx}
+        data-step={pt.step}
+        data-title={pt.title}
+        data-state={pt.state}
+        data-input={pt.input}
+        data-output={pt.output}
+        data-detail={pt.detail}
+        data-complexity={pt.complexity ?? ''}
+        aria-pressed={idx === 0 ? 'true' : 'false'}
+        class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent)] aria-[pressed=true]:text-[var(--accent-contrast)]"
+      >
+        <span class="font-bold">0{pt.step}</span>
+        <span>{pt.title}</span>
+      </button>
+    ))}
+  </div>
+
+  {defaultStep && (
+    <div class="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/45 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-flow-badge class="rounded-full bg-[var(--accent)]/15 px-3 py-1 text-xs font-semibold text-[var(--accent)]">
+            Step {defaultStep.step} · {defaultStep.state}
+          </span>
+          {defaultStep.complexity && (
+            <span data-flow-complexity class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--text)]">
+              {defaultStep.complexity}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <h3 data-flow-title class="mt-3 font-display text-xl font-semibold text-[var(--text)]">
+        {defaultStep.title}
+      </h3>
+      <p data-flow-detail class="mt-2 text-sm text-[var(--text-muted)]">
+        {defaultStep.detail}
+      </p>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Input / Check</p>
+          <p data-flow-input class="mt-0.5 font-mono text-xs font-medium text-[var(--text)]">{defaultStep.input}</p>
+        </div>
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">State / Output</p>
+          <p data-flow-output class="mt-0.5 font-mono text-xs font-medium text-[var(--text)]">{defaultStep.output}</p>
+        </div>
+      </div>
+    </div>
+  )}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-exec-flow]').forEach((root) => {
+    const svgNodes = Array.from(root.querySelectorAll<SVGGElement>('[data-flow-node]'));
+    const pills = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-flow-pill]'));
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-flow-play]');
+    const badgeEl = root.querySelector<HTMLElement>('[data-flow-badge]');
+    const compEl = root.querySelector<HTMLElement>('[data-flow-complexity]');
+    const titleEl = root.querySelector<HTMLElement>('[data-flow-title]');
+    const detailEl = root.querySelector<HTMLElement>('[data-flow-detail]');
+    const inputEl = root.querySelector<HTMLElement>('[data-flow-input]');
+    const outputEl = root.querySelector<HTMLElement>('[data-flow-output]');
+
+    if (pills.length === 0) return;
+    let current = 0;
+    let timerId: number | null = null;
+
+    const selectStep = (index: number) => {
+      current = (index + pills.length) % pills.length;
+      const pill = pills[current];
+
+      pills.forEach((p, idx) => p.setAttribute('aria-pressed', idx === current ? 'true' : 'false'));
+      svgNodes.forEach((node, idx) => {
+        const active = idx === current;
+        node.setAttribute('aria-pressed', active ? 'true' : 'false');
+        const dot = node.querySelector<SVGCircleElement>('[data-node-dot]');
+        const halo = node.querySelector<SVGCircleElement>('[data-node-halo]');
+        if (dot) dot.setAttribute('fill', active ? 'var(--accent)' : 'var(--surface)');
+        if (halo) {
+          halo.style.opacity = active ? '1' : '0';
+          halo.classList.toggle('svg-node-beacon', active);
+        }
+      });
+
+      if (badgeEl) badgeEl.textContent = `Step ${pill.dataset.step ?? ''} · ${pill.dataset.state ?? ''}`;
+      if (compEl) {
+        const c = pill.dataset.complexity ?? '';
+        compEl.textContent = c;
+        compEl.hidden = !c;
+      }
+      if (titleEl) titleEl.textContent = pill.dataset.title ?? '';
+      if (detailEl) detailEl.textContent = pill.dataset.detail ?? '';
+      if (inputEl) inputEl.textContent = pill.dataset.input ?? '';
+      if (outputEl) outputEl.textContent = pill.dataset.output ?? '';
+    };
+
+    const stopPlayback = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+      if (playBtn) playBtn.textContent = '▶ Trace Steps';
+    };
+
+    pills.forEach((pill, idx) => pill.addEventListener('click', () => { stopPlayback(); selectStep(idx); }));
+    svgNodes.forEach((node, idx) => {
+      node.addEventListener('click', () => { stopPlayback(); selectStep(idx); });
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          stopPlayback();
+          selectStep(idx);
+        }
+      });
+    });
+    playBtn?.addEventListener('click', () => {
+      if (timerId !== null) {
+        stopPlayback();
+        return;
+      }
+      playBtn.textContent = '⏸ Pause Trace';
+      timerId = window.setInterval(() => selectStep(current + 1), 1650);
+    });
+  });
+</script>

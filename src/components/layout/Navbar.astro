@@ -1,0 +1,449 @@
+---
+import DsaCrest from '../ui/DsaCrest.astro';
+import SectionIcon from '../ui/SectionIcon.astro';
+import ProfileIcon from '../ui/ProfileIcon.astro';
+import { SITE_META, SOCIAL_PROFILES } from '../../data/siteLinks';
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const pathname = Astro.url.pathname;
+
+const navLinks = [
+  { key: 'topics', label: 'Topics', href: `${baseUrl}topics`, match: '/topics' },
+  { key: 'questions', label: 'Questions', href: `${baseUrl}questions`, match: '/questions' },
+  { key: 'patterns', label: 'Patterns', href: `${baseUrl}patterns`, match: '/patterns' },
+  { key: 'roadmap', label: 'Roadmap', href: `${baseUrl}roadmap`, match: '/roadmap' },
+] as const;
+
+const modeOptions = [
+  { id: 'light', label: 'Light', hint: 'Daylight' },
+  { id: 'dark', label: 'Dark', hint: 'Night' },
+  { id: 'comfort', label: 'Soft Eye', hint: 'Low-glare matte' },
+] as const;
+
+const styleOptions = [
+  {
+    id: 'retro',
+    label: 'Retro',
+    desc: 'Warm Press · Dawn, Birds & Flute Song',
+    swatches: ['#faf7f0', '#b44a0c', '#12100e'],
+  },
+  {
+    id: 'vintage',
+    label: 'Vintage',
+    desc: 'Archival Serif · Snowfall on Peaks',
+    swatches: ['#f6eedc', '#8c2f39', '#27634d'],
+  },
+  {
+    id: 'classic',
+    label: 'Classic',
+    desc: 'Broadsheet Mono · Calm Flowing River',
+    swatches: ['#f3f5f8', '#1d4ed8', '#38bdf8'],
+  },
+] as const;
+
+const ambientOptions = [
+  { id: 'auto', label: 'Theme Signature', hint: 'Auto-paired scene per theme' },
+  { id: 'leaves', label: 'Falling Leaves', hint: 'Tree canopy & drifting leaves' },
+  { id: 'river', label: 'Calm River', hint: 'Gentle current & swaying reeds' },
+  { id: 'mountains', label: 'Snowy Peaks', hint: 'Mountain ridges & soft snow' },
+  { id: 'flute', label: 'Dawn & Flute', hint: 'Daybreak, birds & flowing song' },
+  { id: 'children', label: 'Children Playing', hint: 'Kite, paper plane & meadow' },
+  { id: 'off', label: 'Still Paper', hint: 'Zero background motion' },
+] as const;
+---
+
+<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <a
+      href={baseUrl}
+      aria-current={pathname === baseUrl || pathname === baseUrl.slice(0, -1) ? 'page' : undefined}
+      class="inline-flex min-h-11 items-center gap-2.5 font-display text-xl font-semibold tracking-tight text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+    >
+      <DsaCrest class="h-8 w-8 shrink-0" />
+      <span>{SITE_META.brand}</span>
+      <span class="hidden text-xs font-normal text-[var(--text-muted)] xl:inline">/ {SITE_META.owner}</span>
+    </a>
+
+    <nav class="hidden items-center gap-0.5 md:flex lg:gap-1" aria-label="Primary">
+      {navLinks.map((item) => {
+        const isActive =
+          item.match === '/topics'
+            ? pathname.includes('/topics') && !pathname.endsWith('/questions') && !pathname.endsWith('/questions/')
+            : pathname.includes(item.match);
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--accent)] aria-[current=page]:bg-[var(--surface-muted)] aria-[current=page]:text-[var(--accent)] aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] lg:px-3 lg:text-sm"
+          >
+            <SectionIcon name={item.key} class="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
+            <span>{item.label}</span>
+          </a>
+        );
+      })}
+      <a
+        href={SITE_META.portfolioUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--accent)] lg:px-3 lg:text-sm"
+      >
+        <SectionIcon name="portfolio" class="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
+        <span>Portfolio ↗</span>
+      </a>
+    </nav>
+
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        id="appearance-trigger"
+        popovertarget="appearance-popover"
+        aria-label="Customize mode and theme"
+        class="AppearanceTrigger inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+      >
+        <span class="inline-flex items-center -space-x-1" aria-hidden="true">
+          <span class="h-3 w-3 rounded-full border border-[var(--border)] bg-[var(--bg)]"></span>
+          <span class="h-3 w-3 rounded-full border border-[var(--surface)] bg-[var(--accent)]"></span>
+        </span>
+        <span data-appearance-summary class="hidden sm:inline">Soft Eye · Retro</span>
+        <svg class="h-3.5 w-3.5 text-[var(--text-muted)]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+        </svg>
+      </button>
+
+      <div id="appearance-popover" popover="auto" class="AppearancePopover">
+        <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+              Appearance Studio
+            </p>
+            <p class="text-xs text-[var(--text-muted)]">
+              Synced with Chronicles themes
+            </p>
+          </div>
+          <button
+            type="button"
+            data-appearance-reset
+            class="inline-flex min-h-8 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 text-[11px] font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            Default
+          </button>
+        </div>
+
+        <div class="mt-3.5">
+          <p class="text-xs font-semibold text-[var(--text)]" id="mode-group-label">1. Reading Mode</p>
+          <div role="group" aria-labelledby="mode-group-label" class="mt-2 grid grid-cols-3 gap-2">
+            {modeOptions.map((m) => (
+              <button
+                type="button"
+                data-mode-btn={m.id}
+                aria-pressed={m.id === 'comfort' ? 'true' : 'false'}
+                class="flex min-h-11 flex-col items-start justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent)] aria-[pressed=true]:text-[var(--accent-contrast)]"
+              >
+                <span class="text-xs font-semibold">{m.label}</span>
+                <span class="mt-0.5 text-[10px] opacity-80">{m.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <p class="text-xs font-semibold text-[var(--text)]" id="style-group-label">2. Theme Aesthetic</p>
+          <div role="group" aria-labelledby="style-group-label" class="mt-2 space-y-2">
+            {styleOptions.map((t) => (
+              <button
+                type="button"
+                data-style-btn={t.id}
+                aria-pressed={t.id === 'retro' ? 'true' : 'false'}
+                class="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-2 aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--surface-muted)]"
+              >
+                <div>
+                  <span class="block text-xs font-semibold text-[var(--text)]">{t.label}</span>
+                  <span class="block text-[11px] text-[var(--text-muted)]">{t.desc}</span>
+                </div>
+                <span class="flex shrink-0 items-center -space-x-1" aria-hidden="true">
+                  {t.swatches.map((hex) => (
+                    <span class="h-4 w-4 rounded-full border border-black/15" style={`background-color: ${hex};`}></span>
+                  ))}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <p class="text-xs font-semibold text-[var(--text)]" id="ambient-group-label">3. Calm Background</p>
+          <div role="group" aria-labelledby="ambient-group-label" class="mt-2 grid grid-cols-2 gap-2">
+            {ambientOptions.map((a) => (
+              <button
+                type="button"
+                data-ambient-btn={a.id}
+                aria-pressed={a.id === 'leaves' ? 'true' : 'false'}
+                class={`${a.id === 'auto' ? 'col-span-2 ' : ''}flex min-h-11 flex-col items-start justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--surface-muted)] aria-[pressed=true]:ring-1 aria-[pressed=true]:ring-[var(--accent)]`}
+              >
+                <span class="text-xs font-semibold text-[var(--text)]">{a.label}</span>
+                <span class="mt-0.5 text-[10px] leading-tight text-[var(--text-muted)]">{a.hint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="drawer-open"
+        type="button"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)] md:hidden"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="ScrollProgress" aria-hidden="true"></div>
+</header>
+
+<dialog class="Drawer" id="mobile-nav-drawer" aria-label="Navigation drawer">
+  <div class="Drawer-scroller">
+    <nav class="Drawer-sheet p-5" aria-label="Mobile navigation">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-4">
+        <span class="inline-flex items-center gap-2 font-display text-lg font-semibold">
+          <DsaCrest class="h-7 w-7" />
+          <span>{SITE_META.brand}</span>
+        </span>
+        <button
+          id="drawer-close"
+          type="button"
+          aria-label="Close navigation menu"
+          autofocus
+          class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-muted)]"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <ul class="mt-4 flex flex-col gap-1">
+        <li>
+          <a
+            href={baseUrl}
+            data-drawer-link
+            class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
+          >
+            <SectionIcon name="overview" class="h-4 w-4 shrink-0 text-[var(--accent)]" />
+            <span>Overview</span>
+          </a>
+        </li>
+        {navLinks.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              data-drawer-link
+              class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
+            >
+              <SectionIcon name={item.key} class="h-4 w-4 shrink-0 text-[var(--accent)]" />
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a
+            href={SITE_META.portfolioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-drawer-link
+            class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--accent)] hover:bg-[var(--surface-muted)]"
+          >
+            <SectionIcon name="portfolio" class="h-4 w-4 shrink-0" />
+            <span>Chronicles Portfolio ↗</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="space-y-3 border-t border-[var(--border)] pt-4">
+        <div class="grid grid-cols-2 gap-2">
+          {SOCIAL_PROFILES.map((profile) => (
+            <a
+              href={profile.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-drawer-link
+              class="flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <ProfileIcon id={profile.id} class="h-4 w-4 shrink-0" />
+              <span>{profile.label}</span>
+            </a>
+          ))}
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">Swipe left or tap outside to close</p>
+      </div>
+    </nav>
+  </div>
+</dialog>
+
+<script>
+  const drawer = document.getElementById('mobile-nav-drawer') as HTMLDialogElement | null;
+  const openBtn = document.getElementById('drawer-open') as HTMLButtonElement | null;
+  const closeBtn = document.getElementById('drawer-close') as HTMLButtonElement | null;
+  const scroller = drawer?.querySelector('.Drawer-scroller') as HTMLElement | null;
+  const sheet = drawer?.querySelector('.Drawer-sheet') as HTMLElement | null;
+
+  if (drawer && openBtn && closeBtn && scroller && sheet) {
+    const openDrawer = async () => {
+      drawer.showModal();
+      if (!CSS.supports('scroll-initial-target', 'nearest')) {
+        scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        );
+      }
+      scroller.scrollTo({ left: 0, behavior: 'auto' });
+    };
+
+    const closeDrawer = () => {
+      scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
+    };
+
+    if (!CSS.supports('animation-timeline: scroll()')) {
+      scroller.addEventListener('scroll', () => {
+        if (!sheet.offsetWidth) return;
+        const ratio = Math.max(0, Math.min(1, 1 - scroller.scrollLeft / sheet.offsetWidth));
+        drawer.style.setProperty('--drawer-backdrop', String(ratio));
+      });
+    }
+
+    const visibleThreshold = 1 / Math.max(1, window.innerWidth);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries.at(-1);
+        if (!entry) return;
+        if (entry.intersectionRatio < visibleThreshold && drawer.open) {
+          drawer.close();
+          openBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (entry.intersectionRatio >= 0.99) {
+          openBtn.setAttribute('aria-expanded', 'true');
+        }
+      },
+      { root: drawer, threshold: [visibleThreshold, 1] }
+    );
+    observer.observe(sheet);
+
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', closeDrawer);
+
+    drawer.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !sheet.contains(event.target)) closeDrawer();
+    });
+    drawer.addEventListener('cancel', (event) => {
+      if (event.cancelable) {
+        event.preventDefault();
+        closeDrawer();
+      }
+    });
+    drawer.querySelectorAll('[data-drawer-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        drawer.close();
+        openBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  // Dual-axis Appearance Studio controller (shared keys with Chronicles!)
+  const VALID_MODES = ['light', 'dark', 'comfort'] as const;
+  const VALID_STYLES = ['retro', 'vintage', 'classic'] as const;
+  const VALID_AMBIENTS = ['auto', 'leaves', 'river', 'mountains', 'flute', 'children', 'off'] as const;
+  type Mode = (typeof VALID_MODES)[number];
+  type Style = (typeof VALID_STYLES)[number];
+  type Ambient = (typeof VALID_AMBIENTS)[number];
+
+  const MODE_LABELS: Record<Mode, string> = { light: 'Light', dark: 'Dark', comfort: 'Soft Eye' };
+  const STYLE_LABELS: Record<Style, string> = { retro: 'Retro', vintage: 'Vintage', classic: 'Classic' };
+
+  const summaryEls = document.querySelectorAll<HTMLElement>('[data-appearance-summary]');
+  const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-mode-btn]');
+  const styleBtns = document.querySelectorAll<HTMLButtonElement>('[data-style-btn]');
+  const ambientBtns = document.querySelectorAll<HTMLButtonElement>('[data-ambient-btn]');
+  const resetBtns = document.querySelectorAll<HTMLButtonElement>('[data-appearance-reset]');
+  const schemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+
+  const readCurrentState = (): { mode: Mode; style: Style; ambient: Ambient } => {
+    const rawMode = document.documentElement.dataset.mode;
+    const rawStyle = document.documentElement.dataset.style;
+    const rawAmbient = document.documentElement.dataset.ambient;
+    return {
+      mode: VALID_MODES.includes(rawMode as Mode) ? (rawMode as Mode) : 'comfort',
+      style: VALID_STYLES.includes(rawStyle as Style) ? (rawStyle as Style) : 'retro',
+      ambient: VALID_AMBIENTS.includes(rawAmbient as Ambient) ? (rawAmbient as Ambient) : 'leaves',
+    };
+  };
+
+  const applyState = (mode: Mode, style: Style, ambient: Ambient, persist = true) => {
+    document.documentElement.dataset.mode = mode;
+    document.documentElement.dataset.style = style;
+    document.documentElement.dataset.ambient = ambient;
+    if (schemeMeta) schemeMeta.setAttribute('content', mode === 'dark' ? 'dark' : 'light');
+    (window as unknown as { __applyDsaIdentity?: (m: Mode, s: Style) => void }).__applyDsaIdentity?.(mode, style);
+
+    if (persist) {
+      try {
+        localStorage.setItem('chronicle-mode', mode);
+        localStorage.setItem('chronicle-style', style);
+        localStorage.setItem('chronicle-ambient', ambient);
+      } catch {}
+    }
+
+    const summaryText = `${MODE_LABELS[mode]} · ${STYLE_LABELS[style]}`;
+    summaryEls.forEach((el) => { el.textContent = summaryText; });
+    modeBtns.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.modeBtn === mode ? 'true' : 'false'));
+    styleBtns.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.styleBtn === style ? 'true' : 'false'));
+    ambientBtns.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.ambientBtn === ambient ? 'true' : 'false'));
+    resetBtns.forEach((btn) => { btn.hidden = mode === 'comfort' && style === 'retro' && ambient === 'leaves'; });
+  };
+
+  const initial = readCurrentState();
+  applyState(initial.mode, initial.style, initial.ambient, false);
+
+  modeBtns.forEach((btn) => btn.addEventListener('click', () => {
+    const next = btn.dataset.modeBtn as Mode;
+    if (VALID_MODES.includes(next)) {
+      const { style, ambient } = readCurrentState();
+      applyState(next, style, ambient);
+    }
+  }));
+  styleBtns.forEach((btn) => btn.addEventListener('click', () => {
+    const next = btn.dataset.styleBtn as Style;
+    if (VALID_STYLES.includes(next)) {
+      const { mode, ambient } = readCurrentState();
+      applyState(mode, next, ambient);
+    }
+  }));
+  ambientBtns.forEach((btn) => btn.addEventListener('click', () => {
+    const next = btn.dataset.ambientBtn as Ambient;
+    if (VALID_AMBIENTS.includes(next)) {
+      const { mode, style } = readCurrentState();
+      applyState(mode, style, next);
+    }
+  }));
+  resetBtns.forEach((btn) => btn.addEventListener('click', () => applyState('comfort', 'retro', 'leaves')));
+
+  const appearanceTrigger = document.getElementById('appearance-trigger') as HTMLButtonElement | null;
+  const appearancePopover = document.getElementById('appearance-popover') as HTMLElement | null;
+  if (appearanceTrigger && appearancePopover && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    appearanceTrigger.addEventListener('click', () => appearancePopover.classList.toggle(':popover-open'));
+    document.addEventListener('click', (event) => {
+      if (event.target instanceof Node && !appearancePopover.contains(event.target) && !appearanceTrigger.contains(event.target)) {
+        appearancePopover.classList.remove(':popover-open');
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') appearancePopover.classList.remove(':popover-open');
+    });
+  }
+</script>

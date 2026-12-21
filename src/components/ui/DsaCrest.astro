@@ -1,0 +1,49 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = 'h-12 w-12' } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 64 64"
+  fill="none"
+  class={className}
+  role="img"
+  aria-label="DSA Atlas Tree & Path Crest"
+>
+  <rect
+    x="3"
+    y="3"
+    width="58"
+    height="58"
+    rx="14"
+    fill="var(--bg)"
+    stroke="var(--text)"
+    stroke-width="1.5"
+  />
+  <g stroke="var(--text)" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round">
+    <line x1="32" y1="18" x2="18" y2="33" />
+    <line x1="32" y1="18" x2="46" y2="33" />
+    <line x1="18" y1="33" x2="13" y2="47" />
+    <line x1="18" y1="33" x2="27" y2="47" />
+    <line x1="46" y1="33" x2="39" y2="47" />
+    <line x1="46" y1="33" x2="51" y2="47" />
+  </g>
+  <path
+    d="M 32 18 L 18 33 L 27 47"
+    stroke="var(--accent)"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="32" cy="18" r="5" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.5" />
+  <circle cx="18" cy="33" r="4.4" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.4" />
+  <circle cx="46" cy="33" r="4" fill="var(--text)" />
+  <circle cx="13" cy="47" r="3.3" fill="var(--text)" />
+  <circle cx="27" cy="47" r="4" fill="var(--accent)" stroke="var(--bg)" stroke-width="1.3" />
+  <circle cx="39" cy="47" r="3.3" fill="var(--text)" />
+  <circle cx="51" cy="47" r="3.3" fill="var(--text)" />
+</svg>

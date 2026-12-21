@@ -1,0 +1,329 @@
+---
+import '../../styles/global.css';
+import Navbar from './Navbar.astro';
+import Footer from './Footer.astro';
+import AmbientBackground from './AmbientBackground.astro';
+import ProgressSyncScript from '../sections/ProgressSyncScript.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'DSA Atlas — Understanding & Practice Wiki',
+  description = 'Structured Data Structures & Algorithms wiki by Shubham Shukla: topic maps, intuition & logic pages, interactive dry-run execution graphs, and curated interview problems with hints and C++/Python code.',
+} = Astro.props;
+
+const tabSubject =
+  title === 'DSA Atlas — Understanding & Practice Wiki'
+    ? ''
+    : title
+        .replace(/\s*—\s*DSA Atlas.*$/, '')
+        .trim();
+const initialSsrTitle = tabSubject
+  ? `${tabSubject} · DSA Atlas`
+  : 'DSA Atlas · Warm Press Wiki';
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<!doctype html>
+<html lang="en" data-mode="comfort" data-style="retro" data-ambient="leaves">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="dsa-tab-subject" content={tabSubject} />
+    <title>{initialSsrTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} data-dsa-favicon />
+
+    <meta property="og:title" content={initialSsrTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+
+    <script is:inline>
+      (() => {
+        try {
+          const validModes = ['light', 'dark', 'comfort'];
+          const validStyles = ['retro', 'vintage', 'classic'];
+          const validAmbients = ['auto', 'leaves', 'river', 'mountains', 'flute', 'children', 'off'];
+
+          const THEME_IDENTITY = {
+            retro: {
+              comfort: { bg: '#efe8d8', ink: '#2a241d', accent: '#9c4215', tab: 'Warm Press DSA Atlas' },
+              light: { bg: '#faf7f0', ink: '#1b1917', accent: '#b44a0c', tab: 'Sunlit Press DSA Atlas' },
+              dark: { bg: '#12100e', ink: '#f5efe6', accent: '#f59e0b', tab: 'Nocturne Press DSA Atlas' },
+            },
+            vintage: {
+              comfort: { bg: '#e7ebe0', ink: '#1e2820', accent: '#27634d', tab: 'Sage Folio DSA Atlas' },
+              light: { bg: '#f6eedc', ink: '#291e14', accent: '#8c2f39', tab: 'Parchment Folio DSA Atlas' },
+              dark: { bg: '#15110d', ink: '#eee3ce', accent: '#d9a05b', tab: 'Candlelit Folio DSA Atlas' },
+            },
+            classic: {
+              comfort: { bg: '#e8e4da', ink: '#22262b', accent: '#29527a', tab: 'Stone DSA Broadsheet' },
+              light: { bg: '#f3f5f8', ink: '#111827', accent: '#1d4ed8', tab: 'Crisp DSA Broadsheet' },
+              dark: { bg: '#0b0f14', ink: '#e6edf3', accent: '#38bdf8', tab: 'Terminal DSA Broadsheet' },
+            },
+          };
+
+          const applyDsaIdentity = (activeMode, activeStyle) => {
+            const styleGroup = THEME_IDENTITY[activeStyle] || THEME_IDENTITY.retro;
+            const palette = styleGroup[activeMode] || styleGroup.comfort;
+
+            const iconEl = document.querySelector('link[data-dsa-favicon]');
+            if (iconEl) {
+              const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="3" y="3" width="58" height="58" rx="14" fill="${palette.bg}" stroke="${palette.ink}" stroke-width="3.6"/><g stroke="${palette.ink}" stroke-width="2.6" stroke-linecap="round"><line x1="32" y1="18" x2="18" y2="33"/><line x1="32" y1="18" x2="46" y2="33"/><line x1="18" y1="33" x2="13" y2="47"/><line x1="18" y1="33" x2="27" y2="47"/><line x1="46" y1="33" x2="39" y2="47"/><line x1="46" y1="33" x2="51" y2="47"/></g><path d="M 32 18 L 18 33 L 27 47" stroke="${palette.accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18" r="5.2" fill="${palette.accent}" stroke="${palette.bg}" stroke-width="1.6"/><circle cx="18" cy="33" r="4.5" fill="${palette.accent}" stroke="${palette.bg}" stroke-width="1.4"/><circle cx="46" cy="33" r="4.2" fill="${palette.ink}"/><circle cx="13" cy="47" r="3.4" fill="${palette.ink}"/><circle cx="27" cy="47" r="4.2" fill="${palette.accent}" stroke="${palette.bg}" stroke-width="1.4"/><circle cx="39" cy="47" r="3.4" fill="${palette.ink}"/><circle cx="51" cy="47" r="3.4" fill="${palette.ink}"/></svg>`;
+              iconEl.setAttribute('href', `data:image/svg+xml,${encodeURIComponent(svg)}`);
+            }
+
+            const subjectMeta = document.querySelector('meta[name="dsa-tab-subject"]');
+            const subject = subjectMeta ? subjectMeta.getAttribute('content') : '';
+            document.title = subject ? `${subject} · ${palette.tab}` : palette.tab;
+          };
+
+          window.__applyDsaIdentity = applyDsaIdentity;
+
+          const savedMode = localStorage.getItem('chronicle-mode');
+          const savedStyle = localStorage.getItem('chronicle-style');
+          const savedAmbient = localStorage.getItem('chronicle-ambient');
+          const mode = validModes.includes(savedMode) ? savedMode : 'comfort';
+          const style = validStyles.includes(savedStyle) ? savedStyle : 'retro';
+          const ambient = validAmbients.includes(savedAmbient) ? savedAmbient : 'leaves';
+          const root = document.documentElement;
+          root.dataset.mode = mode;
+          root.dataset.style = style;
+          root.dataset.ambient = ambient;
+          const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+          if (schemeMeta) {
+            schemeMeta.setAttribute('content', mode === 'dark' ? 'dark' : 'light');
+          }
+          applyDsaIdentity(mode, style);
+        } catch {
+          // Ignore storage errors in restricted contexts
+        }
+      })();
+    </script>
+  </head>
+  <body class="antialiased selection:bg-[var(--accent)] selection:text-[var(--accent-contrast)]">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[var(--accent)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-[var(--accent-contrast)]"
+    >
+      Skip to content
+    </a>
+
+    <Navbar />
+    <AmbientBackground />
+
+    <div class="relative z-10">
+      <main id="main-content">
+        <slot />
+      </main>
+
+      <Footer />
+    </div>
+
+    <script>
+      const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+      // 1. One-time calm scroll reveals
+      const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+      if (prefersMotion && revealEls.length > 0 && 'IntersectionObserver' in window) {
+        const markRevealed = (el: HTMLElement) => {
+          el.classList.remove('reveal-pending');
+          el.classList.add('is-revealed');
+          el.setAttribute('data-revealed', 'true');
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+                markRevealed(entry.target);
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+        );
+
+        const foldY = window.innerHeight * 0.94;
+        for (const el of revealEls) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= foldY) {
+            requestAnimationFrame(() => markRevealed(el));
+          } else {
+            el.classList.add('reveal-pending');
+            observer.observe(el);
+          }
+        }
+      } else {
+        for (const el of revealEls) {
+          el.classList.add('is-revealed');
+          el.setAttribute('data-revealed', 'true');
+        }
+      }
+
+      // 2. Scroll progress fallback when CSS animation-timeline: scroll() isn't supported
+      if (!CSS.supports('animation-timeline: scroll()')) {
+        let ticking = false;
+        const updateScroll = () => {
+          ticking = false;
+          const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = Math.max(0, Math.min(1, window.scrollY / max));
+          document.documentElement.style.setProperty('--scroll-progress', ratio.toFixed(4));
+        };
+        updateScroll();
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(updateScroll);
+            }
+          },
+          { passive: true }
+        );
+      }
+
+      // 3. Pointer-tracking sheen on desktop hover cards
+      if (prefersMotion && window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll<HTMLElement>('[data-sheen]').forEach((card) => {
+          card.addEventListener(
+            'pointermove',
+            (event) => {
+              const rect = card.getBoundingClientRect();
+              const x = (((event.clientX - rect.left) / Math.max(1, rect.width)) * 100).toFixed(1);
+              const y = (((event.clientY - rect.top) / Math.max(1, rect.height)) * 100).toFixed(1);
+              card.style.setProperty('--mx', `${x}%`);
+              card.style.setProperty('--my', `${y}%`);
+            },
+            { passive: true }
+          );
+        });
+      }
+
+      // 4. Shared Modern Web Guidance Copy Button handler (CommandEvent + click fallback)
+      let lastCopyMessage = '';
+      const copyTimers = new WeakMap<Element, number>();
+
+      const legacyCopy = (text: string): boolean => {
+        const prev = document.activeElement as HTMLElement | null;
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          prev?.focus?.({ preventScroll: true });
+        }
+      };
+
+      const reportCopy = (button: Element, ok: boolean) => {
+        const tip = button.nextElementSibling;
+        const existing = copyTimers.get(button);
+        if (existing) window.clearTimeout(existing);
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let message = ok ? 'Copied' : 'Copy failed';
+        if (message === lastCopyMessage) message += '\u00A0';
+        lastCopyMessage = message;
+        if (tip) tip.textContent = '';
+        void (button as HTMLElement).offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => {
+          if (tip) tip.textContent = message;
+        });
+        copyTimers.set(
+          button,
+          window.setTimeout(() => {
+            button.removeAttribute('data-copied');
+            button.removeAttribute('data-failed');
+            if (tip) tip.textContent = '';
+          }, 2000)
+        );
+      };
+
+      const performCopy = async (button: Element, target: HTMLElement) => {
+        const text =
+          target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
+            ? target.value
+            : target.innerText.trim();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          reportCopy(button, true);
+        } catch {
+          reportCopy(button, legacyCopy(text));
+        }
+      };
+
+      if ('CommandEvent' in window) {
+        document.addEventListener(
+          'command',
+          (event: any) => {
+            if (event.command === '--copy' && event.source && event.target) {
+              performCopy(event.source, event.target);
+            }
+            if (event.command === '--toggle-all' && event.source && event.target) {
+              const expand = event.source.getAttribute('aria-expanded') !== 'true';
+              event.target.querySelectorAll(':scope > details').forEach((d: HTMLDetailsElement) => {
+                d.open = expand;
+              });
+            }
+          },
+          true
+        );
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented || !(event.target instanceof Element)) return;
+          const copyBtn = event.target.closest('button[command="--copy"]');
+          if (copyBtn) {
+            const targetId = copyBtn.getAttribute('commandfor');
+            const target = targetId ? document.getElementById(targetId) : null;
+            if (target) performCopy(copyBtn, target);
+            return;
+          }
+          const toggleAllBtn = event.target.closest('button[command="--toggle-all"]');
+          if (toggleAllBtn) {
+            const targetId = toggleAllBtn.getAttribute('commandfor');
+            const target = targetId ? document.getElementById(targetId) : null;
+            if (!target) return;
+            const expand = toggleAllBtn.getAttribute('aria-expanded') !== 'true';
+            target.querySelectorAll(':scope > details').forEach((d) => {
+              if (d instanceof HTMLDetailsElement) d.open = expand;
+            });
+          }
+        });
+      }
+
+      // Sync Expand/Collapse All button state whenever any <details> toggles
+      document.addEventListener(
+        'toggle',
+        (event) => {
+          const target = event.target;
+          if (!(target instanceof HTMLDetailsElement)) return;
+          const accordion = target.parentElement;
+          if (!accordion || !accordion.classList.contains('dsa-accordion')) return;
+          const btn = document.querySelector<HTMLButtonElement>(
+            `button[command="--toggle-all"][commandfor="${CSS.escape(accordion.id)}"]`
+          );
+          if (!btn) return;
+          const items = accordion.querySelectorAll<HTMLDetailsElement>(':scope > details');
+          const allOpen = Array.from(items).every((d) => d.open);
+          btn.setAttribute('aria-expanded', String(allOpen));
+        },
+        true
+      );
+    </script>
+    <ProgressSyncScript />
+  </body>
+</html>

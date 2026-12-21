@@ -1,0 +1,1397 @@
+@import "tailwindcss";
+
+/*
+  Chronicles Dual-Axis Appearance System:
+  - 3 Modes (data-mode):   light | dark | comfort (Soft Eye, default)
+  - 3 Themes (data-style): retro (default) | vintage | classic
+  All 9 Mode x Theme combinations define deliberate, high-contrast tokens.
+*/
+:root {
+  color-scheme: light;
+
+  /* Default baseline: comfort (Soft Eye) + retro */
+  --bg: #efe8d8;
+  --surface: #f5efe2;
+  --surface-muted: #e5dcc8;
+  --text: #2a241d;
+  --text-muted: #5a5044;
+  --border: #d4c9b2;
+  --accent: #9c4215;
+  --accent-contrast: #faf6ee;
+
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --surface-radius-scale: 1;
+}
+
+/* =========================================================
+   THEME 1: RETRO PRESS (Warm Editorial & Mid-Century Print)
+   ========================================================= */
+:root[data-style="retro"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #faf7f0;
+  --surface: #ffffff;
+  --surface-muted: #f2ece1;
+  --text: #1b1917;
+  --text-muted: #57524b;
+  --border: #e4dccf;
+  --accent: #b44a0c;
+  --accent-contrast: #ffffff;
+}
+
+:root[data-style="retro"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #12100e;
+  --surface: #1c1916;
+  --surface-muted: #26221d;
+  --text: #f5efe6;
+  --text-muted: #b5ab9e;
+  --border: #332d26;
+  --accent: #f59e0b;
+  --accent-contrast: #14110e;
+}
+
+:root[data-style="retro"][data-mode="comfort"] {
+  color-scheme: light;
+  --bg: #efe8d8;
+  --surface: #f5efe2;
+  --surface-muted: #e5dcc8;
+  --text: #2a241d;
+  --text-muted: #5a5044;
+  --border: #d4c9b2;
+  --accent: #9c4215;
+  --accent-contrast: #faf6ee;
+}
+
+/* =========================================================
+   THEME 2: VINTAGE PARCHMENT (Archival Serif & Warm Sage)
+   ========================================================= */
+:root[data-style="vintage"] {
+  --font-body: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+:root[data-style="vintage"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #f6eedc;
+  --surface: #fbf6ea;
+  --surface-muted: #ece1ca;
+  --text: #291e14;
+  --text-muted: #5e4b3a;
+  --border: #d9ccb0;
+  --accent: #8c2f39;
+  --accent-contrast: #fbf6ea;
+}
+
+:root[data-style="vintage"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #15110d;
+  --surface: #201a14;
+  --surface-muted: #2b231b;
+  --text: #eee3ce;
+  --text-muted: #b8aa93;
+  --border: #3b3024;
+  --accent: #d9a05b;
+  --accent-contrast: #17120c;
+}
+
+:root[data-style="vintage"][data-mode="comfort"] {
+  color-scheme: light;
+  --bg: #e7ebe0;
+  --surface: #eff2e9;
+  --surface-muted: #dbe1d1;
+  --text: #1e2820;
+  --text-muted: #49564b;
+  --border: #c5cfb7;
+  --accent: #27634d;
+  --accent-contrast: #f4f7ef;
+}
+
+/* =========================================================
+   THEME 3: CLASSIC OLD-SCHOOL (Broadsheet, CRT & Stone)
+   ========================================================= */
+:root[data-style="classic"] {
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-style="classic"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --surface-muted: #e7ebf0;
+  --text: #111827;
+  --text-muted: #4b5563;
+  --border: #cbd5e1;
+  --accent: #1d4ed8;
+  --accent-contrast: #ffffff;
+}
+
+:root[data-style="classic"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #0b0f14;
+  --surface: #121821;
+  --surface-muted: #1b2430;
+  --text: #e6edf3;
+  --text-muted: #98a6b8;
+  --border: #2a3647;
+  --accent: #38bdf8;
+  --accent-contrast: #091017;
+}
+
+:root[data-style="classic"][data-mode="comfort"] {
+  color-scheme: light;
+  --bg: #e8e4da;
+  --surface: #f0ece3;
+  --surface-muted: #ddd7ca;
+  --text: #22262b;
+  --text-muted: #4d545d;
+  --border: #c5beb0;
+  --accent: #29527a;
+  --accent-contrast: #f4f2ec;
+}
+
+/* Subtle structural signature per theme */
+:root[data-style="vintage"] .rounded-3xl {
+  border-radius: 0.75rem;
+}
+:root[data-style="vintage"] .rounded-2xl {
+  border-radius: 0.5rem;
+}
+
+:root[data-style="classic"] .rounded-3xl {
+  border-radius: 0.5rem;
+}
+:root[data-style="classic"] .rounded-2xl {
+  border-radius: 0.375rem;
+}
+:root[data-style="classic"] .rounded-xl {
+  border-radius: 0.25rem;
+}
+:root[data-style="classic"] body {
+  font-variant-numeric: tabular-nums;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+  accent-color: var(--accent);
+  scrollbar-color: var(--text-muted) var(--surface-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.7;
+  min-height: 100dvh;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.fluid-hero-title {
+  font-size: clamp(2.125rem, 1.35rem + 3.2vw, 3.75rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.fluid-section-title {
+  font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* Viewport-aware anchored appearance popover */
+.AppearanceTrigger {
+  anchor-name: --appearance-anchor;
+}
+
+.AppearancePopover {
+  width: min(22.5rem, calc(100dvw - 1.5rem));
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 42px -12px rgb(0 0 0 / 0.25);
+  padding: 1rem;
+}
+
+@supports (position-area: block-end) {
+  .AppearancePopover {
+    position-anchor: --appearance-anchor;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    inset: auto;
+    margin: 0.5rem 0 0 0;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .AppearancePopover {
+    position: fixed;
+    top: 4.5rem;
+    right: 1rem;
+    left: auto;
+    bottom: auto;
+    margin: 0;
+  }
+}
+
+@supports not selector(:popover-open) {
+  .AppearancePopover:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+/* Modal scroll containment per Modern Web Guidance */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Swipeable Top-Layer Mobile Navigation Drawer */
+.Drawer {
+  --drawer-width: min(20em, 80dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.Drawer::backdrop {
+  background: #000;
+  opacity: calc(var(--drawer-backdrop) * 0.55);
+}
+
+.Drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.Drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .Drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.Drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.Drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100svh;
+  background: var(--surface);
+  color: var(--text);
+  border-inline-end: 1px solid var(--border);
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .Drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .Drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+}
+
+/* Lightbox modal styling */
+.Lightbox {
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f5f3ee;
+}
+
+.Lightbox[open] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.Lightbox::backdrop {
+  background: rgba(12, 11, 10, 0.92);
+  backdrop-filter: blur(6px);
+}
+
+/* =========================================================
+   LIVING CHRONICLE MOTION & MICRO-INTERACTIONS (Editorial Decorum)
+   ========================================================= */
+
+/* Smooth theme/mode morph (never animate scrollbar-color!) */
+body,
+header,
+footer,
+section,
+article,
+nav {
+  transition:
+    background-color 240ms ease,
+    border-color 220ms ease,
+    color 180ms ease;
+}
+
+/* Top reading progress bar anchored inside sticky header */
+.ScrollProgress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+@supports (animation-timeline: scroll()) {
+  @keyframes scroll-progress-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .ScrollProgress {
+    animation: scroll-progress-grow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Subtle pointer-following surface sheen for interactive cards */
+.card-sheen {
+  position: relative;
+}
+
+@media (hover: hover) {
+  .card-sheen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 260ms ease;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--accent) 10%, transparent),
+      transparent 72%
+    );
+  }
+
+  .card-sheen:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Gentle pulse dot for live experience indicator */
+.LivePulse {
+  position: relative;
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Native cross-document View Transitions */
+  @view-transition {
+    navigation: auto;
+  }
+
+  @keyframes vt-fade-out {
+    to {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes vt-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  ::view-transition-old(root) {
+    animation: 180ms ease-in both vt-fade-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
+  }
+
+  /* Tactile button/link micro-feedback */
+  :where(button, a[class*="rounded-"]) {
+    transition:
+      transform 160ms ease-out,
+      box-shadow 180ms ease-out,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 160ms ease;
+  }
+
+  :where(button, a[class*="rounded-"]):active {
+    transform: scale(0.985);
+  }
+
+  /* Spring-based Appearance Studio Popover reveal */
+  @keyframes popover-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes popover-grow {
+    from {
+      scale: 0.92;
+    }
+  }
+
+  .AppearancePopover {
+    transform-origin: top right;
+  }
+
+  .AppearancePopover:is(:popover-open, .\:popover-open) {
+    animation:
+      popover-grow 260ms ease-out both,
+      popover-fade-in 150ms ease-out both;
+    animation-timing-function:
+      linear(0, 0.48 15%, 1.07 38%, 0.97 60%, 1.01 80%, 1),
+      ease-out;
+  }
+
+  /* Beacon ring around live experience badge dot */
+  @keyframes live-beacon {
+    0% {
+      transform: scale(1);
+      opacity: 0.65;
+    }
+    70%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
+    }
+  }
+
+  .LivePulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--accent);
+    animation: live-beacon 2.6s ease-out infinite;
+  }
+
+  /* Quick staggered hero entrance (fast & settles completely) */
+  @keyframes hero-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .hero-stagger {
+    animation: hero-enter 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--stagger, 0) * 55ms);
+  }
+
+  /* One-time below-the-fold scroll reveals (default visible unless .reveal-pending applied) */
+  [data-reveal].reveal-pending {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Gentle breathable elevation when hovering cards */
+  .card-sheen:hover {
+    box-shadow: 0 14px 36px -18px color-mix(in oklab, var(--accent) 24%, transparent);
+  }
+
+  /* Compositor-only progress/metric bar grow */
+  .bar-fill-animate {
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .is-revealed .bar-fill-animate,
+  [data-revealed="true"] .bar-fill-animate {
+    transform: scaleX(1);
+  }
+
+  /* Living architecture & telemetry SVG flows */
+  @keyframes svg-dash-flow {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+
+  .svg-flow-dash {
+    stroke-dasharray: 5 5;
+    animation: svg-dash-flow 1.8s linear infinite;
+  }
+
+  [data-arch-edge].is-active-edge path[data-edge-line] {
+    stroke-dasharray: 7 5;
+    animation: svg-dash-flow 1.15s linear infinite;
+  }
+
+  @keyframes svg-halo-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.22;
+    }
+    50% {
+      transform: scale(1.22);
+      opacity: 0.42;
+    }
+  }
+
+  .svg-node-beacon {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: svg-halo-breathe 2.4s ease-in-out infinite;
+  }
+
+  /* --------------------------------------------------------------------------
+     Poetic Ambient Nature & Storybook Animations (Compositor-Friendly)
+     -------------------------------------------------------------------------- */
+  @keyframes canopy-sway {
+    0%,
+    100% {
+      transform: rotate(0deg) translate3d(0, 0, 0);
+    }
+    50% {
+      transform: rotate(1.6deg) translate3d(4px, 3px, 0);
+    }
+  }
+
+  @keyframes leaf-fall-a {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(var(--leaf-scale, 1));
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.9;
+    }
+    35% {
+      transform: translate3d(34px, 36vh, 0) rotate(68deg) scale(var(--leaf-scale, 1));
+    }
+    65% {
+      transform: translate3d(-28px, 72vh, 0) rotate(130deg) scale(var(--leaf-scale, 1));
+    }
+    90% {
+      opacity: 0.75;
+    }
+    100% {
+      transform: translate3d(20px, 112vh, 0) rotate(210deg) scale(var(--leaf-scale, 1));
+      opacity: 0;
+    }
+  }
+
+  @keyframes leaf-fall-b {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(20deg) scale(var(--leaf-scale, 1));
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.85;
+    }
+    40% {
+      transform: translate3d(-42px, 40vh, 0) rotate(-48deg) scale(var(--leaf-scale, 1));
+    }
+    70% {
+      transform: translate3d(26px, 76vh, 0) rotate(36deg) scale(var(--leaf-scale, 1));
+    }
+    88% {
+      opacity: 0.7;
+    }
+    100% {
+      transform: translate3d(-18px, 112vh, 0) rotate(-95deg) scale(var(--leaf-scale, 1));
+      opacity: 0;
+    }
+  }
+
+  @keyframes leaf-fall-c {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(-15deg) scale(var(--leaf-scale, 1));
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.88;
+    }
+    50% {
+      transform: translate3d(44px, 54vh, 0) rotate(95deg) scale(var(--leaf-scale, 1));
+    }
+    88% {
+      opacity: 0.72;
+    }
+    100% {
+      transform: translate3d(-26px, 112vh, 0) rotate(175deg) scale(var(--leaf-scale, 1));
+      opacity: 0;
+    }
+  }
+
+  @keyframes river-flow {
+    to {
+      stroke-dashoffset: -240;
+    }
+  }
+
+  @keyframes glint-shimmer {
+    0%,
+    100% {
+      opacity: 0.14;
+      transform: scaleX(0.92);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scaleX(1.08);
+    }
+  }
+
+  @keyframes reed-sway {
+    0%,
+    100% {
+      transform: rotate(-1.5deg);
+    }
+    50% {
+      transform: rotate(2.8deg);
+    }
+  }
+
+  @keyframes snow-fall-a {
+    0% {
+      transform: translate3d(0, 0, 0);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.85;
+    }
+    50% {
+      transform: translate3d(24px, 55vh, 0);
+    }
+    90% {
+      opacity: 0.75;
+    }
+    100% {
+      transform: translate3d(-12px, 112vh, 0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes snow-fall-b {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.8;
+    }
+    50% {
+      transform: translate3d(-22px, 54vh, 0) rotate(90deg);
+    }
+    90% {
+      opacity: 0.7;
+    }
+    100% {
+      transform: translate3d(16px, 112vh, 0) rotate(180deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes snow-fall-c {
+    0% {
+      transform: translate3d(0, 0, 0);
+      opacity: 0;
+    }
+    12% {
+      opacity: 0.78;
+    }
+    50% {
+      transform: translate3d(18px, 56vh, 0);
+    }
+    90% {
+      opacity: 0.68;
+    }
+    100% {
+      transform: translate3d(-20px, 112vh, 0);
+      opacity: 0;
+    }
+  }
+
+  @keyframes mist-drift {
+    0%,
+    100% {
+      transform: translate3d(-2.5%, 0, 0);
+    }
+    50% {
+      transform: translate3d(2.5%, 4px, 0);
+    }
+  }
+
+  @keyframes dawn-breathe {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.78;
+    }
+    50% {
+      transform: scale(1.09);
+      opacity: 1;
+    }
+  }
+
+  @keyframes birds-glide-a {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(68px, -16px, 0);
+    }
+  }
+
+  @keyframes birds-glide-b {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(52px, 12px, 0);
+    }
+  }
+
+  @keyframes song-stream {
+    to {
+      stroke-dashoffset: -104;
+    }
+  }
+
+  @keyframes song-note-float {
+    0%,
+    100% {
+      transform: translate3d(0, 6px, 0) scale(0.94);
+      opacity: 0.45;
+    }
+    50% {
+      transform: translate3d(-12px, -16px, 0) scale(1.06);
+      opacity: 1;
+    }
+  }
+
+  @keyframes kite-bob {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(-3deg);
+    }
+    50% {
+      transform: translate3d(10px, -12px, 0) rotate(4deg);
+    }
+  }
+
+  @keyframes child-play-bob {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(4px, -4px, 0);
+    }
+  }
+
+  @keyframes play-ball-arc {
+    0%,
+    100% {
+      transform: translate3d(-28px, 16px, 0);
+    }
+    50% {
+      transform: translate3d(34px, -24px, 0);
+    }
+  }
+
+  @keyframes paper-plane-glide {
+    0% {
+      transform: translate3d(-16px, 12px, 0) rotate(-6deg);
+      opacity: 0.3;
+    }
+    50% {
+      transform: translate3d(28px, -18px, 0) rotate(4deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(-16px, 12px, 0) rotate(-6deg);
+      opacity: 0.3;
+    }
+  }
+
+  /* Bind animations exclusively to the active ambient layer */
+  :root[data-ambient="leaves"] .CanopyCluster--a {
+    transform-origin: left top;
+    animation: canopy-sway 14s ease-in-out infinite;
+  }
+
+  :root[data-ambient="leaves"] .CanopyCluster--b {
+    transform-origin: right top;
+    animation: canopy-sway 17s ease-in-out infinite reverse;
+  }
+
+  :root[data-ambient="leaves"] .FallingLeaf--a {
+    animation: leaf-fall-a linear infinite;
+  }
+
+  :root[data-ambient="leaves"] .FallingLeaf--b {
+    animation: leaf-fall-b linear infinite;
+  }
+
+  :root[data-ambient="leaves"] .FallingLeaf--c {
+    animation: leaf-fall-c linear infinite;
+  }
+
+  :root[data-ambient="river"] .RiverCurrent--slow,
+  :root[data-ambient="auto"][data-style="classic"] .RiverCurrent--slow {
+    animation: river-flow 18s linear infinite;
+  }
+
+  :root[data-ambient="river"] .RiverCurrent--mid,
+  :root[data-ambient="auto"][data-style="classic"] .RiverCurrent--mid {
+    animation: river-flow 13s linear infinite;
+  }
+
+  :root[data-ambient="river"] .RiverGlint--1,
+  :root[data-ambient="auto"][data-style="classic"] .RiverGlint--1 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glint-shimmer 6s ease-in-out infinite;
+  }
+
+  :root[data-ambient="river"] .RiverGlint--2,
+  :root[data-ambient="auto"][data-style="classic"] .RiverGlint--2 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glint-shimmer 7.5s ease-in-out -2.5s infinite;
+  }
+
+  :root[data-ambient="river"] .RiverGlint--3,
+  :root[data-ambient="auto"][data-style="classic"] .RiverGlint--3 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glint-shimmer 8.2s ease-in-out -4s infinite;
+  }
+
+  :root[data-ambient="river"] .ReedSway,
+  :root[data-ambient="auto"][data-style="classic"] .ReedSway {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: reed-sway 9s ease-in-out infinite;
+  }
+
+  :root[data-ambient="mountains"] .MountainMist,
+  :root[data-ambient="auto"][data-style="vintage"] .MountainMist {
+    animation: mist-drift 32s ease-in-out infinite;
+  }
+
+  :root[data-ambient="mountains"] .SnowFlake--a,
+  :root[data-ambient="auto"][data-style="vintage"] .SnowFlake--a {
+    animation: snow-fall-a linear infinite;
+  }
+
+  :root[data-ambient="mountains"] .SnowFlake--b,
+  :root[data-ambient="auto"][data-style="vintage"] .SnowFlake--b {
+    animation: snow-fall-b linear infinite;
+  }
+
+  :root[data-ambient="mountains"] .SnowFlake--c,
+  :root[data-ambient="auto"][data-style="vintage"] .SnowFlake--c {
+    animation: snow-fall-c linear infinite;
+  }
+
+  :root[data-ambient="flute"] .DawnSunGlow,
+  :root[data-ambient="auto"][data-style="retro"] .DawnSunGlow {
+    animation: dawn-breathe 16s ease-in-out infinite;
+  }
+
+  :root[data-ambient="flute"] .BirdsSquadron--a,
+  :root[data-ambient="auto"][data-style="retro"] .BirdsSquadron--a {
+    animation: birds-glide-a 20s ease-in-out infinite;
+  }
+
+  :root[data-ambient="flute"] .BirdsSquadron--b,
+  :root[data-ambient="auto"][data-style="retro"] .BirdsSquadron--b {
+    animation: birds-glide-b 25s ease-in-out infinite;
+  }
+
+  :root[data-ambient="flute"] .SongRibbon,
+  :root[data-ambient="auto"][data-style="retro"] .SongRibbon {
+    animation: song-stream 10s linear infinite;
+  }
+
+  :root[data-ambient="flute"] .SongRibbon--delayed,
+  :root[data-ambient="auto"][data-style="retro"] .SongRibbon--delayed {
+    animation: song-stream 13s linear -4s infinite;
+  }
+
+  :root[data-ambient="flute"] .SongNote--1,
+  :root[data-ambient="auto"][data-style="retro"] .SongNote--1 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: song-note-float 6.5s ease-in-out infinite;
+  }
+
+  :root[data-ambient="flute"] .SongNote--2,
+  :root[data-ambient="auto"][data-style="retro"] .SongNote--2 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: song-note-float 7.4s ease-in-out -2.2s infinite;
+  }
+
+  :root[data-ambient="flute"] .SongNote--3,
+  :root[data-ambient="auto"][data-style="retro"] .SongNote--3 {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: song-note-float 8.2s ease-in-out -4.5s infinite;
+  }
+
+  :root[data-ambient="children"] .KiteFloat {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: kite-bob 8s ease-in-out infinite;
+  }
+
+  :root[data-ambient="children"] .ChildStride {
+    animation: child-play-bob 5.5s ease-in-out infinite;
+  }
+
+  :root[data-ambient="children"] .ChildHop {
+    animation: child-play-bob 4.8s ease-in-out -1.5s infinite;
+  }
+
+  :root[data-ambient="children"] .PlayBallArc {
+    animation: play-ball-arc 5.2s ease-in-out infinite;
+  }
+
+  :root[data-ambient="children"] .PaperPlaneGlide {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: paper-plane-glide 11s ease-in-out infinite;
+  }
+}
+
+/* Fixed Ambient Canvas & Layer Visibility */
+.AmbientCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.AmbientLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 480ms ease, visibility 480ms ease;
+}
+
+:root[data-ambient="leaves"] .AmbientLayer--leaves,
+:root[data-ambient="river"] .AmbientLayer--river,
+:root[data-ambient="auto"][data-style="classic"] .AmbientLayer--river,
+:root[data-ambient="mountains"] .AmbientLayer--mountains,
+:root[data-ambient="auto"][data-style="vintage"] .AmbientLayer--mountains,
+:root[data-ambient="flute"] .AmbientLayer--flute,
+:root[data-ambient="auto"][data-style="retro"] .AmbientLayer--flute,
+:root[data-ambient="children"] .AmbientLayer--children {
+  opacity: 1;
+  visibility: visible;
+}
+
+:root[data-ambient="off"] .AmbientCanvas {
+  display: none;
+}
+
+.AmbientParticle {
+  position: fixed;
+  top: -8vh;
+  pointer-events: none;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.TreeBranchSvg {
+  position: absolute;
+  top: 3.5rem;
+  width: clamp(190px, 28vw, 390px);
+  height: auto;
+}
+
+.TreeBranchSvg--left {
+  left: -0.5rem;
+}
+
+.TreeBranchSvg--right {
+  right: -0.5rem;
+}
+
+.RiverSceneSvg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(180px, 34vh, 330px);
+}
+
+.RiverReeds {
+  position: absolute;
+  bottom: 0;
+  width: clamp(95px, 14vw, 175px);
+  height: auto;
+}
+
+.RiverReeds--left {
+  left: 0.25rem;
+}
+
+.RiverReeds--right {
+  right: 0.25rem;
+}
+
+.MountainsSceneSvg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(200px, 38vh, 360px);
+}
+
+.DawnSunGlow {
+  position: absolute;
+  right: -10%;
+  bottom: -18%;
+  width: min(74vw, 860px);
+  height: min(74vw, 860px);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--accent) 20%, transparent) 0%,
+    color-mix(in oklab, var(--accent) 7%, transparent) 46%,
+    transparent 72%
+  );
+  filter: blur(42px);
+  will-change: transform, opacity;
+}
+
+.DawnSkySvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.FlutistCornerSvg {
+  position: absolute;
+  bottom: 0;
+  right: clamp(0rem, 2.5vw, 3rem);
+  width: clamp(220px, 30vw, 370px);
+  height: auto;
+}
+
+.MeadowHorizonSvg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(110px, 20vh, 190px);
+}
+
+.ChildrenCornerSvg {
+  position: absolute;
+  bottom: 0;
+  height: auto;
+}
+
+.ChildrenCornerSvg--left {
+  left: clamp(0rem, 2vw, 2.5rem);
+  width: clamp(190px, 26vw, 310px);
+}
+
+.ChildrenCornerSvg--right {
+  right: clamp(0rem, 2vw, 2.5rem);
+  width: clamp(210px, 28vw, 340px);
+}
+
+/* =========================================================
+   DSA ATLAS — CODE BLOCKS, COPY BUTTON & HINT ACCORDIONS
+   (Following Modern Web Guidance patterns)
+   ========================================================= */
+
+.dsa-accordion > details {
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.dsa-accordion > details + details {
+  margin-top: 0.75rem;
+}
+
+.dsa-accordion > details > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.9rem 1.1rem;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 180ms ease;
+}
+
+.dsa-accordion > details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.dsa-accordion > details > summary:hover {
+  background: var(--surface-muted);
+}
+
+.dsa-accordion > details > summary::before {
+  content: "";
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex-shrink: 0;
+  background-color: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.dsa-accordion > details[open] > summary::before {
+  rotate: 0deg;
+}
+
+.dsa-accordion > details[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dsa-accordion > details > summary::before {
+    transition: rotate 200ms ease;
+  }
+
+  .dsa-accordion > details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+    transition: block-size, content-visibility, display;
+    transition-duration: 260ms;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+.dsa-accordion > details:not([open])::details-content {
+  block-size: 0;
+}
+
+.dsa-accordion-panel {
+  padding: 0.95rem 1.15rem 1.1rem;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+  background: var(--bg);
+}
+
+/* Expand/Collapse All button label toggling */
+[command="--toggle-all"][aria-expanded="true"] .toggle-expand,
+[command="--toggle-all"][aria-expanded="false"] .toggle-collapse {
+  display: none;
+}
+
+/* Copy Button with accessible live-region bubble */
+.copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.25rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.copy-btn .icon-check {
+  display: none;
+}
+
+.copy-btn[data-copied] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.copy-btn[data-copied] .icon-copy {
+  display: none;
+}
+
+.copy-btn[data-copied] .icon-check {
+  display: inline-block;
+}
+
+.copy-btn[data-failed] {
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+
+.copy-tip {
+  position: absolute;
+  inset-block-start: calc(100% + 0.35rem);
+  inset-inline-end: 0;
+  z-index: 10;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.2rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.copy-btn[data-copied] + .copy-tip,
+.copy-btn[data-failed] + .copy-tip {
+  opacity: 1;
+}
+
+/* Crisp Editorial Code Block Surface */
+.dsa-code-block {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  tab-size: 4;
+  overflow-x: auto;
+  padding: 1.1rem 1.25rem;
+  background: color-mix(in oklab, var(--bg) 82%, var(--surface-muted));
+  color: var(--text);
+  margin: 0;
+}
+
+/* Inline code tokens */
+.inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.85em;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  padding: 0.1rem 0.38rem;
+  color: var(--text);
+}
+
+/* Code language tab active state */
+[data-code-tab][aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* Solved/Revisit status pills */
+.status-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+}

@@ -1,0 +1,325 @@
+---
+import BaseLayout from '../../../../components/layout/BaseLayout.astro';
+import Badge from '../../../../components/ui/Badge.astro';
+import DifficultyBadge from '../../../../components/ui/DifficultyBadge.astro';
+import CodeTabs from '../../../../components/ui/CodeTabs.astro';
+import ExecutionFlowGraph from '../../../../components/visuals/ExecutionFlowGraph.astro';
+import { getAllTopics } from '../../../../data/dsa';
+
+export function getStaticPaths() {
+  return getAllTopics().flatMap((topic) =>
+    topic.questions.map((question, index) => ({
+      params: { topic: topic.slug, question: question.id },
+      props: { topic, question, index },
+    }))
+  );
+}
+
+const { topic, question, index } = Astro.props;
+const qKey = `${topic.slug}:${question.id}`;
+const parentLogic = topic.logics.find((l) => l.slug === question.logicSlug);
+const prevQ = index > 0 ? topic.questions[index - 1] : undefined;
+const nextQ = index < topic.questions.length - 1 ? topic.questions[index + 1] : undefined;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout
+  title={`${question.title} — ${topic.name} — DSA Atlas`}
+  description={question.summary}
+>
+  <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+      <a href={baseUrl} class="hover:text-[var(--text)]">DSA Hub</a>
+      <span aria-hidden="true">/</span>
+      <a href={`${baseUrl}topics/${topic.slug}`} class="hover:text-[var(--text)]">{topic.name}</a>
+      <span aria-hidden="true">/</span>
+      <a href={`${baseUrl}topics/${topic.slug}/questions`} class="hover:text-[var(--text)]">Questions</a>
+      <span aria-hidden="true">/</span>
+      <span class="font-medium text-[var(--text)]">{question.title}</span>
+    </nav>
+
+    <!-- Step 5: Dedicated Question Hero Section -->
+    <header class="mt-6 grid grid-cols-1 items-start gap-8 border-b border-[var(--border)] pb-10 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <div class="flex flex-wrap items-center gap-2">
+          <Badge variant="accent">Step 5 · Question Hero</Badge>
+          <DifficultyBadge difficulty={question.difficulty} />
+          {question.lcNumber && <Badge variant="outline">LeetCode #{question.lcNumber}</Badge>}
+          <a
+            href={`${baseUrl}topics/${topic.slug}/logic/${question.logicSlug}`}
+            class="hover:opacity-90"
+          >
+            <Badge variant="default">Pattern: {question.pattern} →</Badge>
+          </a>
+        </div>
+
+        <h1 class="fluid-hero-title mt-4 font-display font-semibold text-[var(--text)]">
+          {question.title}
+        </h1>
+
+        <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+          {question.summary}
+        </p>
+
+        <!-- Action Controls -->
+        <div class="mt-6 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            data-toggle-solved={qKey}
+            aria-pressed="false"
+            class="status-toggle inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+          >
+            <span data-solved-label>Mark Solved</span>
+          </button>
+          <button
+            type="button"
+            data-toggle-revisit={qKey}
+            aria-pressed="false"
+            class="status-toggle inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+          >
+            <span data-revisit-label>Needs Revision</span>
+          </button>
+          {question.leetcodeUrl && (
+            <a
+              href={question.leetcodeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+            >
+              Solve on LeetCode ↗
+            </a>
+          )}
+        </div>
+      </div>
+
+      <!-- Complexity & Parent Logic Card -->
+      <aside class="lg:col-span-4 space-y-4">
+        <dl class="grid grid-cols-2 gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Time</dt>
+            <dd class="mt-1 font-mono text-sm font-semibold text-[var(--accent)]">{question.timeComplexity}</dd>
+          </div>
+          <div>
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Space</dt>
+            <dd class="mt-1 font-mono text-sm font-semibold text-[var(--text)]">{question.spaceComplexity}</dd>
+          </div>
+          <div class="col-span-2 border-t border-[var(--border)]/70 pt-3">
+            <dt class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Question Position</dt>
+            <dd class="mt-0.5 text-sm font-medium text-[var(--text)]">
+              #{index + 1} of {topic.questions.length} in {topic.name}
+            </dd>
+          </div>
+        </dl>
+
+        {parentLogic && (
+          <a
+            href={`${baseUrl}topics/${topic.slug}/logic/${parentLogic.slug}`}
+            class="block rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]"
+          >
+            <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+              Underlying Logic
+            </p>
+            <p class="mt-1 font-display text-lg font-semibold text-[var(--text)]">
+              {parentLogic.title}
+            </p>
+            <p class="mt-1 text-xs text-[var(--text-muted)]">Review intuition &amp; template →</p>
+          </a>
+        )}
+      </aside>
+    </header>
+
+    <!-- Problem Statement & Example -->
+    <section class="mt-10 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">Problem Statement</p>
+      <p class="mt-3 text-base leading-relaxed text-[var(--text)]">
+        {question.problemStatement}
+      </p>
+
+      {(question.exampleInput || question.exampleOutput) && (
+        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {question.exampleInput && (
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+              <p class="mt-1 font-mono text-xs text-[var(--text)]">{question.exampleInput}</p>
+            </div>
+          )}
+          {question.exampleOutput && (
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Expected Output</p>
+              <p class="mt-1 font-mono text-xs text-[var(--text)]">{question.exampleOutput}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {question.constraints && question.constraints.length > 0 && (
+        <div class="mt-4 flex flex-wrap gap-2">
+          {question.constraints.map((c) => (
+            <span class="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)]">
+              {c}
+            </span>
+          ))}
+        </div>
+      )}
+    </section>
+
+    <!-- Progressive Hints Accordion (Modern Web Guidance pattern) -->
+    {question.hints.length > 0 && (
+      <section class="mt-10" aria-labelledby="hints-heading">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">Think First</p>
+            <h2 id="hints-heading" class="mt-0.5 font-display text-2xl font-semibold text-[var(--text)]">
+              Progressive Hints ({question.hints.length})
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            commandfor={`hints-acc-${question.id}`}
+            command="--toggle-all"
+            aria-expanded="false"
+            class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            <span class="toggle-expand">Reveal all hints</span>
+            <span class="toggle-collapse">Hide all hints</span>
+          </button>
+        </div>
+
+        <div class="dsa-accordion" id={`hints-acc-${question.id}`}>
+          {question.hints.map((hint, i) => (
+            <details>
+              <summary>Hint {i + 1} — Click to reveal</summary>
+              <div class="dsa-accordion-panel">{hint}</div>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Interactive Dry-Run Flow Graph (uses question-specific trace if present) -->
+    {question.dryRunSteps && question.dryRunSteps.length > 0 && (
+      <div class="mt-10">
+        <ExecutionFlowGraph
+          id={`q-flow-${question.id}`}
+          eyebrow="Interactive Dry Run"
+          heading={`Trace ${question.title}`}
+          overview={question.dryRunOverview ?? 'Step through the state transformations one index at a time.'}
+          steps={question.dryRunSteps}
+        />
+      </div>
+    )}
+
+    <!-- Approaches Comparison -->
+    {question.approaches.length > 0 && (
+      <section class="mt-10">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">From First Principles</p>
+        <h2 class="mt-0.5 font-display text-2xl font-semibold text-[var(--text)]">
+          Approaches &amp; Complexity Evolution
+        </h2>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {question.approaches.map((a) => (
+            <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <Badge variant={a.tag === 'Optimal' ? 'accent' : 'outline'}>{a.tag}</Badge>
+                <span class="font-mono text-[11px] text-[var(--text-muted)]">
+                  T: {a.time} · S: {a.space}
+                </span>
+              </div>
+              <h3 class="mt-3 font-display text-xl font-semibold text-[var(--text)]">{a.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{a.explanation}</p>
+            </div>
+          ))}
+        </div>
+
+        <blockquote class="mt-5 rounded-2xl border border-[var(--border)] border-l-4 border-l-[var(--accent)] bg-[var(--surface)] p-4 text-sm text-[var(--text)]">
+          <strong class="text-[var(--accent)]">Key Takeaway:</strong> {question.keyTakeaway}
+        </blockquote>
+      </section>
+    )}
+
+    <!-- Solution Code (C++ & Python Tabs + Accessible Copy Button) -->
+    {(question.codeCpp || question.codePython) && (
+      <section class="mt-10">
+        <div class="dsa-accordion" id={`solution-acc-${question.id}`}>
+          <details open>
+            <summary>Optimal Solution Code (C++ / Python)</summary>
+            <div class="p-4 bg-[var(--bg)]">
+              <CodeTabs
+                id={`q-code-${question.id}`}
+                title={question.title}
+                cpp={question.codeCpp}
+                python={question.codePython}
+              />
+            </div>
+          </details>
+        </div>
+      </section>
+    )}
+
+    <!-- Personal Mistake / Revision Notes (localStorage persisted) -->
+    <section class="mt-10 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">Personal Wiki Scratchpad</p>
+          <h2 class="mt-0.5 font-display text-xl font-semibold text-[var(--text)]">
+            Mistake &amp; Revision Notes
+          </h2>
+        </div>
+        <span data-note-status class="text-xs font-medium text-[var(--text-muted)]">Saved automatically in browser</span>
+      </div>
+      <textarea
+        data-note-input={qKey}
+        rows="4"
+        placeholder="Jot down edge cases you missed, alternative ideas, or why your first attempt got WA/TLE..."
+        class="mt-4 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+      ></textarea>
+    </section>
+
+    <!-- Prev / Next Question Navigation -->
+    <nav aria-label="Question navigation" class="mt-12 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
+      {prevQ ? (
+        <a
+          href={`${baseUrl}topics/${topic.slug}/questions/${prevQ.id}`}
+          class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]"
+        >
+          <span class="block text-xs text-[var(--text-muted)]">← Previous Question</span>
+          <span class="mt-1 block font-display text-lg font-semibold text-[var(--text)]">{prevQ.title}</span>
+        </a>
+      ) : <div />}
+
+      {nextQ && (
+        <a
+          href={`${baseUrl}topics/${topic.slug}/questions/${nextQ.id}`}
+          class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-right transition-colors hover:border-[var(--accent)]"
+        >
+          <span class="block text-xs text-[var(--text-muted)]">Next Question →</span>
+          <span class="mt-1 block font-display text-lg font-semibold text-[var(--text)]">{nextQ.title}</span>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  const noteEl = document.querySelector<HTMLTextAreaElement>('[data-note-input]');
+  const statusEl = document.querySelector<HTMLElement>('[data-note-status]');
+  if (noteEl && (window as any).__dsaStore) {
+    const key = noteEl.dataset.noteInput ?? '';
+    noteEl.value = (window as any).__dsaStore.getNote(key);
+    let timer: number | null = null;
+    noteEl.addEventListener('input', () => {
+      if (statusEl) statusEl.textContent = 'Saving…';
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        (window as any).__dsaStore.setNote(key, noteEl.value);
+        if (statusEl) statusEl.textContent = 'Saved ✓';
+      }, 250);
+    });
+  }
+</script>

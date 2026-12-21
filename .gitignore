@@ -1,0 +1,13 @@
+# Dependencies & build
+node_modules/
+dist/
+.astro/
+
+# OS & editor
+.DS_Store
+*.log
+
+# Compiled binaries inside practiceSetup
+practiceSetup/cf
+practiceSetup/check
+practiceSetup/*.dSYM/

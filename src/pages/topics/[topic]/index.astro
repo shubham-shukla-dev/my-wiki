@@ -1,0 +1,213 @@
+---
+import BaseLayout from '../../../components/layout/BaseLayout.astro';
+import Badge from '../../../components/ui/Badge.astro';
+import ConceptMapFlow from '../../../components/visuals/ConceptMapFlow.astro';
+import QuestionCard from '../../../components/ui/QuestionCard.astro';
+import { getAllTopics } from '../../../data/dsa';
+
+export function getStaticPaths() {
+  return getAllTopics().map((topic) => ({
+    params: { topic: topic.slug },
+    props: { topic },
+  }));
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout
+  title={`${topic.name} — Topics — DSA Atlas`}
+  description={topic.summary}
+>
+  <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+      <a href={baseUrl} class="hover:text-[var(--text)]">DSA Hub</a>
+      <span aria-hidden="true">/</span>
+      <a href={`${baseUrl}topics`} class="hover:text-[var(--text)]">Topics</a>
+      <span aria-hidden="true">/</span>
+      <span class="font-medium text-[var(--text)]">{topic.name}</span>
+    </nav>
+
+    <!-- Topic Hero -->
+    <header class="mt-6 grid grid-cols-1 items-start gap-8 border-b border-[var(--border)] pb-10 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <div class="flex flex-wrap items-center gap-2">
+          <Badge variant="accent">{topic.phaseLabel}</Badge>
+          <Badge>{topic.days}</Badge>
+          <Badge variant="outline">Target ~{topic.targetProblems} Problems</Badge>
+        </div>
+
+        <h1 class="fluid-hero-title mt-4 font-display font-semibold text-[var(--text)]">
+          {topic.name}
+        </h1>
+
+        <p class="mt-2 text-base font-medium text-[var(--accent)] sm:text-lg">
+          {topic.heroTagline}
+        </p>
+
+        <p class="mt-4 max-w-2xl text-base text-[var(--text-muted)] sm:text-lg">
+          {topic.summary}
+        </p>
+
+        <!-- Primary Navigation to Next Levels: Logic & Questions -->
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={`${baseUrl}topics/${topic.slug}/logic`}
+            class="inline-flex min-h-11 items-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+          >
+            Explore {topic.logics.length} Logic Pages →
+          </a>
+          <a
+            href={`${baseUrl}topics/${topic.slug}/questions`}
+            class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            Practice {topic.questions.length} Questions →
+          </a>
+        </div>
+
+        {topic.coreIdeas.length > 0 && (
+          <ul class="mt-6 space-y-2 text-sm text-[var(--text)]">
+            {topic.coreIdeas.map((idea) => (
+              <li class="flex items-start gap-2.5">
+                <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                <span>{idea}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <!-- Topic Progress & Prerequisites Panel -->
+      <aside class="lg:col-span-4 space-y-4">
+        <div
+          data-topic-progress={topic.slug}
+          data-total={topic.questions.length}
+          class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+        >
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span class="uppercase tracking-[0.14em] text-[var(--accent)]">Topic Progress</span>
+            <span class="text-[var(--text)]" data-progress-pct>0%</span>
+          </div>
+          <p class="mt-2 font-display text-2xl font-semibold text-[var(--text)]">
+            <span data-progress-count>0</span>
+            <span class="text-base font-normal text-[var(--text-muted)]"> / {topic.questions.length} solved</span>
+          </p>
+          <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+            <div data-progress-bar class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Prerequisites</p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            {topic.prerequisites.map((pre) => (
+              <Badge variant="outline">{pre}</Badge>
+            ))}
+          </div>
+        </div>
+      </aside>
+    </header>
+
+    <!-- Interactive Concept Architecture Map -->
+    <div class="mt-10">
+      <ConceptMapFlow
+        title={topic.name}
+        topicSlug={topic.slug}
+        overview={topic.conceptMap.overview}
+        nodes={topic.conceptMap.nodes}
+        edges={topic.conceptMap.edges}
+      />
+    </div>
+
+    <!-- Step 3: Logic & Intuition Pages Preview -->
+    <section class="mt-14 border-t border-[var(--border)] pt-10">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+            Step 3 · Understanding &amp; Logic
+          </p>
+          <h2 class="mt-1 font-display text-2xl font-semibold text-[var(--text)] sm:text-3xl">
+            Core Logic Pages ({topic.logics.length})
+          </h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">
+            Open any logic page for intuition, invariants, pitfalls, dry-run flow graph, and copy-ready code templates.
+          </p>
+        </div>
+        <a
+          href={`${baseUrl}topics/${topic.slug}/logic`}
+          class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          View Logic Hub →
+        </a>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {topic.logics.map((logic, idx) => (
+          <a
+            href={`${baseUrl}topics/${topic.slug}/logic/${logic.slug}`}
+            data-sheen
+            class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <Badge variant="outline">Logic {String(idx + 1).padStart(2, '0')}</Badge>
+              <span class="font-mono text-[11px] text-[var(--text-muted)]">{logic.timeComplexity}</span>
+            </div>
+            <h3 class="mt-3 font-display text-xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
+              {logic.title}
+            </h3>
+            <p class="mt-1 text-xs font-medium text-[var(--accent)]">{logic.subtitle}</p>
+            <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">{logic.summary}</p>
+            <span class="mt-auto pt-4 text-xs font-semibold text-[var(--accent)]">
+              Open Logic Hero →
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Step 4: Questions Hub Preview -->
+    <section class="mt-14 border-t border-[var(--border)] pt-10">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+            Step 4 · Practice Arena
+          </p>
+          <h2 class="mt-1 font-display text-2xl font-semibold text-[var(--text)] sm:text-3xl">
+            Curated Questions ({topic.questions.length})
+          </h2>
+          <p class="mt-1 text-sm text-[var(--text-muted)]">
+            Open the full Questions Hub for filtering &amp; search, or click any problem straight into its dedicated Question Hero.
+          </p>
+        </div>
+        <a
+          href={`${baseUrl}topics/${topic.slug}/questions`}
+          class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+        >
+          Open Questions Page →
+        </a>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {topic.questions.slice(0, 6).map((q) => (
+          <QuestionCard topicSlug={topic.slug} question={q} />
+        ))}
+      </div>
+
+      {topic.questions.length > 6 && (
+        <div class="mt-6 text-center">
+          <a
+            href={`${baseUrl}topics/${topic.slug}/questions`}
+            class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            View all {topic.questions.length} {topic.name} questions →
+          </a>
+        </div>
+      )}
+    </section>
+  </article>
+</BaseLayout>

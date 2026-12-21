@@ -1,0 +1,82 @@
+---
+import CopyButton from './CopyButton.astro';
+
+interface Props {
+  id: string;
+  cpp?: string;
+  python?: string;
+  title?: string;
+}
+
+const { id, cpp, python, title = 'Implementation' } = Astro.props;
+const tabs: { key: 'cpp' | 'python'; label: string; code: string }[] = [];
+if (cpp) tabs.push({ key: 'cpp', label: 'C++', code: cpp });
+if (python) tabs.push({ key: 'python', label: 'Python', code: python });
+---
+
+{tabs.length > 0 && (
+  <div class="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]" data-code-tabs>
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-muted)]/60 px-4 py-2.5">
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+          {title}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        {tabs.length > 1 && (
+          <div role="tablist" aria-label="Code language" class="flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-0.5">
+            {tabs.map((tab, idx) => (
+              <button
+                type="button"
+                role="tab"
+                id={`${id}-tab-${tab.key}`}
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                aria-controls={`${id}-panel-${tab.key}`}
+                data-code-tab={tab.key}
+                class="min-h-8 rounded-lg border border-transparent px-3 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {tabs.map((tab, idx) => (
+          <span data-copy-for={tab.key} hidden={idx !== 0}>
+            <CopyButton targetId={`${id}-code-${tab.key}`} label={`Copy ${tab.label} code`} />
+          </span>
+        ))}
+      </div>
+    </div>
+
+    {tabs.map((tab, idx) => (
+      <div
+        role="tabpanel"
+        id={`${id}-panel-${tab.key}`}
+        aria-labelledby={`${id}-tab-${tab.key}`}
+        data-code-panel={tab.key}
+        hidden={idx !== 0}
+      >
+        <pre tabindex="0" class="dsa-code-block"><code id={`${id}-code-${tab.key}`}>{tab.code}</code></pre>
+      </div>
+    ))}
+  </div>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-code-tabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-code-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-code-panel]'));
+    const copyWraps = Array.from(root.querySelectorAll<HTMLElement>('[data-copy-for]'));
+    if (tabs.length <= 1) return;
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.codeTab;
+        tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        panels.forEach((p) => { p.hidden = p.dataset.codePanel !== key; });
+        copyWraps.forEach((w) => { w.hidden = w.dataset.copyFor !== key; });
+      });
+    });
+  });
+</script>

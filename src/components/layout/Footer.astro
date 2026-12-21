@@ -1,0 +1,52 @@
+---
+import ProfileIcon from '../ui/ProfileIcon.astro';
+import SectionIcon from '../ui/SectionIcon.astro';
+import { SITE_META, SOCIAL_PROFILES } from '../../data/siteLinks';
+
+const year = new Date().getFullYear();
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const linkClass =
+  'inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
+---
+
+<footer class="mt-24 border-t border-[var(--border)] bg-[var(--surface-muted)]/50">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 lg:flex-row lg:items-center lg:justify-between sm:px-6">
+    <div>
+      <p class="font-display text-lg font-semibold text-[var(--text)]">
+        {SITE_META.brand} · {SITE_META.owner}
+      </p>
+      <p class="mt-1 text-sm text-[var(--text-muted)]">
+        “The palest ink is better than the best memory.” — Structured DSA understanding &amp; practice.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+      <a href={`${baseUrl}topics`} class={linkClass}>
+        <SectionIcon name="topics" class="h-4 w-4 shrink-0" />
+        <span>Topics</span>
+      </a>
+      <a href={`${baseUrl}questions`} class={linkClass}>
+        <SectionIcon name="questions" class="h-4 w-4 shrink-0" />
+        <span>Questions</span>
+      </a>
+      <a href={`${baseUrl}roadmap`} class={linkClass}>
+        <SectionIcon name="roadmap" class="h-4 w-4 shrink-0" />
+        <span>Roadmap</span>
+      </a>
+      <a href={SITE_META.portfolioUrl} target="_blank" rel="noopener noreferrer" class={linkClass}>
+        <SectionIcon name="portfolio" class="h-4 w-4 shrink-0" />
+        <span>Portfolio ↗</span>
+      </a>
+      {SOCIAL_PROFILES.map((profile) => (
+        <a href={profile.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
+          <ProfileIcon id={profile.id} class="h-4 w-4 shrink-0" />
+          <span>{profile.label}</span>
+        </a>
+      ))}
+      <span class="pl-1 text-xs">© {year}</span>
+    </div>
+  </div>
+</footer>

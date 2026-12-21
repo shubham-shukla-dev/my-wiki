@@ -1,0 +1,299 @@
+---
+import type { ConceptNode, ConceptEdge, ConceptLayer } from '../../data/dsa/types';
+
+interface Props {
+  title: string;
+  topicSlug: string;
+  overview: string;
+  nodes: ConceptNode[];
+  edges: ConceptEdge[];
+}
+
+const { title, topicSlug, overview, nodes, edges } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const allLayers: { name: ConceptLayer; color: string; dot: string }[] = [
+  { name: 'Foundation', color: 'rgba(245, 158, 11, 0.08)', dot: '#f59e0b' },
+  { name: 'Pattern', color: 'rgba(56, 189, 248, 0.07)', dot: '#38bdf8' },
+  { name: 'Technique', color: 'rgba(16, 185, 129, 0.07)', dot: '#10b981' },
+  { name: 'Application', color: 'rgba(168, 85, 247, 0.07)', dot: '#a855f7' },
+];
+
+const presentLayers = allLayers.filter((l) => nodes.some((n) => n.layer === l.name));
+const svgW = 900;
+const svgH = Math.max(300, presentLayers.length * 102 + 24);
+const bandStep = (svgH - 12) / Math.max(1, presentLayers.length);
+
+const layerIndexMap = new Map(presentLayers.map((l, i) => [l.name, i]));
+const normalizedNodes = nodes.map((n) => {
+  const bandIdx = layerIndexMap.get(n.layer) ?? 0;
+  const bandCenterY = ((bandIdx * bandStep + 6 + (bandStep - 8) / 2) / svgH) * 100;
+  return { ...n, renderY: presentLayers.length <= 1 ? 50 : bandCenterY };
+});
+
+const nodeMap = new Map(normalizedNodes.map((n) => [n.id, n]));
+const defaultNode = normalizedNodes[0];
+---
+
+<section
+  class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+  data-concept-map
+  data-base-url={`${baseUrl}topics/${topicSlug}/logic/`}
+  aria-labelledby="concept-map-heading"
+>
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+        Topic Architecture &amp; Mental Model
+      </p>
+      <h2 id="concept-map-heading" class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
+        Concept Map — {title}
+      </h2>
+      <p class="mt-2 max-w-2xl text-sm text-[var(--text-muted)]">{overview}</p>
+    </div>
+
+    {normalizedNodes.length > 1 && (
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          data-map-prev
+          class="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
+        >
+          ← Prev
+        </button>
+        <button
+          type="button"
+          data-map-next
+          class="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
+        >
+          Next →
+        </button>
+      </div>
+    )}
+  </div>
+
+  <div class="mt-4 flex flex-wrap gap-2 text-[11px] font-medium text-[var(--text-muted)]">
+    {presentLayers.map((b) => (
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1">
+        <span class="h-2 w-2 rounded-full" style={`background:${b.dot}`} aria-hidden="true"></span>
+        <span>{b.name}</span>
+      </span>
+    ))}
+  </div>
+
+  <div class="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div class="lg:col-span-8">
+      <div class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+        <div class="relative min-w-[620px] w-full select-none" style={`height: ${svgH}px;`}>
+          <svg
+            viewBox={`0 0 ${svgW} ${svgH}`}
+            class="h-full w-full"
+            role="img"
+            aria-label={`Concept dependency diagram for ${title}`}
+          >
+            <defs>
+              <marker id="cmap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+              </marker>
+            </defs>
+
+            {presentLayers.map((band, idx) => (
+              <g>
+                <rect
+                  x="8"
+                  y={idx * bandStep + 6}
+                  width={svgW - 16}
+                  height={bandStep - 8}
+                  rx="10"
+                  fill={band.color}
+                  stroke="var(--border)"
+                  stroke-dasharray="4 4"
+                />
+                <text x="20" y={idx * bandStep + 23} font-size="10" font-weight="700" letter-spacing="1.4" fill="var(--text-muted)">
+                  {band.name.toUpperCase()}
+                </text>
+              </g>
+            ))}
+
+            {edges.map((edge, idx) => {
+              const fromNode = nodeMap.get(edge.from);
+              const toNode = nodeMap.get(edge.to);
+              if (!fromNode || !toNode) return null;
+              const x1 = (fromNode.x / 100) * svgW;
+              const y1 = (fromNode.renderY / 100) * svgH;
+              const x2 = (toNode.x / 100) * svgW;
+              const y2 = (toNode.renderY / 100) * svgH;
+              const curveOffset = (idx % 2 === 0 ? -1 : 1) * 14;
+              const mx = (x1 + x2) / 2 + curveOffset * 0.4;
+              const my = (y1 + y2) / 2 + curveOffset;
+              const d = `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`;
+              const lx = 0.25 * x1 + 0.5 * mx + 0.25 * x2;
+              const ly = 0.25 * y1 + 0.5 * my + 0.25 * y2;
+              const boxW = Math.max(76, Math.min(144, edge.label.length * 6.2 + 16));
+
+              return (
+                <g data-arch-edge data-from={edge.from} data-to={edge.to} class="text-[var(--text-muted)] transition-opacity duration-200">
+                  <path data-edge-line d={d} fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.7" marker-end="url(#cmap-arrow)" />
+                  <rect x={lx - boxW / 2} y={ly - 9} width={boxW} height="18" rx="6" fill="var(--surface)" stroke="var(--border)" />
+                  <text x={lx} y={ly + 3.5} text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text)">
+                    {edge.label}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          {normalizedNodes.map((node, index) => (
+            <button
+              type="button"
+              data-map-node={node.id}
+              data-node-index={index}
+              data-node-label={node.label}
+              data-node-layer={node.layer}
+              data-node-role={node.role}
+              data-node-tags={node.tags.join('|')}
+              data-node-logic={node.logicSlug ?? ''}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              style={`left: ${node.x}%; top: ${node.renderY}%; transform: translate(-50%, -50%);`}
+              class="absolute min-h-11 min-w-[136px] max-w-[180px] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left shadow-sm transition-all hover:border-[var(--accent)] aria-[pressed=true]:border-2 aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:ring-2 aria-[pressed=true]:ring-[var(--accent)]/25"
+            >
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                {node.layer}
+              </span>
+              <span class="mt-0.5 block text-xs font-semibold leading-tight text-[var(--text)]">
+                {node.label}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-3 flex gap-1.5 overflow-x-auto pb-1">
+        {normalizedNodes.map((node, index) => (
+          <button
+            type="button"
+            data-map-chip={index}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+            class="inline-flex min-h-10 shrink-0 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent)] aria-[pressed=true]:text-[var(--accent-contrast)]"
+          >
+            {index + 1}. {node.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="lg:col-span-4">
+      {defaultNode && (
+        <div class="flex h-full flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/45 p-5">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span data-map-layer class="inline-flex rounded-full bg-[var(--accent)]/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                {defaultNode.layer}
+              </span>
+              <span data-map-count class="text-xs font-medium text-[var(--text-muted)]">
+                1 / {normalizedNodes.length}
+              </span>
+            </div>
+
+            <h3 data-map-title class="mt-3 font-display text-xl font-semibold text-[var(--text)]">
+              {defaultNode.label}
+            </h3>
+
+            <p data-map-role class="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
+              {defaultNode.role}
+            </p>
+
+            <div class="mt-4">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                Key Sub-Patterns
+              </p>
+              <div data-map-tags class="mt-2 flex flex-wrap gap-1.5">
+                {defaultNode.tags.map((t) => (
+                  <span class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text)]">
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 border-t border-[var(--border)] pt-4">
+            <a
+              data-map-link
+              href={defaultNode.logicSlug ? `${baseUrl}topics/${topicSlug}/logic/${defaultNode.logicSlug}` : `${baseUrl}topics/${topicSlug}/logic`}
+              class="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+            >
+              Open Logic Deep-Dive →
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-concept-map]').forEach((root) => {
+    const logicBase = root.dataset.baseUrl ?? '';
+    const nodeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-map-node]'));
+    const chipBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-map-chip]'));
+    const edgeEls = Array.from(root.querySelectorAll<SVGGElement>('[data-arch-edge]'));
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-map-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-map-next]');
+
+    const layerEl = root.querySelector<HTMLElement>('[data-map-layer]');
+    const countEl = root.querySelector<HTMLElement>('[data-map-count]');
+    const titleEl = root.querySelector<HTMLElement>('[data-map-title]');
+    const roleEl = root.querySelector<HTMLElement>('[data-map-role]');
+    const tagsEl = root.querySelector<HTMLElement>('[data-map-tags]');
+    const linkEl = root.querySelector<HTMLAnchorElement>('[data-map-link]');
+
+    if (nodeBtns.length === 0) return;
+    let activeIndex = 0;
+
+    const selectNode = (index: number) => {
+      activeIndex = (index + nodeBtns.length) % nodeBtns.length;
+      const btn = nodeBtns[activeIndex];
+      const id = btn.dataset.mapNode ?? '';
+
+      nodeBtns.forEach((n, idx) => n.setAttribute('aria-pressed', idx === activeIndex ? 'true' : 'false'));
+      chipBtns.forEach((c, idx) => c.setAttribute('aria-pressed', idx === activeIndex ? 'true' : 'false'));
+      edgeEls.forEach((edge) => {
+        const connected = edge.dataset.from === id || edge.dataset.to === id;
+        edge.style.opacity = connected ? '1' : '0.25';
+        edge.classList.toggle('is-active-edge', connected);
+        edge.classList.toggle('text-[var(--accent)]', connected);
+        edge.classList.toggle('text-[var(--text-muted)]', !connected);
+      });
+
+      if (layerEl) layerEl.textContent = btn.dataset.nodeLayer ?? '';
+      if (countEl) countEl.textContent = `${activeIndex + 1} / ${nodeBtns.length}`;
+      if (titleEl) titleEl.textContent = btn.dataset.nodeLabel ?? '';
+      if (roleEl) roleEl.textContent = btn.dataset.nodeRole ?? '';
+      if (linkEl) {
+        const slug = btn.dataset.nodeLogic ?? '';
+        linkEl.href = slug ? `${logicBase}${slug}` : logicBase;
+      }
+      if (tagsEl) {
+        const items = (btn.dataset.nodeTags ?? '').split('|').filter(Boolean);
+        tagsEl.replaceChildren(
+          ...items.map((item) => {
+            const span = document.createElement('span');
+            span.className = 'rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text)]';
+            span.textContent = item;
+            return span;
+          })
+        );
+      }
+    };
+
+    nodeBtns.forEach((btn, idx) => btn.addEventListener('click', () => selectNode(idx)));
+    chipBtns.forEach((chip, idx) => chip.addEventListener('click', () => selectNode(idx)));
+    prevBtn?.addEventListener('click', () => selectNode(activeIndex - 1));
+    nextBtn?.addEventListener('click', () => selectNode(activeIndex + 1));
+    selectNode(0);
+  });
+</script>

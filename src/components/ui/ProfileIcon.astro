@@ -1,0 +1,18 @@
+---
+import GitHubIcon from './GitHubIcon.astro';
+import LinkedInIcon from './LinkedInIcon.astro';
+import CodeforcesIcon from './CodeforcesIcon.astro';
+import GfgIcon from './GfgIcon.astro';
+
+interface Props {
+  id: 'github' | 'linkedin' | 'codeforces' | 'gfg';
+  class?: string;
+}
+
+const { id, class: className = 'h-4 w-4 shrink-0' } = Astro.props;
+---
+
+{id === 'github' && <GitHubIcon class={className} />}
+{id === 'linkedin' && <LinkedInIcon class={className} />}
+{id === 'codeforces' && <CodeforcesIcon class={className} />}
+{id === 'gfg' && <GfgIcon class={className} />}

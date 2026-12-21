@@ -1,0 +1,65 @@
+---
+import { DSA_PHASES, getAllTopics } from '../../data/dsa';
+
+const allTopics = getAllTopics();
+const topicBySlug = new Map(allTopics.map((t) => [t.slug, t]));
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<div class="relative space-y-4">
+  <div class="hidden sm:block absolute left-6 top-3 bottom-3 w-px bg-[var(--border)]" aria-hidden="true"></div>
+
+  {DSA_PHASES.map((phase) => (
+    <div
+      data-reveal
+      data-sheen
+      class="card-sheen relative rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:pl-16 transition-colors hover:border-[var(--accent)]"
+    >
+      <span
+        class="hidden sm:inline-flex absolute left-3 top-5 h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--accent)] bg-[var(--bg)] text-[10px] font-bold text-[var(--accent)]"
+        aria-hidden="true"
+      >
+        {phase.number}
+      </span>
+
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+            Phase {phase.number} · {phase.days}
+          </p>
+          <h3 class="mt-0.5 font-display text-xl font-semibold text-[var(--text)]">
+            {phase.title}
+          </h3>
+          <p class="mt-1 max-w-2xl text-sm text-[var(--text-muted)]">
+            {phase.focus}
+          </p>
+        </div>
+
+        <span class="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
+          Target ~{phase.targetProblems} problems
+        </span>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        {phase.topicSlugs.map((slug) => {
+          const topic = topicBySlug.get(slug);
+          if (!topic) return null;
+          return (
+            <a
+              href={`${baseUrl}topics/${topic.slug}`}
+              class="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
+            >
+              <span>{topic.shortName}</span>
+              <span class="text-[10px] opacity-75">
+                {topic.logics.length}L · {topic.questions.length}Q
+              </span>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+</div>

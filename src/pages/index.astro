@@ -1,0 +1,271 @@
+---
+import BaseLayout from '../components/layout/BaseLayout.astro';
+import DsaCrest from '../components/ui/DsaCrest.astro';
+import Badge from '../components/ui/Badge.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import PhaseRoadmap from '../components/visuals/PhaseRoadmap.astro';
+import { getAllTopics, getTotalStats, INTERVIEW_PATTERNS } from '../data/dsa';
+
+const topics = getAllTopics();
+const stats = getTotalStats();
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const flowSteps = [
+  { step: '01', title: 'DSA Topic', desc: 'Pick Arrays, Graphs, DP, or Complexity', href: `${baseUrl}topics` },
+  { step: '02', title: 'Topic Hero', desc: 'Concept map, prerequisites & progress', href: `${baseUrl}topics/arrays` },
+  { step: '03', title: 'Logic Page', desc: 'Intuition, invariants, pitfalls & template', href: `${baseUrl}topics/arrays/logic/sliding-window` },
+  { step: '04', title: 'Questions Hub', desc: 'Filter by pattern, difficulty & status', href: `${baseUrl}topics/arrays/questions` },
+  { step: '05', title: 'Question Hero', desc: 'Hints, dry-run graph, C++/Py & notes', href: `${baseUrl}topics/arrays/questions/move-zeroes` },
+];
+---
+
+<BaseLayout>
+  <!-- Hero Section (Chronicles Editorial DNA) -->
+  <section class="relative overflow-hidden border-b border-[var(--border)] bg-transparent">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-16 lg:grid-cols-12 lg:gap-12 lg:pb-20">
+      <div class="lg:col-span-7">
+        <div
+          class="hero-stagger inline-flex flex-wrap items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-muted)]"
+          style="--stagger: 0;"
+        >
+          <span class="LivePulse h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+          <span class="font-semibold text-[var(--text)]">Structured DSA Wiki</span>
+          <span aria-hidden="true" class="text-[var(--border)]">|</span>
+          <span>Understanding → Logic → Practice</span>
+        </div>
+
+        <h1
+          class="hero-stagger fluid-hero-title mt-5 flex flex-wrap items-center gap-3.5 font-display font-semibold text-[var(--text)] sm:gap-4"
+          style="--stagger: 1;"
+        >
+          <DsaCrest class="h-12 w-12 shrink-0 drop-shadow-sm sm:h-14 sm:w-14 lg:h-16 lg:w-16" />
+          <span>DSA Atlas</span>
+        </h1>
+
+        <p class="hero-stagger mt-2.5 text-base font-medium text-[var(--accent)] sm:text-lg" style="--stagger: 1;">
+          by Shubham Shukla · Personal Study, Intuition &amp; Interview Practice System
+        </p>
+
+        <p class="hero-stagger mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[1.05rem]" style="--stagger: 2;">
+          Built on the exact same structured architecture as <strong class="text-[var(--text)]">Chronicles</strong> — drill seamlessly from any <span class="text-[var(--text)] font-medium">DSA Topic → Concept Map → Logic Hero → Questions Hub → Question Hero</span> with progressive hints, dry-run flow graphs, C++/Python templates, and persistent revision notes.
+        </p>
+
+        <div class="hero-stagger mt-7 flex flex-wrap items-center gap-3" style="--stagger: 3;">
+          <a
+            href={`${baseUrl}topics/arrays`}
+            class="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--accent-contrast)] shadow-sm transition-opacity hover:opacity-90"
+          >
+            Start with Arrays →
+          </a>
+          <a
+            href={`${baseUrl}topics`}
+            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-muted)]"
+          >
+            Browse All {stats.topics} Topics
+          </a>
+          <a
+            href={`${baseUrl}questions`}
+            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--accent)]/45 bg-[var(--accent)]/10 px-5 py-3 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
+          >
+            Practice Question Bank
+          </a>
+        </div>
+      </div>
+
+      <!-- Live Progress Card -->
+      <div class="hero-stagger lg:col-span-5" style="--stagger: 3;">
+        <div
+          data-topic-progress="__all__"
+          data-total={stats.questions}
+          data-sheen
+          class="card-sheen rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+              Live Study Progress
+            </p>
+            <span class="rounded-full bg-[var(--accent)]/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]" data-progress-pct>
+              0%
+            </span>
+          </div>
+
+          <p class="mt-2 font-display text-3xl font-semibold text-[var(--text)]">
+            <span data-progress-count>0</span>
+            <span class="text-lg font-normal text-[var(--text-muted)]"> / {stats.questions} ready problems</span>
+          </p>
+          <p class="mt-1 text-xs text-[var(--text-muted)]">
+            Full roadmap target: ~{stats.targets} problems across 8 phases. Progress &amp; notes save locally in your browser.
+          </p>
+
+          <div class="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+            <div data-progress-bar class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <div class="mt-6 grid grid-cols-3 gap-2.5 text-center">
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+              <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.topics}</span>
+              <span class="text-[11px] font-medium text-[var(--text-muted)]">Topics</span>
+            </div>
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+              <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.logics}</span>
+              <span class="text-[11px] font-medium text-[var(--text-muted)]">Logic Pages</span>
+            </div>
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
+              <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.questions}</span>
+              <span class="text-[11px] font-medium text-[var(--text-muted)]">Questions</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-Step Navigation Architecture Strip -->
+  <section class="border-b border-[var(--border)] py-12 sm:py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <SectionHeader
+        eyebrow="Learning Architecture"
+        title="How Every Topic Flows"
+        subtitle="Click any stage below to jump into a live example of the 5-level navigation hierarchy."
+      />
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {flowSteps.map((s) => (
+          <a
+            href={s.href}
+            data-sheen
+            class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
+          >
+            <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+              Step {s.step}
+            </span>
+            <span class="mt-1.5 flex items-center justify-between font-display text-lg font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
+              <span>{s.title}</span>
+              <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
+            </span>
+            <span class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">{s.desc}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured & All Topics Grid -->
+  <section class="border-b border-[var(--border)] py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeader
+          eyebrow="Explore Topics"
+          title="DSA Topic Directory"
+          subtitle="Time & Space Complexity and Arrays are populated with your complete wiki notes and 31 curated problems; all other roadmap topics include live concept maps, logic templates, and starter problems."
+        />
+        <a
+          href={`${baseUrl}topics`}
+          class="mb-8 inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          Filter by Phase →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {topics.map((topic) => (
+          <article
+            data-topic-progress={topic.slug}
+            data-total={topic.questions.length}
+            data-reveal
+            data-sheen
+            class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <Badge variant="accent">Phase {topic.phase}</Badge>
+              <span class="text-xs font-medium text-[var(--text-muted)]">{topic.days}</span>
+            </div>
+
+            <a href={`${baseUrl}topics/${topic.slug}`} class="mt-3 block">
+              <h3 class="font-display text-2xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
+                {topic.name}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                {topic.summary}
+              </p>
+            </a>
+
+            <!-- Mini Progress Bar -->
+            <div class="mt-5">
+              <div class="flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)]">
+                <span>
+                  <strong class="text-[var(--text)]" data-progress-count>0</strong> / {topic.questions.length} solved
+                </span>
+                <span data-progress-pct>0%</span>
+              </div>
+              <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+                <div data-progress-bar class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/60 pt-4 mt-5 text-xs font-semibold">
+              <div class="flex items-center gap-3 text-[var(--text-muted)]">
+                <a href={`${baseUrl}topics/${topic.slug}/logic`} class="hover:text-[var(--accent)]">
+                  {topic.logics.length} Logic →
+                </a>
+                <a href={`${baseUrl}topics/${topic.slug}/questions`} class="hover:text-[var(--accent)]">
+                  {topic.questions.length} Questions →
+                </a>
+              </div>
+              <a href={`${baseUrl}topics/${topic.slug}`} class="text-[var(--accent)] hover:underline">
+                Open Topic
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Phase 1 -> 8 Roadmap Timeline -->
+  <section class="border-b border-[var(--border)] py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <SectionHeader
+        eyebrow="Roadmap · 6–12 Weeks"
+        title="Phase-by-Phase Study Plan"
+        subtitle="Direct interactive edition of your topic-wise roadmap from dsa/README.md. Click any topic pill to open its hero page."
+      />
+      <PhaseRoadmap />
+    </div>
+  </section>
+
+  <!-- Interview Patterns Matrix (modeled on Chronicles SkillsMatrix) -->
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeader
+          eyebrow="Pattern Recognition"
+          title="Core Interview Patterns Matrix"
+          subtitle="Jump straight from a problem cue to its reusable logic deep-dive."
+        />
+        <a
+          href={`${baseUrl}patterns`}
+          class="mb-8 inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          View Full Matrix →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {INTERVIEW_PATTERNS.slice(0, 12).map((p) => (
+          <a
+            href={`${baseUrl}topics/${p.topicSlug}/logic/${p.logicSlug}`}
+            data-sheen
+            class="card-sheen rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
+          >
+            <p class="font-display text-base font-semibold text-[var(--text)]">{p.name}</p>
+            <p class="mt-1 text-xs leading-snug text-[var(--text-muted)]">{p.cue}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

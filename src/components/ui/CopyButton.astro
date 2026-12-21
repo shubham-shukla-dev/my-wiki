@@ -1,0 +1,28 @@
+---
+interface Props {
+  targetId: string;
+  label?: string;
+}
+
+const { targetId, label = 'Copy code' } = Astro.props;
+---
+
+<span class="copy-wrap">
+  <button
+    type="button"
+    class="copy-btn"
+    command="--copy"
+    commandfor={targetId}
+    aria-label={label}
+  >
+    <svg class="icon-copy h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+    </svg>
+    <svg class="icon-check h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+    </svg>
+    <span>Copy</span>
+  </button>
+  <span class="copy-tip" role="status"></span>
+</span>

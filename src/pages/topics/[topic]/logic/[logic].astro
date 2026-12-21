@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../../../../components/layout/BaseLayout.astro';
+import Badge from '../../../../components/ui/Badge.astro';
+import CodeTabs from '../../../../components/ui/CodeTabs.astro';
+import ExecutionFlowGraph from '../../../../components/visuals/ExecutionFlowGraph.astro';
+import QuestionCard from '../../../../components/ui/QuestionCard.astro';
+import { getAllTopics } from '../../../../data/dsa';
+
+export function getStaticPaths() {
+  return getAllTopics().flatMap((topic) =>
+    topic.logics.map((logic, index) => ({
+      params: { topic: topic.slug, logic: logic.slug },
+      props: { topic, logic, index },
+    }))
+  );
+}
+
+const { topic, logic, index } = Astro.props;
+const prevLogic = index > 0 ? topic.logics[index - 1] : undefined;
+const nextLogic = index < topic.logics.length - 1 ? topic.logics[index + 1] : undefined;
+
+const linkedQuestions = topic.questions.filter(
+  (q) => q.logicSlug === logic.slug || logic.relatedQuestionIds?.includes(q.id)
+);
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+---
+
+<BaseLayout
+  title={`${logic.title} — ${topic.name} — DSA Atlas`}
+  description={logic.summary}
+>
+  <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <!-- Breadcrumb -->
+    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
+      <a href={baseUrl} class="hover:text-[var(--text)]">DSA Hub</a>
+      <span aria-hidden="true">/</span>
+      <a href={`${baseUrl}topics/${topic.slug}`} class="hover:text-[var(--text)]">{topic.name}</a>
+      <span aria-hidden="true">/</span>
+      <a href={`${baseUrl}topics/${topic.slug}/logic`} class="hover:text-[var(--text)]">Logic</a>
+      <span aria-hidden="true">/</span>
+      <span class="font-medium text-[var(--text)]">{logic.title}</span>
+    </nav>
+
+    <!-- Logic Hero Section -->
+    <header class="mt-6 border-b border-[var(--border)] pb-10">
+      <div class="flex flex-wrap items-center gap-2">
+        <Badge variant="accent">Logic Deep-Dive</Badge>
+        <Badge variant="outline">{topic.name}</Badge>
+        <Badge>Time: {logic.timeComplexity}</Badge>
+        <Badge variant="outline">Space: {logic.spaceComplexity}</Badge>
+      </div>
+
+      <h1 class="fluid-hero-title mt-4 font-display font-semibold text-[var(--text)]">
+        {logic.title}
+      </h1>
+      <p class="mt-2 text-base font-medium text-[var(--accent)] sm:text-lg">
+        {logic.subtitle}
+      </p>
+      <p class="mt-4 max-w-3xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+        {logic.summary}
+      </p>
+
+      <!-- Core Intuition Callout -->
+      <blockquote class="mt-6 max-w-3xl rounded-2xl border border-[var(--border)] border-l-4 border-l-[var(--accent)] bg-[var(--surface)] p-5">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+          Core Mental Model / Intuition
+        </p>
+        <p class="mt-2 text-base leading-relaxed text-[var(--text)]">
+          {logic.intuition}
+        </p>
+      </blockquote>
+    </header>
+
+    <!-- When to Use / Key Invariants / Common Pitfalls -->
+    <section class="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">When To Use</p>
+        <ul class="mt-3 space-y-2.5 text-sm text-[var(--text-muted)]">
+          {logic.whenToUse.map((item) => (
+            <li class="flex items-start gap-2.5">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">Key Invariants</p>
+        <ul class="mt-3 space-y-2.5 text-sm text-[var(--text-muted)]">
+          {logic.keyInvariants.map((item) => (
+            <li class="flex items-start gap-2.5">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true"></span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-rose-700 dark:text-rose-400">Common Pitfalls</p>
+        <ul class="mt-3 space-y-2.5 text-sm text-[var(--text-muted)]">
+          {logic.pitfalls.map((item) => (
+            <li class="flex items-start gap-2.5">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-600" aria-hidden="true"></span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Interactive Step-by-Step Execution Flow Graph -->
+    {logic.flowSteps.length > 0 && (
+      <div class="mt-10">
+        <ExecutionFlowGraph
+          id={`logic-flow-${logic.slug}`}
+          eyebrow="Dry-Run Execution"
+          heading={`How ${logic.title} Steps Through Input`}
+          overview={logic.flowOverview}
+          steps={logic.flowSteps}
+        />
+      </div>
+    )}
+
+    <!-- Reusable Template Code with Copy Button & C++/Python Tabs -->
+    {(logic.templateCpp || logic.templatePython) && (
+      <section class="mt-10">
+        <h2 class="mb-3 font-display text-2xl font-semibold text-[var(--text)]">
+          {logic.templateTitle ?? 'Reusable Code Template'}
+        </h2>
+        <CodeTabs
+          id={`logic-code-${logic.slug}`}
+          title="Template"
+          cpp={logic.templateCpp}
+          python={logic.templatePython}
+        />
+      </section>
+    )}
+
+    <!-- Linked Practice Questions (Step 4 -> Step 5) -->
+    <section class="mt-14 border-t border-[var(--border)] pt-10">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
+            Apply This Logic
+          </p>
+          <h2 class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
+            Practice Questions ({linkedQuestions.length})
+          </h2>
+        </div>
+        <a
+          href={`${baseUrl}topics/${topic.slug}/questions`}
+          class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          All {topic.name} Questions →
+        </a>
+      </div>
+
+      <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {linkedQuestions.map((q) => (
+          <QuestionCard topicSlug={topic.slug} question={q} />
+        ))}
+      </div>
+    </section>
+
+    <!-- Prev / Next Logic Navigation -->
+    <nav aria-label="Logic pages navigation" class="mt-12 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
+      {prevLogic ? (
+        <a
+          href={`${baseUrl}topics/${topic.slug}/logic/${prevLogic.slug}`}
+          class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]"
+        >
+          <span class="block text-xs text-[var(--text-muted)]">← Previous Logic</span>
+          <span class="mt-1 block font-display text-lg font-semibold text-[var(--text)]">{prevLogic.title}</span>
+        </a>
+      ) : <div />}
+
+      {nextLogic && (
+        <a
+          href={`${baseUrl}topics/${topic.slug}/logic/${nextLogic.slug}`}
+          class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-right transition-colors hover:border-[var(--accent)]"
+        >
+          <span class="block text-xs text-[var(--text-muted)]">Next Logic →</span>
+          <span class="mt-1 block font-display text-lg font-semibold text-[var(--text)]">{nextLogic.title}</span>
+        </a>
+      )}
+    </nav>
+  </article>
+</BaseLayout>
