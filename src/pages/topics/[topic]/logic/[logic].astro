@@ -5,6 +5,8 @@ import CodeTabs from '../../../../components/ui/CodeTabs.astro';
 import ExecutionFlowGraph from '../../../../components/visuals/ExecutionFlowGraph.astro';
 import ArrayPointerVisualizer from '../../../../components/visuals/ArrayPointerVisualizer.astro';
 import ComplexityCurvesChart from '../../../../components/visuals/ComplexityCurvesChart.astro';
+import RecursionTreeVisual from '../../../../components/visuals/RecursionTreeVisual.astro';
+import RecurrenceUnrollVisual from '../../../../components/visuals/RecurrenceUnrollVisual.astro';
 import QuestionCard from '../../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../../data/dsa';
 
@@ -136,6 +138,20 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     {topic.slug === 'time-and-space-complexity' && (logic.slug === 'asymptotic-notations' || logic.slug === 'complexity-patterns') && (
       <div class="mt-10">
         <ComplexityCurvesChart id={`logic-bigo-${logic.slug}`} />
+      </div>
+    )}
+
+    <!-- Interactive Recursion Tree & Call-Stack Visual -->
+    {topic.slug === 'time-and-space-complexity' && logic.slug === 'recursion-complexity' && (
+      <div class="mt-10">
+        <RecursionTreeVisual id="logic-rec-tree" />
+      </div>
+    )}
+
+    <!-- Interactive Recurrence Substitution Unroller -->
+    {topic.slug === 'time-and-space-complexity' && logic.slug === 'master-theorem' && (
+      <div class="mt-10">
+        <RecurrenceUnrollVisual id="logic-unroll" />
       </div>
     )}
 

@@ -2,7 +2,7 @@
 import BaseLayout from '../../../components/layout/BaseLayout.astro';
 import Badge from '../../../components/ui/Badge.astro';
 import ConceptMapFlow from '../../../components/visuals/ConceptMapFlow.astro';
-import ComplexityCurvesChart from '../../../components/visuals/ComplexityCurvesChart.astro';
+import ComplexityReadingArticle from '../../../components/sections/ComplexityReadingArticle.astro';
 import QuestionCard from '../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../data/dsa';
 
@@ -170,7 +170,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     </section>
 
     <!-- Interactive Concept Architecture Map -->
-    <div class="mt-10 space-y-8">
+    <div class="mt-10">
       <ConceptMapFlow
         title={topic.name}
         topicSlug={topic.slug}
@@ -178,10 +178,12 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         nodes={topic.conceptMap.nodes}
         edges={topic.conceptMap.edges}
       />
-      {topic.slug === 'time-and-space-complexity' && (
-        <ComplexityCurvesChart id="complexity-topic-bigo" />
-      )}
     </div>
+
+    <!-- Full Playlist-Backed Reading Article for Time & Space Complexity -->
+    {topic.slug === 'time-and-space-complexity' && (
+      <ComplexityReadingArticle />
+    )}
 
     <!-- Step 3: Logic & Intuition Pages Preview -->
     <section class="mt-14 border-t border-[var(--border)] pt-10">
