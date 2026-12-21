@@ -1,0 +1,263 @@
+---
+import type { ArrayTrace } from '../../data/dsa/types';
+
+interface Props {
+  id?: string;
+  trace: ArrayTrace;
+}
+
+const { id = 'array-viz', trace } = Astro.props;
+const initial = trace.frames[0];
+const traceJson = JSON.stringify(trace.frames);
+---
+
+<section
+  class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6"
+  data-array-viz
+  data-frames={traceJson}
+  aria-labelledby={`${id}-heading`}
+>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+        Interactive Visual Dry Run
+      </p>
+      <h2 id={`${id}-heading`} class="mt-1 font-display text-xl font-bold text-[var(--text)] sm:text-2xl">
+        {trace.title}
+      </h2>
+      {trace.subtitle && (
+        <p class="mt-1 text-xs text-[var(--text-muted)] sm:text-sm">{trace.subtitle}</p>
+      )}
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        data-av-prev
+        aria-label="Previous frame"
+        class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      >
+        ← Prev
+      </button>
+      <button
+        type="button"
+        data-av-play
+        class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+      >
+        ▶ Play
+      </button>
+      <button
+        type="button"
+        data-av-next
+        aria-label="Next frame"
+        class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      >
+        Next →
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Array & Sliding Window Strip -->
+  <div class="mt-5 overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)] px-4 py-6">
+    <div class="mx-auto flex min-w-max flex-col items-center gap-2">
+      <!-- Array cells container (rendered & updated by JS for smooth gliding pointers) -->
+      <div class="relative flex items-end gap-2" data-av-cells>
+        {initial?.values.map((val, idx) => (
+          <div class="flex w-12 flex-col items-center gap-1 sm:w-14">
+            <span class="font-mono text-[10px] font-medium text-[var(--text-muted)]">{idx}</span>
+            <div class="array-cell flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] font-mono text-sm font-bold text-[var(--text)] sm:h-14 sm:w-14 sm:text-base">
+              {val}
+            </div>
+            <div class="flex min-h-6 flex-wrap justify-center gap-1"></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Synchronized Step Caption & State Chips -->
+  <div class="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/55 p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span data-av-badge class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent)]">
+          Step 1 / {trace.frames.length} · {initial?.label}
+        </span>
+        <div data-av-chips class="flex flex-wrap gap-1.5">
+          {initial?.stateChips?.map((c) => (
+            <span class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text)]">
+              {c}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <span class="text-[11px] font-medium text-[var(--text-muted)]">
+        <span class="inline-flex items-center gap-1 mr-2">
+          <span class="inline-block h-2.5 w-2.5 rounded-sm bg-[var(--accent-soft)] border border-[var(--accent)]"></span>
+          Active / Match
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <span class="inline-block h-2.5 w-2.5 rounded-sm bg-[var(--hint-soft)] border border-[var(--hint)]"></span>
+          Swap / Focus
+        </span>
+      </span>
+    </div>
+
+    <p data-av-note class="mt-2.5 text-sm leading-relaxed text-[var(--text)]">
+      {initial?.note}
+    </p>
+  </div>
+
+  <!-- Step scrubber dots -->
+  <div class="mt-3 flex flex-wrap items-center gap-1.5" data-av-dots role="group" aria-label="Jump to dry-run frame">
+    {trace.frames.map((frame, idx) => (
+      <button
+        type="button"
+        data-av-dot={idx}
+        aria-pressed={idx === 0 ? 'true' : 'false'}
+        class="inline-flex min-h-8 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 text-[11px] font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent)] aria-[pressed=true]:text-[var(--accent-contrast)]"
+      >
+        {idx + 1}. {frame.label}
+      </button>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-array-viz]').forEach((root) => {
+    const raw = root.dataset.frames;
+    if (!raw) return;
+    let frames: Array<{
+      label: string;
+      values: (number | string)[];
+      pointers?: Record<string, number>;
+      window?: [number, number];
+      highlight?: number[];
+      swapped?: number[];
+      note: string;
+      stateChips?: string[];
+    }> = [];
+    try {
+      frames = JSON.parse(raw);
+    } catch {
+      return;
+    }
+    if (frames.length === 0) return;
+
+    const cellsWrap = root.querySelector<HTMLElement>('[data-av-cells]');
+    const badgeEl = root.querySelector<HTMLElement>('[data-av-badge]');
+    const chipsEl = root.querySelector<HTMLElement>('[data-av-chips]');
+    const noteEl = root.querySelector<HTMLElement>('[data-av-note]');
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-av-dot]'));
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-av-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-av-next]');
+    const playBtn = root.querySelector<HTMLButtonElement>('[data-av-play]');
+
+    let current = 0;
+    let timerId: number | null = null;
+
+    const pointerColorClass = (name: string) => {
+      const lower = name.toLowerCase();
+      if (lower.includes('mid') || lower.includes('best') || lower.includes('k')) {
+        return 'border-[var(--hint)] bg-[var(--hint-soft)] text-[var(--hint)]';
+      }
+      if (lower.includes('high') || lower.includes('r')) {
+        return 'border-[var(--trap)] bg-[var(--trap-soft)] text-[var(--trap)]';
+      }
+      return 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]';
+    };
+
+    const renderFrame = (index: number) => {
+      current = (index + frames.length) % frames.length;
+      const f = frames[current];
+      const hlSet = new Set(f.highlight ?? []);
+      const swSet = new Set(f.swapped ?? []);
+      const win = f.window;
+
+      // Group pointers per index
+      const ptrByIdx = new Map<number, string[]>();
+      if (f.pointers) {
+        for (const [label, pos] of Object.entries(f.pointers)) {
+          if (!ptrByIdx.has(pos)) ptrByIdx.set(pos, []);
+          ptrByIdx.get(pos)!.push(label);
+        }
+      }
+
+      if (cellsWrap) {
+        const frag = document.createDocumentFragment();
+        f.values.forEach((val, idx) => {
+          const col = document.createElement('div');
+          col.className = 'flex w-12 flex-col items-center gap-1.5 sm:w-14';
+
+          const idxEl = document.createElement('span');
+          idxEl.className = 'font-mono text-[10px] font-medium text-[var(--text-muted)]';
+          idxEl.textContent = String(idx);
+
+          const cell = document.createElement('div');
+          const inWin = win && idx >= win[0] && idx <= win[1];
+          const isSwap = swSet.has(idx);
+          const isHl = hlSet.has(idx);
+
+          let styleClasses = 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)]';
+          if (isSwap) {
+            styleClasses = 'border-2 border-[var(--hint)] bg-[var(--hint-soft)] text-[var(--text)] is-swapping shadow-sm';
+          } else if (isHl) {
+            styleClasses = 'border-2 border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)] shadow-sm';
+          } else if (inWin) {
+            styleClasses = 'border border-[var(--accent)]/60 bg-[var(--accent-soft)]/55 text-[var(--text)]';
+          }
+
+          cell.className = `array-cell flex h-12 w-12 items-center justify-center rounded-xl font-mono text-sm font-bold transition-all duration-300 sm:h-14 sm:w-14 sm:text-base ${styleClasses}`;
+          cell.textContent = String(val);
+
+          const ptrRow = document.createElement('div');
+          ptrRow.className = 'flex min-h-6 flex-wrap justify-center gap-1';
+          const ptrs = ptrByIdx.get(idx) ?? [];
+          for (const p of ptrs) {
+            const pill = document.createElement('span');
+            pill.className = `inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none ${pointerColorClass(p)}`;
+            pill.textContent = p;
+            ptrRow.append(pill);
+          }
+
+          col.append(idxEl, cell, ptrRow);
+          frag.append(col);
+        });
+        cellsWrap.replaceChildren(frag);
+      }
+
+      if (badgeEl) badgeEl.textContent = `Step ${current + 1} / ${frames.length} · ${f.label}`;
+      if (noteEl) noteEl.textContent = f.note;
+      if (chipsEl) {
+        chipsEl.replaceChildren(
+          ...(f.stateChips ?? []).map((chip) => {
+            const s = document.createElement('span');
+            s.className = 'rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text)]';
+            s.textContent = chip;
+            return s;
+          })
+        );
+      }
+      dots.forEach((d, i) => d.setAttribute('aria-pressed', i === current ? 'true' : 'false'));
+    };
+
+    const stopPlay = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+      if (playBtn) playBtn.textContent = '▶ Play';
+    };
+
+    prevBtn?.addEventListener('click', () => { stopPlay(); renderFrame(current - 1); });
+    nextBtn?.addEventListener('click', () => { stopPlay(); renderFrame(current + 1); });
+    dots.forEach((d, i) => d.addEventListener('click', () => { stopPlay(); renderFrame(i); }));
+    playBtn?.addEventListener('click', () => {
+      if (timerId !== null) { stopPlay(); return; }
+      playBtn.textContent = '⏸ Pause';
+      timerId = window.setInterval(() => renderFrame(current + 1), 1500);
+    });
+
+    renderFrame(0);
+  });
+</script>

@@ -12,18 +12,14 @@ interface Props {
 
 const {
   title = 'DSA Atlas — Understanding & Practice Wiki',
-  description = 'Structured Data Structures & Algorithms wiki by Shubham Shukla: topic maps, intuition & logic pages, interactive dry-run execution graphs, and curated interview problems with hints and C++/Python code.',
+  description = 'Calm, visual Data Structures & Algorithms study studio: interactive concept maps, animated array/pointer visualizers, Big-O growth curves, logic pages, and curated problems.',
 } = Astro.props;
 
 const tabSubject =
   title === 'DSA Atlas — Understanding & Practice Wiki'
     ? ''
-    : title
-        .replace(/\s*—\s*DSA Atlas.*$/, '')
-        .trim();
-const initialSsrTitle = tabSubject
-  ? `${tabSubject} · DSA Atlas`
-  : 'DSA Atlas · Warm Press Wiki';
+    : title.replace(/\s*—\s*DSA Atlas.*$/, '').trim();
+const initialSsrTitle = tabSubject ? `${tabSubject} · DSA Atlas` : 'DSA Atlas · Study Desk';
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -31,7 +27,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 ---
 
 <!doctype html>
-<html lang="en" data-mode="comfort" data-style="retro" data-ambient="leaves">
+<html lang="en" data-mode="comfort" data-style="study" data-ambient="dotgrid">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -48,30 +44,30 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     <script is:inline>
       (() => {
         try {
-          const validModes = ['light', 'dark', 'comfort'];
-          const validStyles = ['retro', 'vintage', 'classic'];
-          const validAmbients = ['auto', 'leaves', 'river', 'mountains', 'flute', 'children', 'off'];
+          const validModes = ['comfort', 'light', 'dark'];
+          const validStyles = ['study', 'whiteboard', 'observatory'];
+          const validAmbients = ['auto', 'dotgrid', 'constellation', 'ripples', 'off'];
 
           const THEME_IDENTITY = {
-            retro: {
-              comfort: { bg: '#efe8d8', ink: '#2a241d', accent: '#9c4215', tab: 'Warm Press DSA Atlas' },
-              light: { bg: '#faf7f0', ink: '#1b1917', accent: '#b44a0c', tab: 'Sunlit Press DSA Atlas' },
-              dark: { bg: '#12100e', ink: '#f5efe6', accent: '#f59e0b', tab: 'Nocturne Press DSA Atlas' },
+            study: {
+              comfort: { bg: '#f1f3ee', ink: '#1f2a24', accent: '#2f6f55', tab: 'Study Desk · DSA Atlas' },
+              light: { bg: '#fafbf9', ink: '#16201a', accent: '#1e6b4d', tab: 'Sage Daylight · DSA Atlas' },
+              dark: { bg: '#111714', ink: '#e6efe9', accent: '#5ec293', tab: 'Night Moss · DSA Atlas' },
             },
-            vintage: {
-              comfort: { bg: '#e7ebe0', ink: '#1e2820', accent: '#27634d', tab: 'Sage Folio DSA Atlas' },
-              light: { bg: '#f6eedc', ink: '#291e14', accent: '#8c2f39', tab: 'Parchment Folio DSA Atlas' },
-              dark: { bg: '#15110d', ink: '#eee3ce', accent: '#d9a05b', tab: 'Candlelit Folio DSA Atlas' },
+            whiteboard: {
+              comfort: { bg: '#edf1f4', ink: '#1b2833', accent: '#0f766e', tab: 'Whiteboard · DSA Atlas' },
+              light: { bg: '#f6f9fb', ink: '#0f1d28', accent: '#0369a1', tab: 'Blueprint · DSA Atlas' },
+              dark: { bg: '#0e161d', ink: '#e5eff6', accent: '#38bdf8', tab: 'Night Lab · DSA Atlas' },
             },
-            classic: {
-              comfort: { bg: '#e8e4da', ink: '#22262b', accent: '#29527a', tab: 'Stone DSA Broadsheet' },
-              light: { bg: '#f3f5f8', ink: '#111827', accent: '#1d4ed8', tab: 'Crisp DSA Broadsheet' },
-              dark: { bg: '#0b0f14', ink: '#e6edf3', accent: '#38bdf8', tab: 'Terminal DSA Broadsheet' },
+            observatory: {
+              comfort: { bg: '#f0f0f5', ink: '#222336', accent: '#4c51a8', tab: 'Observatory · DSA Atlas' },
+              light: { bg: '#f8f8fc', ink: '#17182b', accent: '#4338ca', tab: 'Clear Sky · DSA Atlas' },
+              dark: { bg: '#131622', ink: '#e9ecf6', accent: '#8ea5ff', tab: 'Quiet Night · DSA Atlas' },
             },
           };
 
           const applyDsaIdentity = (activeMode, activeStyle) => {
-            const styleGroup = THEME_IDENTITY[activeStyle] || THEME_IDENTITY.retro;
+            const styleGroup = THEME_IDENTITY[activeStyle] || THEME_IDENTITY.study;
             const palette = styleGroup[activeMode] || styleGroup.comfort;
 
             const iconEl = document.querySelector('link[data-dsa-favicon]');
@@ -87,12 +83,12 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 
           window.__applyDsaIdentity = applyDsaIdentity;
 
-          const savedMode = localStorage.getItem('chronicle-mode');
-          const savedStyle = localStorage.getItem('chronicle-style');
-          const savedAmbient = localStorage.getItem('chronicle-ambient');
+          const savedMode = localStorage.getItem('dsa-atlas-mode');
+          const savedStyle = localStorage.getItem('dsa-atlas-style');
+          const savedAmbient = localStorage.getItem('dsa-atlas-ambient');
           const mode = validModes.includes(savedMode) ? savedMode : 'comfort';
-          const style = validStyles.includes(savedStyle) ? savedStyle : 'retro';
-          const ambient = validAmbients.includes(savedAmbient) ? savedAmbient : 'leaves';
+          const style = validStyles.includes(savedStyle) ? savedStyle : 'study';
+          const ambient = validAmbients.includes(savedAmbient) ? savedAmbient : 'dotgrid';
           const root = document.documentElement;
           root.dataset.mode = mode;
           root.dataset.style = style;
@@ -102,9 +98,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
             schemeMeta.setAttribute('content', mode === 'dark' ? 'dark' : 'light');
           }
           applyDsaIdentity(mode, style);
-        } catch {
-          // Ignore storage errors in restricted contexts
-        }
+        } catch {}
       })();
     </script>
   </head>
@@ -123,14 +117,13 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <main id="main-content">
         <slot />
       </main>
-
       <Footer />
     </div>
 
     <script>
       const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
-      // 1. One-time calm scroll reveals
+      // 1. Calm one-time scroll reveals
       const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
       if (prefersMotion && revealEls.length > 0 && 'IntersectionObserver' in window) {
         const markRevealed = (el: HTMLElement) => {
@@ -154,9 +147,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         const foldY = window.innerHeight * 0.94;
         for (const el of revealEls) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= foldY) {
-            requestAnimationFrame(() => markRevealed(el));
-          } else {
+          if (rect.top <= foldY) requestAnimationFrame(() => markRevealed(el));
+          else {
             el.classList.add('reveal-pending');
             observer.observe(el);
           }
@@ -168,7 +160,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         }
       }
 
-      // 2. Scroll progress fallback when CSS animation-timeline: scroll() isn't supported
+      // 2. Scroll progress fallback
       if (!CSS.supports('animation-timeline: scroll()')) {
         let ticking = false;
         const updateScroll = () => {
@@ -178,36 +170,28 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
           document.documentElement.style.setProperty('--scroll-progress', ratio.toFixed(4));
         };
         updateScroll();
-        window.addEventListener(
-          'scroll',
-          () => {
-            if (!ticking) {
-              ticking = true;
-              requestAnimationFrame(updateScroll);
-            }
-          },
-          { passive: true }
-        );
+        window.addEventListener('scroll', () => {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateScroll);
+          }
+        }, { passive: true });
       }
 
-      // 3. Pointer-tracking sheen on desktop hover cards
+      // 3. Soft card sheen on pointer hover
       if (prefersMotion && window.matchMedia('(hover: hover)').matches) {
         document.querySelectorAll<HTMLElement>('[data-sheen]').forEach((card) => {
-          card.addEventListener(
-            'pointermove',
-            (event) => {
-              const rect = card.getBoundingClientRect();
-              const x = (((event.clientX - rect.left) / Math.max(1, rect.width)) * 100).toFixed(1);
-              const y = (((event.clientY - rect.top) / Math.max(1, rect.height)) * 100).toFixed(1);
-              card.style.setProperty('--mx', `${x}%`);
-              card.style.setProperty('--my', `${y}%`);
-            },
-            { passive: true }
-          );
+          card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect();
+            const x = (((event.clientX - rect.left) / Math.max(1, rect.width)) * 100).toFixed(1);
+            const y = (((event.clientY - rect.top) / Math.max(1, rect.height)) * 100).toFixed(1);
+            card.style.setProperty('--mx', `${x}%`);
+            card.style.setProperty('--my', `${y}%`);
+          }, { passive: true });
         });
       }
 
-      // 4. Shared Modern Web Guidance Copy Button handler (CommandEvent + click fallback)
+      // 4. Shared Copy Button & Toggle-All Accordion handler (Modern Web Guidance)
       let lastCopyMessage = '';
       const copyTimers = new WeakMap<Element, number>();
 
@@ -239,17 +223,12 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         if (tip) tip.textContent = '';
         void (button as HTMLElement).offsetWidth;
         button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
-        requestAnimationFrame(() => {
-          if (tip) tip.textContent = message;
-        });
-        copyTimers.set(
-          button,
-          window.setTimeout(() => {
-            button.removeAttribute('data-copied');
-            button.removeAttribute('data-failed');
-            if (tip) tip.textContent = '';
-          }, 2000)
-        );
+        requestAnimationFrame(() => { if (tip) tip.textContent = message; });
+        copyTimers.set(button, window.setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          if (tip) tip.textContent = '';
+        }, 2000));
       };
 
       const performCopy = async (button: Element, target: HTMLElement) => {
@@ -267,21 +246,17 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       };
 
       if ('CommandEvent' in window) {
-        document.addEventListener(
-          'command',
-          (event: any) => {
-            if (event.command === '--copy' && event.source && event.target) {
-              performCopy(event.source, event.target);
-            }
-            if (event.command === '--toggle-all' && event.source && event.target) {
-              const expand = event.source.getAttribute('aria-expanded') !== 'true';
-              event.target.querySelectorAll(':scope > details').forEach((d: HTMLDetailsElement) => {
-                d.open = expand;
-              });
-            }
-          },
-          true
-        );
+        document.addEventListener('command', (event: any) => {
+          if (event.command === '--copy' && event.source && event.target) {
+            performCopy(event.source, event.target);
+          }
+          if (event.command === '--toggle-all' && event.source && event.target) {
+            const expand = event.source.getAttribute('aria-expanded') !== 'true';
+            event.target.querySelectorAll(':scope > details').forEach((d: HTMLDetailsElement) => {
+              d.open = expand;
+            });
+          }
+        }, true);
       } else {
         document.addEventListener('click', (event) => {
           if (event.defaultPrevented || !(event.target instanceof Element)) return;
@@ -305,25 +280,20 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         });
       }
 
-      // Sync Expand/Collapse All button state whenever any <details> toggles
-      document.addEventListener(
-        'toggle',
-        (event) => {
-          const target = event.target;
-          if (!(target instanceof HTMLDetailsElement)) return;
-          const accordion = target.parentElement;
-          if (!accordion || !accordion.classList.contains('dsa-accordion')) return;
-          const btn = document.querySelector<HTMLButtonElement>(
-            `button[command="--toggle-all"][commandfor="${CSS.escape(accordion.id)}"]`
-          );
-          if (!btn) return;
-          const items = accordion.querySelectorAll<HTMLDetailsElement>(':scope > details');
-          const allOpen = Array.from(items).every((d) => d.open);
-          btn.setAttribute('aria-expanded', String(allOpen));
-        },
-        true
-      );
+      document.addEventListener('toggle', (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLDetailsElement)) return;
+        const accordion = target.parentElement;
+        if (!accordion || !accordion.classList.contains('dsa-accordion')) return;
+        const btn = document.querySelector<HTMLButtonElement>(
+          `button[command="--toggle-all"][commandfor="${CSS.escape(accordion.id)}"]`
+        );
+        if (!btn) return;
+        const items = accordion.querySelectorAll<HTMLDetailsElement>(':scope > details');
+        btn.setAttribute('aria-expanded', String(Array.from(items).every((d) => d.open)));
+      }, true);
     </script>
+
     <ProgressSyncScript />
   </body>
 </html>

@@ -119,6 +119,10 @@ const seedJson = JSON.stringify(getDefaultSolvedIds());
       if (solveBtn) {
         event.preventDefault();
         window.__dsaStore.toggleSolved(solveBtn.getAttribute('data-toggle-solved'));
+        solveBtn.setAttribute('data-just-toggled', 'false');
+        void solveBtn.offsetWidth;
+        solveBtn.setAttribute('data-just-toggled', 'true');
+        window.setTimeout(() => solveBtn.removeAttribute('data-just-toggled'), 360);
         return;
       }
       const revBtn = target.closest('[data-toggle-revisit]');

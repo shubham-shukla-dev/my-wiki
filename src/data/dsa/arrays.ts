@@ -277,6 +277,15 @@ while l < r:
         { step: 2, title: 'Check l=0, r=2', state: '2 + 11 = 13', input: '13 > 9', output: 'Move r ← 1', detail: 'Still too large; decrement r.', complexity: 'O(1)', intensity: 58 },
         { step: 3, title: 'Check l=0, r=1', state: '2 + 7 = 9', input: '9 == 9', output: 'Found [1, 2]!', detail: 'Exact match reached in 3 steps instead of n² comparisons.', complexity: 'O(1)', intensity: 95 },
       ],
+      arrayTrace: {
+        title: 'Opposite Two Pointers — Target = 9',
+        subtitle: 'Each comparison eliminates an entire row/column of impossible pairs.',
+        frames: [
+          { label: 'Start', values: [2, 7, 11, 15], pointers: { l: 0, r: 3 }, highlight: [0, 3], stateChips: ['sum = 17', 'target = 9'], note: '17 > 9, so moving l right would only make the sum larger. Move r left!' },
+          { label: 'r → 2', values: [2, 7, 11, 15], pointers: { l: 0, r: 2 }, highlight: [0, 2], stateChips: ['sum = 13', 'target = 9'], note: '13 is still greater than 9. Decrement r once more.' },
+          { label: 'Match!', values: [2, 7, 11, 15], pointers: { l: 0, r: 1 }, swapped: [0, 1], stateChips: ['sum = 9', 'Found [1, 2]'], note: 'Exact match! Return 1-indexed [1, 2] in O(n) time and O(1) space.' },
+        ],
+      },
       relatedQuestionIds: ['move-zeroes', 'remove-duplicates', 'two-sum-ii', 'container-with-most-water', 'merge-sorted-array', 'trapping-rain-water'],
     },
     {
@@ -325,6 +334,17 @@ for r, x in enumerate(nums):
         { step: 2, title: 'Shrink l=0→1', state: '[3,1,2]', input: 'sum = 6 < 7', output: 'Stop shrink', detail: 'Dropping 2 breaks validity; resume expanding.', complexity: 'Shrink', intensity: 40 },
         { step: 3, title: 'Expand r=4 (4)', state: '[3,1,2,4]', input: 'sum = 10 ≥ 7', output: 'Shrink → [2,4]', detail: 'Shrinking removes 3 then 1, leaving [4, 3] next with length 2!', complexity: 'Optimal', intensity: 95 },
       ],
+      arrayTrace: {
+        title: 'Variable Sliding Window — Shortest Sum ≥ 7',
+        subtitle: 'Watch the shaded window expand right to qualify, then shrink left to optimize.',
+        frames: [
+          { label: 'Expand', values: [2, 3, 1, 2, 4, 3], pointers: { l: 0, r: 3 }, window: [0, 3], highlight: [3], stateChips: ['sum = 8', 'len = 4', 'best = 4'], note: 'Window [0..3] hits sum = 8 ≥ 7! Record best = 4 and start shrinking l.' },
+          { label: 'Shrink l', values: [2, 3, 1, 2, 4, 3], pointers: { l: 1, r: 3 }, window: [1, 3], stateChips: ['sum = 6', 'len = 3', 'best = 4'], note: 'Dropping 2 drops sum to 6 < 7. Stop shrinking and resume expanding r.' },
+          { label: 'Expand r', values: [2, 3, 1, 2, 4, 3], pointers: { l: 1, r: 4 }, window: [1, 4], highlight: [4], stateChips: ['sum = 10', 'len = 4', 'best = 4'], note: 'Adding 4 brings sum to 10 ≥ 7. Now shrink left repeatedly!' },
+          { label: 'Tighten', values: [2, 3, 1, 2, 4, 3], pointers: { l: 3, r: 4 }, window: [3, 4], stateChips: ['sum = 6', 'best = 3'], note: 'After removing 3 (len=3 recorded) and 1, sum falls to 6.' },
+          { label: 'Optimal!', values: [2, 3, 1, 2, 4, 3], pointers: { l: 4, r: 5 }, window: [4, 5], swapped: [4, 5], stateChips: ['sum = 7', 'len = 2', 'best = 2'], note: 'Window [4, 3] hits sum = 7 with minimal length 2!' },
+        ],
+      },
       relatedQuestionIds: ['max-average-subarray', 'longest-subarray-ones', 'min-size-subarray-sum'],
     },
     {
@@ -368,6 +388,18 @@ return best`,
         { step: 3, title: 'x = 4, -1, 2, 1', state: 'curr=6', input: 'extend', output: 'best=6', detail: 'Subarray [4, -1, 2, 1] climbs steadily to peak sum 6.', complexity: 'i=3..6', intensity: 98 },
         { step: 4, title: 'x = -5, 4', state: 'curr=5', input: 'extend', output: 'best stays 6', detail: 'Global best remembers peak 6 safely.', complexity: 'i=7..8', intensity: 70 },
       ],
+      arrayTrace: {
+        title: "Kadane's Decision — Extend or Restart?",
+        subtitle: 'Negative running sums are dropped instantly instead of dragging future values down.',
+        frames: [
+          { label: 'Init', values: [-2, 1, -3, 4, -1, 2, 1], pointers: { i: 0 }, highlight: [0], stateChips: ['curr = -2', 'best = -2'], note: 'Seed both curr and best with nums[0] so all-negative arrays still work.' },
+          { label: 'Restart', values: [-2, 1, -3, 4, -1, 2, 1], pointers: { i: 1 }, swapped: [1], stateChips: ['curr = 1', 'best = 1'], note: 'max(1, -2 + 1) = 1 → discard negative prefix and start fresh at 1!' },
+          { label: 'Dip', values: [-2, 1, -3, 4, -1, 2, 1], pointers: { i: 2 }, window: [1, 2], stateChips: ['curr = -2', 'best = 1'], note: 'Running sum turns negative (-2). best safely remembers 1.' },
+          { label: 'Restart @4', values: [-2, 1, -3, 4, -1, 2, 1], pointers: { i: 3 }, highlight: [3], stateChips: ['curr = 4', 'best = 4'], note: 'Drop -2, restart at 4! New best = 4.' },
+          { label: 'Keep -1', values: [-2, 1, -3, 4, -1, 2, 1], pointers: { i: 4 }, window: [3, 4], stateChips: ['curr = 3', 'best = 4'], note: '4 + (-1) = 3 is STILL positive — keep carrying it!' },
+          { label: 'Peak 6!', values: [-2, 1, -3, 4, -1, 2, 1], pointers: { i: 6 }, window: [3, 6], swapped: [3, 4, 5, 6], stateChips: ['curr = 6', 'best = 6'], note: 'Adding 2 then 1 lifts the subarray [4, -1, 2, 1] to peak sum 6!' },
+        ],
+      },
       relatedQuestionIds: ['maximum-subarray', 'maximum-product-subarray', 'max-sum-circular-subarray'],
     },
     {
@@ -427,6 +459,15 @@ return -1`,
         { step: 2, title: 'Check sorted half', state: 'nums[l]<=nums[mid]', input: '4 <= 7 (true)', output: 'Left [4..7] sorted', detail: 'Exactly one half around the pivot is guaranteed ordered.', complexity: 'Test', intensity: 82 },
         { step: 3, title: 'Discard dead half', state: 'target=0', input: '0 not in [4..7)', output: 'l = mid + 1', detail: 'Move directly into [0,1,2] and halve remaining space.', complexity: 'O(log n)', intensity: 94 },
       ],
+      arrayTrace: {
+        title: 'Rotated Binary Search — Target = 0',
+        subtitle: 'Spot which half is sorted, then discard the impossible half in O(log n).',
+        frames: [
+          { label: 'Probe mid=3', values: [4, 5, 6, 7, 0, 1, 2], pointers: { l: 0, mid: 3, r: 6 }, window: [0, 3], highlight: [3], stateChips: ['nums[mid] = 7', 'Left sorted'], note: '4 ≤ 7 proves left half [4..7] is sorted. Target 0 is NOT in [4, 7) → jump right!' },
+          { label: 'Probe mid=5', values: [4, 5, 6, 7, 0, 1, 2], pointers: { l: 4, mid: 5, r: 6 }, window: [4, 6], highlight: [5], stateChips: ['nums[mid] = 1', 'Target < 1'], note: 'Left half [0..1] is sorted and contains 0 → shrink r = mid - 1.' },
+          { label: 'Found @4!', values: [4, 5, 6, 7, 0, 1, 2], pointers: { l: 4, mid: 4, r: 4 }, swapped: [4], stateChips: ['index = 4', '3 probes total'], note: 'Found target 0 at index 4 in just 3 comparisons!' },
+        ],
+      },
       relatedQuestionIds: ['binary-search-classic', 'search-rotated-sorted', 'find-min-rotated'],
     },
     {
@@ -572,6 +613,18 @@ while mid <= high:
         { step: 2, title: 'mid=0 sees 0', state: 'low=0, mid=0, high=4', input: 'swap(0, 0)', output: 'low=1, mid=1', detail: '0 locked safely in left zone.', complexity: 'Case 0', intensity: 45 },
         { step: 3, title: 'Finish when mid > high', state: '[0,0,1,1,2,2]', input: 'unknown empty', output: 'Sorted in 1 pass!', detail: 'Every element categorized in O(n) time and O(1) space.', complexity: 'Done', intensity: 96 },
       ],
+      arrayTrace: {
+        title: 'Dutch National Flag — 3-Way Partition',
+        subtitle: '[0..low-1] = 0s, [low..mid-1] = 1s, [mid..high] = unknown, [high+1..n-1] = 2s.',
+        frames: [
+          { label: 'See 2', values: [2, 0, 2, 1, 1, 0], pointers: { low: 0, mid: 0, high: 5 }, highlight: [0, 5], stateChips: ['mid=2 → swap w/ high'], note: 'nums[mid] == 2: swap index 0 and 5, decrement high ONLY (keep mid at 0!).' },
+          { label: 'Check 0', values: [0, 0, 2, 1, 1, 2], pointers: { low: 0, mid: 0, high: 4 }, swapped: [0], stateChips: ['mid=0 → swap w/ low'], note: 'The swapped-in value is 0! Swap with low and advance both low and mid.' },
+          { label: 'Skip 0', values: [0, 0, 2, 1, 1, 2], pointers: { low: 1, mid: 1, high: 4 }, highlight: [1], stateChips: ['mid=0 → low++, mid++'], note: 'Another 0 locked cleanly into the front 0s zone.' },
+          { label: 'Swap 2', values: [0, 0, 2, 1, 1, 2], pointers: { low: 2, mid: 2, high: 4 }, swapped: [2, 4], stateChips: ['swap(2, 4), high--'], note: 'nums[2] == 2: swap with high (4) and decrement high.' },
+          { label: 'Scan 1s', values: [0, 0, 1, 1, 2, 2], pointers: { low: 2, mid: 3, high: 3 }, window: [2, 3], stateChips: ['mid=1 → mid++'], note: '1s naturally stay in the middle band!' },
+          { label: 'Sorted!', values: [0, 0, 1, 1, 2, 2], pointers: { low: 2, high: 3 }, swapped: [0, 1, 2, 3, 4, 5], stateChips: ['1 pass', 'O(1) space'], note: 'mid > high — entire array partitioned in one linear pass.' },
+        ],
+      },
       relatedQuestionIds: ['rotate-array', 'sort-colors', 'majority-element', 'next-permutation', 'find-all-duplicates', 'set-mismatch', 'kth-largest'],
     },
   ],
@@ -623,6 +676,17 @@ while mid <= high:
         { step: 3, title: 'i=3 (3)', state: 'slow=1→2', input: 'swap(1,3)', output: '[1,3,0,0,12]', detail: 'Non-zero swapped past leading zeroes.', complexity: 'swap', intensity: 82 },
         { step: 4, title: 'i=4 (12)', state: 'slow=2→3', input: 'swap(2,4)', output: '[1,3,12,0,0]', detail: 'Done in one linear pass!', complexity: 'done', intensity: 96 },
       ],
+      arrayTrace: {
+        title: 'Move Zeroes — Slow/Fast In-Place Compaction',
+        subtitle: 'Non-zero elements glide forward while preserving their original order.',
+        frames: [
+          { label: 'Skip 0', values: [0, 1, 0, 3, 12], pointers: { slow: 0, i: 0 }, highlight: [0], stateChips: ['nums[i] == 0'], note: '0 stays in place; only i advances while slow waits at index 0.' },
+          { label: 'Swap (0,1)', values: [1, 0, 0, 3, 12], pointers: { slow: 1, i: 1 }, swapped: [0, 1], stateChips: ['swapped 0 ↔ 1'], note: 'Found 1! Swap with slow (0), then advance both slow and i.' },
+          { label: 'Skip 0', values: [1, 0, 0, 3, 12], pointers: { slow: 1, i: 2 }, highlight: [2], stateChips: ['nums[i] == 0'], note: 'Another 0 — slow stays guarding index 1.' },
+          { label: 'Swap (1,3)', values: [1, 3, 0, 0, 12], pointers: { slow: 2, i: 3 }, swapped: [1, 3], stateChips: ['swapped 1 ↔ 3'], note: 'Found 3! Swap into slow position 1; relative order [1, 3] preserved.' },
+          { label: 'Done!', values: [1, 3, 12, 0, 0], pointers: { slow: 3, i: 4 }, swapped: [2, 4], stateChips: ['O(n) time', 'O(1) space'], note: 'Final swap pulls 12 to index 2. All zeroes sit cleanly at the tail!' },
+        ],
+      },
     },
     {
       id: 'rotate-array',

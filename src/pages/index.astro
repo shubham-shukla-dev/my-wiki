@@ -4,10 +4,22 @@ import DsaCrest from '../components/ui/DsaCrest.astro';
 import Badge from '../components/ui/Badge.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
 import PhaseRoadmap from '../components/visuals/PhaseRoadmap.astro';
+import ComplexityCurvesChart from '../components/visuals/ComplexityCurvesChart.astro';
+import ArrayPointerVisualizer from '../components/visuals/ArrayPointerVisualizer.astro';
 import { getAllTopics, getTotalStats, INTERVIEW_PATTERNS } from '../data/dsa';
 
 const topics = getAllTopics();
 const stats = getTotalStats();
+
+const heroDemoTrace = {
+  title: 'Try It Live — Two Pointers Finding Sum = 9',
+  subtitle: 'Step through how calm pointer motion turns O(n²) brute force into O(n) intuition.',
+  frames: [
+    { label: 'Start', values: [2, 7, 11, 15], pointers: { l: 0, r: 3 }, highlight: [0, 3], stateChips: ['sum = 17', 'target = 9'], note: 'Sorted array lets us test extremes first: 2 + 15 = 17 > 9, so move r left.' },
+    { label: 'Step r', values: [2, 7, 11, 15], pointers: { l: 0, r: 2 }, highlight: [0, 2], stateChips: ['sum = 13', 'target = 9'], note: 'Still too large (13 > 9). Discard 11 by shifting r left again.' },
+    { label: 'Match!', values: [2, 7, 11, 15], pointers: { l: 0, r: 1 }, swapped: [0, 1], stateChips: ['sum = 9', 'Found [1, 2]'], note: 'Exact match reached in 3 calm steps — zero extra memory!' },
+  ],
+};
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -50,7 +62,7 @@ const flowSteps = [
         </p>
 
         <p class="hero-stagger mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[1.05rem]" style="--stagger: 2;">
-          Built on the exact same structured architecture as <strong class="text-[var(--text)]">Chronicles</strong> — drill seamlessly from any <span class="text-[var(--text)] font-medium">DSA Topic → Concept Map → Logic Hero → Questions Hub → Question Hero</span> with progressive hints, dry-run flow graphs, C++/Python templates, and persistent revision notes.
+          A calm, distraction-free learning studio for mastering Data Structures &amp; Algorithms. Drill cleanly from any <span class="font-medium text-[var(--text)]">DSA Topic → Concept Map → Logic Hero → Questions Hub → Split-Pane Question Hero</span> with animated pointer traces, self-drawing Big-O curves, progressive hints, and local revision notes.
         </p>
 
         <div class="hero-stagger mt-7 flex flex-wrap items-center gap-3" style="--stagger: 3;">
@@ -120,6 +132,19 @@ const flowSteps = [
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Interactive Visual Learning Showcase -->
+  <section class="border-b border-[var(--border)] py-14 sm:py-16">
+    <div class="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
+      <SectionHeader
+        eyebrow="Visual Learning Lab"
+        title="See Every Algorithm Before Coding It"
+        subtitle="Interact directly with animated pointer traces and self-drawing Big-O growth curves built right into your topic and question pages."
+      />
+      <ArrayPointerVisualizer id="home-demo-viz" trace={heroDemoTrace} />
+      <ComplexityCurvesChart id="home-bigo" />
     </div>
   </section>
 

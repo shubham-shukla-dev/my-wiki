@@ -4,6 +4,7 @@ import Badge from '../../../../components/ui/Badge.astro';
 import DifficultyBadge from '../../../../components/ui/DifficultyBadge.astro';
 import CodeTabs from '../../../../components/ui/CodeTabs.astro';
 import ExecutionFlowGraph from '../../../../components/visuals/ExecutionFlowGraph.astro';
+import ArrayPointerVisualizer from '../../../../components/visuals/ArrayPointerVisualizer.astro';
 import { getAllTopics } from '../../../../data/dsa';
 
 export function getStaticPaths() {
@@ -132,154 +133,163 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       </aside>
     </header>
 
-    <!-- Problem Statement & Example -->
-    <section class="mt-10 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">Problem Statement</p>
-      <p class="mt-3 text-base leading-relaxed text-[var(--text)]">
-        {question.problemStatement}
-      </p>
+    <!-- Split-Pane Study Studio Grid (Reading Left + Visual Lab & Code Right on Desktop) -->
+    <div class="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <!-- Left Reading Column: Problem Statement, Hints, Approaches, Notes -->
+      <div class="space-y-8 lg:col-span-6">
+        <section class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Problem Statement</p>
+          <p class="mt-3 text-base leading-relaxed text-[var(--text)]">
+            {question.problemStatement}
+          </p>
 
-      {(question.exampleInput || question.exampleOutput) && (
-        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {question.exampleInput && (
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
-              <p class="mt-1 font-mono text-xs text-[var(--text)]">{question.exampleInput}</p>
+          {(question.exampleInput || question.exampleOutput) && (
+            <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {question.exampleInput && (
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+                  <p class="mt-1 font-mono text-xs text-[var(--text)]">{question.exampleInput}</p>
+                </div>
+              )}
+              {question.exampleOutput && (
+                <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Expected Output</p>
+                  <p class="mt-1 font-mono text-xs text-[var(--text)]">{question.exampleOutput}</p>
+                </div>
+              )}
             </div>
           )}
-          {question.exampleOutput && (
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
-              <p class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Expected Output</p>
-              <p class="mt-1 font-mono text-xs text-[var(--text)]">{question.exampleOutput}</p>
+
+          {question.constraints && question.constraints.length > 0 && (
+            <div class="mt-4 flex flex-wrap gap-2">
+              {question.constraints.map((c) => (
+                <span class="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)]">
+                  {c}
+                </span>
+              ))}
             </div>
           )}
-        </div>
-      )}
+        </section>
 
-      {question.constraints && question.constraints.length > 0 && (
-        <div class="mt-4 flex flex-wrap gap-2">
-          {question.constraints.map((c) => (
-            <span class="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)]">
-              {c}
-            </span>
-          ))}
-        </div>
-      )}
-    </section>
+        <!-- Progressive Hints Accordion (Modern Web Guidance pattern) -->
+        {question.hints.length > 0 && (
+          <section aria-labelledby="hints-heading">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--hint)]">Think First</p>
+                <h2 id="hints-heading" class="mt-0.5 font-display text-xl font-bold text-[var(--text)]">
+                  Progressive Hints ({question.hints.length})
+                </h2>
+              </div>
 
-    <!-- Progressive Hints Accordion (Modern Web Guidance pattern) -->
-    {question.hints.length > 0 && (
-      <section class="mt-10" aria-labelledby="hints-heading">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">Think First</p>
-            <h2 id="hints-heading" class="mt-0.5 font-display text-2xl font-semibold text-[var(--text)]">
-              Progressive Hints ({question.hints.length})
+              <button
+                type="button"
+                commandfor={`hints-acc-${question.id}`}
+                command="--toggle-all"
+                aria-expanded="false"
+                class="inline-flex min-h-9 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span class="toggle-expand">Reveal all</span>
+                <span class="toggle-collapse">Hide all</span>
+              </button>
+            </div>
+
+            <div class="dsa-accordion" id={`hints-acc-${question.id}`}>
+              {question.hints.map((hint, i) => (
+                <details>
+                  <summary>Hint {i + 1} — Click to reveal</summary>
+                  <div class="dsa-accordion-panel">{hint}</div>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <!-- Approaches Comparison -->
+        {question.approaches.length > 0 && (
+          <section>
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">From First Principles</p>
+            <h2 class="mt-0.5 font-display text-xl font-bold text-[var(--text)]">
+              Approaches &amp; Complexity
             </h2>
+
+            <div class="mt-3 space-y-3">
+              {question.approaches.map((a) => (
+                <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <Badge variant={a.tag === 'Optimal' ? 'accent' : 'outline'}>{a.tag}</Badge>
+                    <span class="font-mono text-[11px] text-[var(--text-muted)]">
+                      T: {a.time} · S: {a.space}
+                    </span>
+                  </div>
+                  <h3 class="mt-2 font-display text-lg font-semibold text-[var(--text)]">{a.name}</h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{a.explanation}</p>
+                </div>
+              ))}
+            </div>
+
+            <blockquote class="mt-4 rounded-2xl border border-[var(--accent)]/30 border-l-4 border-l-[var(--accent)] bg-[var(--accent-soft)]/55 p-4 text-sm text-[var(--text)]">
+              <strong class="text-[var(--accent)]">Key Takeaway:</strong> {question.keyTakeaway}
+            </blockquote>
+          </section>
+        )}
+
+        <!-- Personal Mistake / Revision Notes (localStorage persisted) -->
+        <section class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Personal Scratchpad</p>
+              <h2 class="mt-0.5 font-display text-lg font-bold text-[var(--text)]">
+                Mistake &amp; Revision Notes
+              </h2>
+            </div>
+            <span data-note-status class="text-xs font-medium text-[var(--text-muted)]">Auto-saved locally</span>
           </div>
+          <textarea
+            data-note-input={qKey}
+            rows="4"
+            placeholder="Jot down edge cases you missed, alternative ideas, or why your first attempt got WA/TLE..."
+            class="mt-3 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+          ></textarea>
+        </section>
+      </div>
 
-          <button
-            type="button"
-            commandfor={`hints-acc-${question.id}`}
-            command="--toggle-all"
-            aria-expanded="false"
-            class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            <span class="toggle-expand">Reveal all hints</span>
-            <span class="toggle-collapse">Hide all hints</span>
-          </button>
-        </div>
+      <!-- Right Sticky Lab Column: Animated Dry-Run & Solution Code -->
+      <div class="space-y-6 lg:col-span-6 lg:sticky lg:top-20">
+        {question.arrayTrace && (
+          <ArrayPointerVisualizer id={`q-av-${question.id}`} trace={question.arrayTrace} />
+        )}
 
-        <div class="dsa-accordion" id={`hints-acc-${question.id}`}>
-          {question.hints.map((hint, i) => (
-            <details>
-              <summary>Hint {i + 1} — Click to reveal</summary>
-              <div class="dsa-accordion-panel">{hint}</div>
+        {(question.codeCpp || question.codePython) && (
+          <div class="dsa-accordion" id={`solution-acc-${question.id}`}>
+            <details open>
+              <summary>Optimal Solution Code (C++ / Python)</summary>
+              <div class="bg-[var(--bg)] p-3.5">
+                <CodeTabs
+                  id={`q-code-${question.id}`}
+                  title={question.title}
+                  cpp={question.codeCpp}
+                  python={question.codePython}
+                />
+              </div>
             </details>
-          ))}
-        </div>
-      </section>
-    )}
+          </div>
+        )}
+      </div>
+    </div>
 
-    <!-- Interactive Dry-Run Flow Graph (uses question-specific trace if present) -->
+    <!-- Full-Width Execution Flow Graph (when dry-run steps exist) -->
     {question.dryRunSteps && question.dryRunSteps.length > 0 && (
       <div class="mt-10">
         <ExecutionFlowGraph
           id={`q-flow-${question.id}`}
-          eyebrow="Interactive Dry Run"
+          eyebrow="Interactive Dry Run Curve"
           heading={`Trace ${question.title}`}
           overview={question.dryRunOverview ?? 'Step through the state transformations one index at a time.'}
           steps={question.dryRunSteps}
         />
       </div>
     )}
-
-    <!-- Approaches Comparison -->
-    {question.approaches.length > 0 && (
-      <section class="mt-10">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">From First Principles</p>
-        <h2 class="mt-0.5 font-display text-2xl font-semibold text-[var(--text)]">
-          Approaches &amp; Complexity Evolution
-        </h2>
-
-        <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {question.approaches.map((a) => (
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <Badge variant={a.tag === 'Optimal' ? 'accent' : 'outline'}>{a.tag}</Badge>
-                <span class="font-mono text-[11px] text-[var(--text-muted)]">
-                  T: {a.time} · S: {a.space}
-                </span>
-              </div>
-              <h3 class="mt-3 font-display text-xl font-semibold text-[var(--text)]">{a.name}</h3>
-              <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{a.explanation}</p>
-            </div>
-          ))}
-        </div>
-
-        <blockquote class="mt-5 rounded-2xl border border-[var(--border)] border-l-4 border-l-[var(--accent)] bg-[var(--surface)] p-4 text-sm text-[var(--text)]">
-          <strong class="text-[var(--accent)]">Key Takeaway:</strong> {question.keyTakeaway}
-        </blockquote>
-      </section>
-    )}
-
-    <!-- Solution Code (C++ & Python Tabs + Accessible Copy Button) -->
-    {(question.codeCpp || question.codePython) && (
-      <section class="mt-10">
-        <div class="dsa-accordion" id={`solution-acc-${question.id}`}>
-          <details open>
-            <summary>Optimal Solution Code (C++ / Python)</summary>
-            <div class="p-4 bg-[var(--bg)]">
-              <CodeTabs
-                id={`q-code-${question.id}`}
-                title={question.title}
-                cpp={question.codeCpp}
-                python={question.codePython}
-              />
-            </div>
-          </details>
-        </div>
-      </section>
-    )}
-
-    <!-- Personal Mistake / Revision Notes (localStorage persisted) -->
-    <section class="mt-10 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">Personal Wiki Scratchpad</p>
-          <h2 class="mt-0.5 font-display text-xl font-semibold text-[var(--text)]">
-            Mistake &amp; Revision Notes
-          </h2>
-        </div>
-        <span data-note-status class="text-xs font-medium text-[var(--text-muted)]">Saved automatically in browser</span>
-      </div>
-      <textarea
-        data-note-input={qKey}
-        rows="4"
-        placeholder="Jot down edge cases you missed, alternative ideas, or why your first attempt got WA/TLE..."
-        class="mt-4 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-      ></textarea>
-    </section>
 
     <!-- Prev / Next Question Navigation -->
     <nav aria-label="Question navigation" class="mt-12 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2">

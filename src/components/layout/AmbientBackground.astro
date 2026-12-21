@@ -1,404 +1,80 @@
 ---
-// Fixed, pointer-transparent serene nature & storybook ambient backdrops.
-// When html[data-ambient="auto"] ("Theme Signature"), each theme pairs automatically:
-//   - retro   -> flute     (Dawn Sunrise, Soaring Birds, Bansuri Flutist & Flowing Song)
-//   - vintage -> mountains (Snowfall on Himalayan Peaks)
-//   - classic -> river     (Calm Flowing River & Reeds)
-// Users may also select leaves | river | mountains | flute | children | off manually.
-const fallingLeaves = [
-  { x: '7%', delay: '-2s', dur: '17s', scale: 0.95, variant: 'a' },
-  { x: '16%', delay: '-9s', dur: '21s', scale: 0.8, variant: 'b' },
-  { x: '26%', delay: '-5s', dur: '19s', scale: 1.05, variant: 'c' },
-  { x: '38%', delay: '-13s', dur: '23s', scale: 0.75, variant: 'a' },
-  { x: '51%', delay: '-7s', dur: '18s', scale: 0.9, variant: 'b' },
-  { x: '64%', delay: '-15s', dur: '22s', scale: 0.85, variant: 'c' },
-  { x: '74%', delay: '-4s', dur: '16s', scale: 1.0, variant: 'a' },
-  { x: '83%', delay: '-11s', dur: '20s', scale: 0.82, variant: 'b' },
-  { x: '91%', delay: '-6s', dur: '18.5s', scale: 0.96, variant: 'c' },
-  { x: '12%', delay: '-14s', dur: '24s', scale: 0.72, variant: 'c' },
-  { x: '45%', delay: '-1s', dur: '20.5s', scale: 0.78, variant: 'a' },
-  { x: '87%', delay: '-16s', dur: '21.5s', scale: 0.88, variant: 'a' },
-];
-
-const snowflakes = [
-  { x: '5%', delay: '-3s', dur: '16s', r: 3.2, variant: 'a', crystal: false },
-  { x: '11%', delay: '-11s', dur: '22s', r: 2.2, variant: 'b', crystal: true },
-  { x: '18%', delay: '-6s', dur: '18s', r: 2.8, variant: 'c', crystal: false },
-  { x: '24%', delay: '-14s', dur: '25s', r: 1.9, variant: 'a', crystal: false },
-  { x: '31%', delay: '-2s', dur: '19s', r: 3.4, variant: 'b', crystal: true },
-  { x: '37%', delay: '-9s', dur: '21s', r: 2.1, variant: 'c', crystal: false },
-  { x: '44%', delay: '-16s', dur: '24s', r: 2.6, variant: 'a', crystal: false },
-  { x: '52%', delay: '-5s', dur: '17s', r: 3.1, variant: 'b', crystal: true },
-  { x: '58%', delay: '-12s', dur: '23s', r: 1.8, variant: 'c', crystal: false },
-  { x: '65%', delay: '-4s', dur: '20s', r: 2.9, variant: 'a', crystal: false },
-  { x: '71%', delay: '-15s', dur: '26s', r: 2.3, variant: 'b', crystal: true },
-  { x: '78%', delay: '-8s', dur: '18.5s', r: 3.3, variant: 'c', crystal: false },
-  { x: '84%', delay: '-1s', dur: '21.5s', r: 2.0, variant: 'a', crystal: false },
-  { x: '90%', delay: '-10s', dur: '19.5s', r: 2.7, variant: 'b', crystal: true },
-  { x: '95%', delay: '-7s', dur: '22.5s', r: 2.4, variant: 'c', crystal: false },
-  { x: '14%', delay: '-18s', dur: '27s', r: 1.7, variant: 'c', crystal: false },
-  { x: '48%', delay: '-13s', dur: '24.5s', r: 2.2, variant: 'a', crystal: true },
-  { x: '81%', delay: '-17s', dur: '25.5s', r: 1.9, variant: 'b', crystal: false },
-];
+// Calm, DSA-native ambient backgrounds:
+// - dotgrid:       Breathing dot-grid notebook paper + soft corner light wash (Study Desk signature)
+// - constellation: Drifting graph vertices & delicate edges on subtle grid (Whiteboard signature)
+// - ripples:       Slow concentric BFS-style ripples expanding in still water (Observatory signature)
+// - auto:          Matches active Study Theme automatically
+// - off:           Pure still focus canvas
 ---
 
 <div class="AmbientCanvas" aria-hidden="true">
-  <!-- 1. LEAVES FALLING FROM TREES (leaves) -->
-  <div class="AmbientLayer AmbientLayer--leaves">
-    <!-- Left overhanging tree branch & canopy -->
-    <svg viewBox="0 0 380 260" class="TreeBranchSvg TreeBranchSvg--left">
-      <g fill="none" stroke="var(--text)" stroke-opacity="0.16" stroke-linecap="round">
-        <path d="M -10 18 C 70 42, 130 35, 225 82 C 268 102, 305 104, 342 122" stroke-width="4" />
-        <path d="M 92 43 C 145 78, 178 106, 222 146" stroke-width="2.4" />
-        <path d="M 168 61 C 215 40, 260 32, 310 38" stroke-width="2" />
-        <path d="M 48 30 C 78 72, 92 108, 118 136" stroke-width="1.8" />
-      </g>
-      <g class="CanopyCluster CanopyCluster--a" fill="var(--accent)">
-        <ellipse cx="115" cy="48" rx="34" ry="15" transform="rotate(-18 115 48)" fill-opacity="0.12" />
-        <ellipse cx="195" cy="54" rx="40" ry="17" transform="rotate(14 195 54)" fill-opacity="0.1" />
-        <ellipse cx="275" cy="42" rx="32" ry="13" transform="rotate(-8 275 42)" fill-opacity="0.12" />
-        <ellipse cx="215" cy="126" rx="28" ry="12" transform="rotate(24 215 126)" fill-opacity="0.09" />
-        <ellipse cx="322" cy="112" rx="26" ry="11" transform="rotate(10 322 112)" fill-opacity="0.1" />
-        <ellipse cx="105" cy="120" rx="26" ry="12" transform="rotate(-30 105 120)" fill-opacity="0.09" />
-      </g>
-    </svg>
-
-    <!-- Right overhanging tree branch & canopy -->
-    <svg viewBox="0 0 360 240" class="TreeBranchSvg TreeBranchSvg--right">
-      <g fill="none" stroke="var(--text)" stroke-opacity="0.15" stroke-linecap="round">
-        <path d="M 370 22 C 292 48, 238 42, 146 92 C 108 112, 74 114, 38 128" stroke-width="3.8" />
-        <path d="M 248 52 C 198 86, 168 114, 134 152" stroke-width="2.2" />
-        <path d="M 192 70 C 148 44, 108 38, 62 48" stroke-width="1.8" />
-      </g>
-      <g class="CanopyCluster CanopyCluster--b" fill="var(--accent)">
-        <ellipse cx="264" cy="46" rx="34" ry="14" transform="rotate(16 264 46)" fill-opacity="0.11" />
-        <ellipse cx="176" cy="58" rx="38" ry="16" transform="rotate(-14 176 58)" fill-opacity="0.1" />
-        <ellipse cx="94" cy="48" rx="28" ry="12" transform="rotate(10 94 48)" fill-opacity="0.11" />
-        <ellipse cx="142" cy="134" rx="26" ry="11" transform="rotate(-22 142 134)" fill-opacity="0.09" />
-        <ellipse cx="52" cy="122" rx="22" ry="10" transform="rotate(-12 52 122)" fill-opacity="0.1" />
-      </g>
-    </svg>
-
-    <!-- Gently falling & swaying botanical leaves -->
-    {fallingLeaves.map((leaf) => (
-      <div
-        class={`AmbientParticle FallingLeaf FallingLeaf--${leaf.variant}`}
-        style={`left: ${leaf.x}; animation-duration: ${leaf.dur}; animation-delay: ${leaf.delay}; --leaf-scale: ${leaf.scale};`}
-      >
-        <svg viewBox="0 0 32 32" class="h-6 w-6">
-          <path
-            d="M 16 3 C 23 8, 27 16, 16 29 C 5 16, 9 8, 16 3 Z"
-            fill="var(--accent)"
-            fill-opacity="0.32"
-            stroke="var(--accent)"
-            stroke-opacity="0.48"
-            stroke-width="1"
-          />
-          <path d="M 16 5 L 16 27 M 16 13 L 21 10 M 16 18 L 11 15" stroke="var(--bg)" stroke-opacity="0.45" stroke-width="0.9" stroke-linecap="round" />
-        </svg>
-      </div>
-    ))}
+  <!-- 1. BREATHING DOT-GRID NOTEBOOK (Study Desk signature) -->
+  <div class="AmbientLayer AmbientLayer--dotgrid">
+    <div class="DotGridBase"></div>
+    <div class="DotGridWash DotGridWash--a"></div>
+    <div class="DotGridWash DotGridWash--b"></div>
   </div>
 
-  <!-- 2. CALM FLOWING RIVER (river · Classic Theme Signature) -->
-  <div class="AmbientLayer AmbientLayer--river">
-    <svg viewBox="0 0 1440 360" preserveAspectRatio="none" class="RiverSceneSvg">
-      <!-- Far calm bank -->
-      <path
-        d="M 0 190 Q 320 158 690 194 T 1440 176 L 1440 360 L 0 360 Z"
-        fill="var(--accent)"
-        fill-opacity="0.04"
-      />
-      <!-- Winding river water body -->
-      <path
-        d="M 0 218 C 280 185, 510 250, 820 212 C 1080 180, 1280 228, 1440 205 L 1440 360 L 0 360 Z"
-        fill="var(--accent)"
-        fill-opacity="0.065"
-      />
-      <!-- Foreground gentle bank margin -->
-      <path
-        d="M 0 318 Q 380 295 760 324 T 1440 308 L 1440 360 L 0 360 Z"
-        fill="var(--text)"
-        fill-opacity="0.045"
-      />
-
-      <!-- Flowing tranquil water current ribbons -->
-      <g fill="none" stroke="var(--accent)" stroke-linecap="round">
-        <path
-          class="RiverCurrent RiverCurrent--slow"
-          d="M -40 232 C 260 202, 520 262, 820 226 C 1090 194, 1270 238, 1480 218"
-          stroke-opacity="0.24"
-          stroke-width="1.6"
-          stroke-dasharray="48 26 22 30"
-        />
-        <path
-          class="RiverCurrent RiverCurrent--mid"
-          d="M -60 256 C 240 228, 540 282, 850 248 C 1110 218, 1290 258, 1480 240"
-          stroke-opacity="0.2"
-          stroke-width="1.4"
-          stroke-dasharray="36 22 60 28"
-        />
-        <path
-          class="RiverCurrent RiverCurrent--slow"
-          d="M -40 280 C 290 258, 560 304, 880 272 C 1130 246, 1300 280, 1480 264"
-          stroke-opacity="0.16"
-          stroke-width="1.2"
-          stroke-dasharray="28 34 46 24"
-        />
-        <path
-          class="RiverCurrent RiverCurrent--mid"
-          d="M -20 300 C 310 284, 600 316, 920 292 C 1160 274, 1320 298, 1470 286"
-          stroke-opacity="0.14"
-          stroke-width="1.1"
-          stroke-dasharray="40 28 18 36"
-        />
+  <!-- 2. DRIFTING GRAPH CONSTELLATION (Whiteboard signature) -->
+  <div class="AmbientLayer AmbientLayer--constellation">
+    <div class="GraphGridOverlay"></div>
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="ConstellationSvg">
+      <!-- Cluster A (Upper Left) -->
+      <g class="ConstellationCluster--a" stroke="var(--accent)" fill="var(--accent)">
+        <g stroke-opacity="0.16" stroke-width="1.4" fill="none">
+          <line x1="90" y1="140" x2="210" y2="95" />
+          <line x1="210" y1="95" x2="310" y2="210" />
+          <line x1="90" y1="140" x2="175" y2="260" />
+          <line x1="175" y1="260" x2="310" y2="210" />
+          <line x1="310" y1="210" x2="430" y2="155" class="ConstellationEdgePulse" />
+          <line x1="175" y1="260" x2="115" y2="380" />
+        </g>
+        <circle cx="90" cy="140" r="4.5" fill-opacity="0.22" />
+        <circle cx="210" cy="95" r="3.5" fill-opacity="0.18" />
+        <circle cx="310" cy="210" r="5" fill-opacity="0.24" />
+        <circle cx="175" cy="260" r="4" fill-opacity="0.2" />
+        <circle cx="430" cy="155" r="3.2" fill-opacity="0.18" />
+        <circle cx="115" cy="380" r="3.5" fill-opacity="0.16" />
       </g>
 
-      <!-- Subtle shimmering glints along water -->
-      <g stroke="var(--accent)" stroke-linecap="round" stroke-width="1.8">
-        <line class="RiverGlint RiverGlint--1" x1="210" y1="242" x2="255" y2="242" stroke-opacity="0.3" />
-        <line class="RiverGlint RiverGlint--2" x1="610" y1="264" x2="665" y2="264" stroke-opacity="0.26" />
-        <line class="RiverGlint RiverGlint--3" x1="990" y1="234" x2="1040" y2="234" stroke-opacity="0.28" />
-        <line class="RiverGlint RiverGlint--1" x1="1240" y1="258" x2="1285" y2="258" stroke-opacity="0.24" />
+      <!-- Cluster B (Lower Right) -->
+      <g class="ConstellationCluster--b" stroke="var(--accent)" fill="var(--accent)">
+        <g stroke-opacity="0.15" stroke-width="1.4" fill="none">
+          <line x1="1060" y1="620" x2="1190" y2="540" />
+          <line x1="1190" y1="540" x2="1320" y2="610" />
+          <line x1="1190" y1="540" x2="1240" y2="710" class="ConstellationEdgePulse" />
+          <line x1="1060" y1="620" x2="1125" y2="760" />
+          <line x1="1125" y1="760" x2="1240" y2="710" />
+          <line x1="1320" y1="610" x2="1380" y2="730" />
+        </g>
+        <circle cx="1060" cy="620" r="4" fill-opacity="0.2" />
+        <circle cx="1190" cy="540" r="5" fill-opacity="0.25" />
+        <circle cx="1320" cy="610" r="3.8" fill-opacity="0.2" />
+        <circle cx="1240" cy="710" r="4.5" fill-opacity="0.22" />
+        <circle cx="1125" cy="760" r="3.2" fill-opacity="0.16" />
+        <circle cx="1380" cy="730" r="3.5" fill-opacity="0.16" />
       </g>
-    </svg>
 
-    <!-- Gentle riverside reeds in bottom corners (unclipped on narrow screens) -->
-    <svg viewBox="0 0 180 180" class="RiverReeds RiverReeds--left">
-      <g class="ReedSway" fill="none" stroke="var(--text)" stroke-opacity="0.2" stroke-linecap="round">
-        <path d="M 32 180 Q 38 115 24 58" stroke-width="2" />
-        <path d="M 48 180 Q 62 122 52 72" stroke-width="1.7" />
-        <path d="M 64 180 Q 82 132 88 88" stroke-width="1.5" />
-        <ellipse cx="23" cy="68" rx="3" ry="12" transform="rotate(-12 23 68)" fill="var(--accent)" fill-opacity="0.28" stroke="none" />
-        <ellipse cx="52" cy="80" rx="2.6" ry="10" transform="rotate(-6 52 80)" fill="var(--accent)" fill-opacity="0.24" stroke="none" />
-      </g>
-    </svg>
-    <svg viewBox="0 0 180 180" class="RiverReeds RiverReeds--right">
-      <g class="ReedSway" fill="none" stroke="var(--text)" stroke-opacity="0.18" stroke-linecap="round">
-        <path d="M 142 180 Q 134 118 148 64" stroke-width="2" />
-        <path d="M 122 180 Q 112 128 118 84" stroke-width="1.6" />
-        <ellipse cx="148" cy="72" rx="2.8" ry="11" transform="rotate(10 148 72)" fill="var(--accent)" fill-opacity="0.25" stroke="none" />
+      <!-- Subtle faint mid-frame accent nodes -->
+      <g class="ConstellationCluster--b" fill="var(--accent)" fill-opacity="0.13">
+        <circle cx="1220" cy="180" r="3.4" />
+        <circle cx="1290" cy="240" r="2.6" />
+        <line x1="1220" y1="180" x2="1290" y2="240" stroke="var(--accent)" stroke-opacity="0.12" stroke-width="1.2" />
       </g>
     </svg>
   </div>
 
-  <!-- 3. SNOW FALLING ON MOUNTAINS (mountains · Vintage Theme Signature) -->
-  <div class="AmbientLayer AmbientLayer--mountains">
-    <!-- Layered Himalayan peaks & snowcap ridges -->
-    <svg viewBox="0 0 1440 380" preserveAspectRatio="none" class="MountainsSceneSvg">
-      <!-- Distant misty peak silhouettes -->
-      <path
-        d="M -20 380 L 140 165 L 285 248 L 470 112 L 650 232 L 845 96 L 1035 224 L 1225 128 L 1460 250 L 1460 380 Z"
-        fill="var(--text-muted)"
-        fill-opacity="0.065"
-      />
-      <!-- Mid Himalayan ridge -->
-      <path
-        d="M -40 380 L 90 250 L 245 178 L 410 278 L 590 156 L 765 268 L 960 144 L 1145 256 L 1320 172 L 1480 264 L 1480 380 Z"
-        fill="var(--accent)"
-        fill-opacity="0.075"
-        stroke="var(--accent)"
-        stroke-opacity="0.18"
-        stroke-width="1.4"
-      />
-      <!-- Snowcap highlights along crests -->
-      <g fill="var(--bg)" fill-opacity="0.42" stroke="var(--text)" stroke-opacity="0.14" stroke-width="0.9">
-        <path d="M 245 178 L 204 206 L 232 200 L 245 214 L 260 202 L 288 208 Z" />
-        <path d="M 590 156 L 542 192 L 572 186 L 592 200 L 614 185 L 640 192 Z" />
-        <path d="M 960 144 L 910 182 L 942 176 L 964 190 L 986 175 L 1014 184 Z" />
-        <path d="M 1320 172 L 1278 202 L 1304 198 L 1322 210 L 1344 196 L 1366 204 Z" />
-      </g>
-      <!-- Drifting valley mist -->
-      <path
-        class="MountainMist"
-        d="M -160 290 C 160 252, 420 318, 760 282 C 1060 250, 1280 308, 1600 276 L 1600 380 L -160 380 Z"
-        fill="var(--surface)"
-        fill-opacity="0.18"
-      />
-    </svg>
+  <!-- 3. SLOW BFS RIPPLES (Observatory signature) -->
+  <div class="AmbientLayer AmbientLayer--ripples">
+    <div class="DotGridBase" style="opacity: 0.45;"></div>
+    <div class="RipplesStage">
+      <div class="RippleRing" style="left: 16%; top: 24%; width: 520px; height: 520px; animation-delay: 0s;"></div>
+      <div class="RippleRing" style="left: 16%; top: 24%; width: 520px; height: 520px; animation-delay: -4.6s;"></div>
+      <div class="RippleRing" style="left: 16%; top: 24%; width: 520px; height: 520px; animation-delay: -9.2s;"></div>
 
-    <!-- Soft falling snow across peaks -->
-    {snowflakes.map((flake) => (
-      <div
-        class={`AmbientParticle SnowFlake SnowFlake--${flake.variant}`}
-        style={`left: ${flake.x}; animation-duration: ${flake.dur}; animation-delay: ${flake.delay};`}
-      >
-        {flake.crystal ? (
-          <svg viewBox="0 0 20 20" class="h-4 w-4">
-            <g stroke="var(--text)" stroke-opacity="0.34" stroke-width="1.1" stroke-linecap="round">
-              <line x1="10" y1="2" x2="10" y2="18" />
-              <line x1="3" y1="6" x2="17" y2="14" />
-              <line x1="17" y1="6" x2="3" y2="14" />
-            </g>
-          </svg>
-        ) : (
-          <span
-            class="block rounded-full bg-[var(--text)] opacity-25"
-            style={`width: ${flake.r * 2}px; height: ${flake.r * 2}px;`}
-          ></span>
-        )}
-      </div>
-    ))}
-  </div>
-
-  <!-- 4. BIRDS FLYING, DAYTIME DAWN & PERSON PLAYING FLUTE (flute · Retro Theme Signature) -->
-  <div class="AmbientLayer AmbientLayer--flute">
-    <!-- Starting daytime soft morning horizon sun glow -->
-    <div class="DawnSunGlow"></div>
-
-    <!-- Morning sun arcs & flying birds across upper sky -->
-    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="DawnSkySvg">
-      <!-- Subtle morning horizon sun arcs -->
-      <circle cx="1180" cy="840" r="190" fill="none" stroke="var(--accent)" stroke-opacity="0.14" stroke-width="1.2" stroke-dasharray="10 12" />
-      <circle cx="1180" cy="840" r="280" fill="none" stroke="var(--accent)" stroke-opacity="0.09" stroke-width="1" />
-
-      <!-- Birds flying gently across daytime sky -->
-      <g class="BirdsSquadron BirdsSquadron--a" fill="none" stroke="var(--text)" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M 140 165 Q 152 152 164 162 Q 176 152 188 165" stroke-opacity="0.28" stroke-width="2" />
-        <path d="M 205 142 Q 214 132 223 140 Q 232 132 241 142" stroke-opacity="0.24" stroke-width="1.8" />
-        <path d="M 182 194 Q 190 185 198 192 Q 206 185 214 194" stroke-opacity="0.22" stroke-width="1.6" />
-      </g>
-      <g class="BirdsSquadron BirdsSquadron--b" fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M 880 128 Q 891 116 902 125 Q 913 116 924 128" stroke-opacity="0.28" stroke-width="1.9" />
-        <path d="M 944 150 Q 952 141 960 148 Q 968 141 976 150" stroke-opacity="0.22" stroke-width="1.5" />
-      </g>
-    </svg>
-
-    <!-- Peaceful flutist silhouette & flowing song notes (bottom-right margin) -->
-    <svg viewBox="0 0 380 340" class="FlutistCornerSvg">
-      <!-- Soft hillside curve under musician -->
-      <path
-        d="M 60 340 C 120 278, 250 264, 380 288 L 380 340 Z"
-        fill="var(--accent)"
-        fill-opacity="0.08"
-      />
-      <!-- Minimalist overhanging branch & leaves framing the flutist -->
-      <path d="M 380 140 C 330 158, 295 178, 268 192" fill="none" stroke="var(--text)" stroke-opacity="0.16" stroke-width="2.4" stroke-linecap="round" />
-      <ellipse cx="312" cy="158" rx="14" ry="6" transform="rotate(-20 312 158)" fill="var(--accent)" fill-opacity="0.16" />
-      <ellipse cx="282" cy="184" rx="12" ry="5" transform="rotate(-10 282 184)" fill="var(--accent)" fill-opacity="0.14" />
-
-      <!-- Serene seated person playing bansuri flute -->
-      <g class="FlutistFigure" fill="var(--text)" fill-opacity="0.22">
-        <!-- Head tilted calmly in song -->
-        <circle cx="256" cy="212" r="14" />
-        <!-- Torso & cross-legged seated silhouette -->
-        <path d="M 248 228 C 234 242, 224 274, 212 292 L 296 292 C 288 266, 276 238, 260 228 Z" />
-        <!-- Arms gently holding the horizontal flute -->
-        <path d="M 244 236 L 214 232 L 222 222" fill="none" stroke="var(--text)" stroke-opacity="0.22" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M 252 242 L 198 226" fill="none" stroke="var(--text)" stroke-opacity="0.22" stroke-width="5.5" stroke-linecap="round" />
-      </g>
-      <!-- Bansuri flute -->
-      <line x1="252" y1="220" x2="174" y2="232" stroke="var(--accent)" stroke-opacity="0.48" stroke-width="3.2" stroke-linecap="round" />
-
-      <!-- Flowing melody stream curves drifting from the flute -->
-      <path
-        class="SongRibbon"
-        d="M 172 228 C 138 205, 112 218, 86 184 C 60 150, 48 118, 22 92"
-        fill="none"
-        stroke="var(--accent)"
-        stroke-opacity="0.24"
-        stroke-width="1.4"
-        stroke-dasharray="6 7"
-        stroke-linecap="round"
-      />
-      <path
-        class="SongRibbon SongRibbon--delayed"
-        d="M 170 232 C 132 238, 96 196, 68 156 C 46 125, 32 76, 12 46"
-        fill="none"
-        stroke="var(--text-muted)"
-        stroke-opacity="0.18"
-        stroke-width="1.1"
-        stroke-dasharray="4 8"
-        stroke-linecap="round"
-      />
-
-      <!-- Floating musical notes drifting gently skyward -->
-      <g class="SongNote SongNote--1" fill="var(--accent)" fill-opacity="0.38" stroke="var(--accent)" stroke-opacity="0.38">
-        <ellipse cx="136" cy="196" rx="4.2" ry="3" transform="rotate(-18 136 196)" stroke="none" />
-        <path d="M 140 195 L 140 176 Q 147 179 148 185" fill="none" stroke-width="1.6" stroke-linecap="round" />
-      </g>
-      <g class="SongNote SongNote--2" fill="var(--accent)" fill-opacity="0.34" stroke="var(--accent)" stroke-opacity="0.34">
-        <ellipse cx="94" cy="158" rx="3.8" ry="2.7" transform="rotate(-18 94 158)" stroke="none" />
-        <ellipse cx="107" cy="154" rx="3.8" ry="2.7" transform="rotate(-18 107 154)" stroke="none" />
-        <path d="M 98 157 L 98 138 L 111 134 L 111 153" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-      </g>
-      <g class="SongNote SongNote--3" fill="var(--accent)" fill-opacity="0.3" stroke="var(--accent)" stroke-opacity="0.3">
-        <ellipse cx="52" cy="112" rx="4" ry="2.8" transform="rotate(-18 52 112)" stroke="none" />
-        <path d="M 56 111 L 56 92 Q 63 95 64 101" fill="none" stroke-width="1.6" stroke-linecap="round" />
-      </g>
-    </svg>
-  </div>
-
-  <!-- 5. CHILDREN PLAYING IN MEADOW (children) -->
-  <div class="AmbientLayer AmbientLayer--children">
-    <!-- Rolling meadow horizon -->
-    <svg viewBox="0 0 1440 200" preserveAspectRatio="none" class="MeadowHorizonSvg">
-      <path
-        d="M 0 140 Q 340 96 720 132 T 1440 112 L 1440 200 L 0 200 Z"
-        fill="var(--accent)"
-        fill-opacity="0.05"
-      />
-      <path
-        d="M 0 162 Q 410 128 840 156 T 1440 142 L 1440 200 L 0 200 Z"
-        fill="var(--text)"
-        fill-opacity="0.04"
-      />
-    </svg>
-
-    <!-- Left corner vignette: Child playfully flying a kite -->
-    <svg viewBox="0 0 320 340" class="ChildrenCornerSvg ChildrenCornerSvg--left">
-      <!-- Delicate kite string -->
-      <path
-        d="M 96 244 Q 145 190 218 82"
-        fill="none"
-        stroke="var(--text-muted)"
-        stroke-opacity="0.28"
-        stroke-width="1.2"
-        stroke-dasharray="4 3"
-      />
-      <!-- Soaring diamond kite + ribbon tail -->
-      <g class="KiteFloat">
-        <polygon points="218,52 242,76 218,104 194,76" fill="var(--accent)" fill-opacity="0.26" stroke="var(--accent)" stroke-opacity="0.4" stroke-width="1.2" />
-        <line x1="218" y1="52" x2="218" y2="104" stroke="var(--bg)" stroke-opacity="0.4" stroke-width="1" />
-        <line x1="194" y1="76" x2="242" y2="76" stroke="var(--bg)" stroke-opacity="0.4" stroke-width="1" />
-        <path d="M 218 104 Q 204 120 214 136 Q 222 148 208 160" fill="none" stroke="var(--accent)" stroke-opacity="0.32" stroke-width="1.4" stroke-linecap="round" />
-      </g>
-
-      <!-- Child silhouette in joyful stride -->
-      <g class="ChildStride" fill="var(--text)" fill-opacity="0.22" stroke="var(--text)" stroke-opacity="0.22" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="72" cy="236" r="10" stroke="none" />
-        <path d="M 70 247 L 64 282 L 46 312 M 64 282 L 82 314" fill="none" stroke-width="6.5" />
-        <path d="M 68 256 L 96 244 M 66 258 L 48 272" fill="none" stroke-width="5" />
-        <path d="M 63 247 L 77 248 L 74 282 L 58 282 Z" stroke="none" />
-      </g>
-    </svg>
-
-    <!-- Right corner vignette: Two children tossing ball & paper plane -->
-    <svg viewBox="0 0 360 320" class="ChildrenCornerSvg ChildrenCornerSvg--right">
-      <!-- Gliding paper airplane -->
-      <g class="PaperPlaneGlide">
-        <polygon points="74,78 108,86 84,96" fill="var(--accent)" fill-opacity="0.32" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1" />
-        <path d="M 32 104 Q 54 96 72 89" fill="none" stroke="var(--accent)" stroke-opacity="0.22" stroke-width="1.1" stroke-dasharray="3 4" />
-      </g>
-
-      <!-- Arcing play ball between two children -->
-      <circle class="PlayBallArc" cx="195" cy="175" r="7.5" fill="var(--accent)" fill-opacity="0.34" />
-
-      <!-- Child A tossing -->
-      <g class="ChildHop" fill="var(--text)" fill-opacity="0.21" stroke="var(--text)" stroke-opacity="0.21" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="144" cy="222" r="9.5" stroke="none" />
-        <path d="M 142 232 L 146 266 L 134 298 M 146 266 L 160 296" fill="none" stroke-width="6" />
-        <path d="M 146 240 L 166 220" fill="none" stroke-width="4.8" />
-        <path d="M 136 232 L 151 232 L 153 266 L 138 266 Z" stroke="none" />
-      </g>
-
-      <!-- Child B reaching to catch -->
-      <g fill="var(--text)" fill-opacity="0.21" stroke="var(--text)" stroke-opacity="0.21" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="264" cy="226" r="9.5" stroke="none" />
-        <path d="M 264 236 L 260 268 L 246 298 M 260 268 L 274 298" fill="none" stroke-width="6" />
-        <path d="M 258 244 L 236 226 M 266 246 L 284 260" fill="none" stroke-width="4.8" />
-        <path d="M 257 236 L 272 236 L 269 268 L 253 268 Z" stroke="none" />
-      </g>
-    </svg>
+      <div class="RippleRing" style="left: 84%; top: 76%; width: 640px; height: 640px; animation-delay: -2s;"></div>
+      <div class="RippleRing" style="left: 84%; top: 76%; width: 640px; height: 640px; animation-delay: -6.8s;"></div>
+      <div class="RippleRing" style="left: 84%; top: 76%; width: 640px; height: 640px; animation-delay: -11.4s;"></div>
+    </div>
   </div>
 </div>

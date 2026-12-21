@@ -3,6 +3,8 @@ import BaseLayout from '../../../../components/layout/BaseLayout.astro';
 import Badge from '../../../../components/ui/Badge.astro';
 import CodeTabs from '../../../../components/ui/CodeTabs.astro';
 import ExecutionFlowGraph from '../../../../components/visuals/ExecutionFlowGraph.astro';
+import ArrayPointerVisualizer from '../../../../components/visuals/ArrayPointerVisualizer.astro';
+import ComplexityCurvesChart from '../../../../components/visuals/ComplexityCurvesChart.astro';
 import QuestionCard from '../../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../../data/dsa';
 
@@ -19,9 +21,10 @@ const { topic, logic, index } = Astro.props;
 const prevLogic = index > 0 ? topic.logics[index - 1] : undefined;
 const nextLogic = index < topic.logics.length - 1 ? topic.logics[index + 1] : undefined;
 
-const linkedQuestions = topic.questions.filter(
-  (q) => q.logicSlug === logic.slug || logic.relatedQuestionIds?.includes(q.id)
-);
+const diffRank: Record<string, number> = { Theory: 0, Easy: 1, Medium: 2, Hard: 3 };
+const linkedQuestions = topic.questions
+  .filter((q) => q.logicSlug === logic.slug || logic.relatedQuestionIds?.includes(q.id))
+  .sort((a, b) => (diffRank[a.difficulty] ?? 9) - (diffRank[b.difficulty] ?? 9));
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -74,11 +77,14 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       </blockquote>
     </header>
 
-    <!-- When to Use / Key Invariants / Common Pitfalls -->
-    <section class="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3">
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">When To Use</p>
-        <ul class="mt-3 space-y-2.5 text-sm text-[var(--text-muted)]">
+    <!-- Mental Model Trio: Calm Color-Coded Study Cards -->
+    <section class="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3" aria-label="Mental model summary">
+      <div class="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent-soft)]/55 p-5">
+        <p class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-[var(--accent)]">
+          <span>✦</span>
+          <span>Spot The Clue</span>
+        </p>
+        <ul class="mt-3 space-y-2.5 text-sm text-[var(--text)]">
           {logic.whenToUse.map((item) => (
             <li class="flex items-start gap-2.5">
               <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
@@ -88,30 +94,50 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </ul>
       </div>
 
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">Key Invariants</p>
-        <ul class="mt-3 space-y-2.5 text-sm text-[var(--text-muted)]">
+      <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/65 p-5">
+        <p class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-[var(--hint)]">
+          <span>◎</span>
+          <span>Key Invariants</span>
+        </p>
+        <ul class="mt-3 space-y-2.5 text-sm text-[var(--text)]">
           {logic.keyInvariants.map((item) => (
             <li class="flex items-start gap-2.5">
-              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600" aria-hidden="true"></span>
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--hint)]" aria-hidden="true"></span>
               <span>{item}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-rose-700 dark:text-rose-400">Common Pitfalls</p>
-        <ul class="mt-3 space-y-2.5 text-sm text-[var(--text-muted)]">
+      <div class="rounded-2xl border border-[var(--trap)]/35 bg-[var(--trap-soft)]/65 p-5">
+        <p class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.15em] text-[var(--trap)]">
+          <span>△</span>
+          <span>Bug Traps</span>
+        </p>
+        <ul class="mt-3 space-y-2.5 text-sm text-[var(--text)]">
           {logic.pitfalls.map((item) => (
             <li class="flex items-start gap-2.5">
-              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-600" aria-hidden="true"></span>
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--trap)]" aria-hidden="true"></span>
               <span>{item}</span>
             </li>
           ))}
         </ul>
       </div>
     </section>
+
+    <!-- Animated Array & Pointer Visualizer (when present) -->
+    {logic.arrayTrace && (
+      <div class="mt-10">
+        <ArrayPointerVisualizer id={`logic-av-${logic.slug}`} trace={logic.arrayTrace} />
+      </div>
+    )}
+
+    <!-- Self-Drawing Big-O Curves on Complexity Logic Pages -->
+    {topic.slug === 'time-and-space-complexity' && (logic.slug === 'asymptotic-notations' || logic.slug === 'complexity-patterns') && (
+      <div class="mt-10">
+        <ComplexityCurvesChart id={`logic-bigo-${logic.slug}`} />
+      </div>
+    )}
 
     <!-- Interactive Step-by-Step Execution Flow Graph -->
     {logic.flowSteps.length > 0 && (
@@ -146,7 +172,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Apply This Logic
+            Ordered Practice Ladder · Easy → Medium → Hard
           </p>
           <h2 class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">
             Practice Questions ({linkedQuestions.length})

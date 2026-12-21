@@ -30,6 +30,23 @@ export interface FlowStep {
   intensity: number;
 }
 
+export interface ArrayTraceFrame {
+  label: string;
+  values: (number | string)[];
+  pointers?: Record<string, number>;
+  window?: [number, number];
+  highlight?: number[];
+  swapped?: number[];
+  note: string;
+  stateChips?: string[];
+}
+
+export interface ArrayTrace {
+  title: string;
+  subtitle?: string;
+  frames: ArrayTraceFrame[];
+}
+
 export interface LogicPage {
   slug: string;
   title: string;
@@ -46,6 +63,7 @@ export interface LogicPage {
   templatePython?: string;
   flowOverview: string;
   flowSteps: FlowStep[];
+  arrayTrace?: ArrayTrace;
   relatedQuestionIds?: string[];
 }
 
@@ -80,6 +98,7 @@ export interface DsaQuestion {
   codePython?: string;
   dryRunOverview?: string;
   dryRunSteps?: FlowStep[];
+  arrayTrace?: ArrayTrace;
 }
 
 export interface DsaTopic {

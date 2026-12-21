@@ -18,53 +18,53 @@ const navLinks = [
 ] as const;
 
 const modeOptions = [
-  { id: 'light', label: 'Light', hint: 'Daylight' },
-  { id: 'dark', label: 'Dark', hint: 'Night' },
-  { id: 'comfort', label: 'Soft Eye', hint: 'Low-glare matte' },
+  { id: 'comfort', label: 'Soft Eye', hint: 'Matte calm' },
+  { id: 'light', label: 'Light', hint: 'Crisp day' },
+  { id: 'dark', label: 'Dark', hint: 'No glare' },
 ] as const;
 
 const styleOptions = [
   {
-    id: 'retro',
-    label: 'Retro',
-    desc: 'Warm Press · Dawn, Birds & Flute Song',
-    swatches: ['#faf7f0', '#b44a0c', '#12100e'],
+    id: 'study',
+    label: 'Study Desk',
+    desc: 'Sage Paper & Moss · Breathing Dot-Grid',
+    swatches: ['#f1f3ee', '#2f6f55', '#111714'],
   },
   {
-    id: 'vintage',
-    label: 'Vintage',
-    desc: 'Archival Serif · Snowfall on Peaks',
-    swatches: ['#f6eedc', '#8c2f39', '#27634d'],
+    id: 'whiteboard',
+    label: 'Whiteboard',
+    desc: 'Blueprint & Teal · Graph Constellation',
+    swatches: ['#edf1f4', '#0f766e', '#38bdf8'],
   },
   {
-    id: 'classic',
-    label: 'Classic',
-    desc: 'Broadsheet Mono · Calm Flowing River',
-    swatches: ['#f3f5f8', '#1d4ed8', '#38bdf8'],
+    id: 'observatory',
+    label: 'Observatory',
+    desc: 'Quiet Slate-Indigo · Slow BFS Ripples',
+    swatches: ['#f0f0f5', '#4c51a8', '#8ea5ff'],
   },
 ] as const;
 
 const ambientOptions = [
-  { id: 'auto', label: 'Theme Signature', hint: 'Auto-paired scene per theme' },
-  { id: 'leaves', label: 'Falling Leaves', hint: 'Tree canopy & drifting leaves' },
-  { id: 'river', label: 'Calm River', hint: 'Gentle current & swaying reeds' },
-  { id: 'mountains', label: 'Snowy Peaks', hint: 'Mountain ridges & soft snow' },
-  { id: 'flute', label: 'Dawn & Flute', hint: 'Daybreak, birds & flowing song' },
-  { id: 'children', label: 'Children Playing', hint: 'Kite, paper plane & meadow' },
-  { id: 'off', label: 'Still Paper', hint: 'Zero background motion' },
+  { id: 'auto', label: 'Theme Signature', hint: 'Auto-paired calm scene per theme' },
+  { id: 'dotgrid', label: 'Dot-Grid Wash', hint: 'Notebook dots & soft daylight' },
+  { id: 'constellation', label: 'Graph Nodes', hint: 'Floating vertices & quiet edges' },
+  { id: 'ripples', label: 'BFS Ripples', hint: 'Slow expanding wave layers' },
+  { id: 'off', label: 'Still Paper', hint: 'Zero motion (exam focus)' },
 ] as const;
 ---
 
-<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
+<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/88 backdrop-blur-md">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
     <a
       href={baseUrl}
       aria-current={pathname === baseUrl || pathname === baseUrl.slice(0, -1) ? 'page' : undefined}
-      class="inline-flex min-h-11 items-center gap-2.5 font-display text-xl font-semibold tracking-tight text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
+      class="inline-flex min-h-11 items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
     >
       <DsaCrest class="h-8 w-8 shrink-0" />
       <span>{SITE_META.brand}</span>
-      <span class="hidden text-xs font-normal text-[var(--text-muted)] xl:inline">/ {SITE_META.owner}</span>
+      <span class="hidden rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)] xl:inline">
+        Study Studio
+      </span>
     </a>
 
     <nav class="hidden items-center gap-0.5 md:flex lg:gap-1" aria-label="Primary">
@@ -77,7 +77,7 @@ const ambientOptions = [
           <a
             href={item.href}
             aria-current={isActive ? 'page' : undefined}
-            class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--accent)] aria-[current=page]:bg-[var(--surface-muted)] aria-[current=page]:text-[var(--accent)] aria-[current=page]:font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] lg:px-3 lg:text-sm"
+            class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--accent)] aria-[current=page]:bg-[var(--accent-soft)] aria-[current=page]:text-[var(--accent)] aria-[current=page]:font-semibold lg:px-3 lg:text-sm"
           >
             <SectionIcon name={item.key} class="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
             <span>{item.label}</span>
@@ -100,14 +100,14 @@ const ambientOptions = [
         type="button"
         id="appearance-trigger"
         popovertarget="appearance-popover"
-        aria-label="Customize mode and theme"
+        aria-label="Customize reading mode, theme, and ambient animation"
         class="AppearanceTrigger inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
       >
         <span class="inline-flex items-center -space-x-1" aria-hidden="true">
           <span class="h-3 w-3 rounded-full border border-[var(--border)] bg-[var(--bg)]"></span>
           <span class="h-3 w-3 rounded-full border border-[var(--surface)] bg-[var(--accent)]"></span>
         </span>
-        <span data-appearance-summary class="hidden sm:inline">Soft Eye · Retro</span>
+        <span data-appearance-summary class="hidden sm:inline">Soft Eye · Study Desk</span>
         <svg class="h-3.5 w-3.5 text-[var(--text-muted)]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
         </svg>
@@ -116,11 +116,11 @@ const ambientOptions = [
       <div id="appearance-popover" popover="auto" class="AppearancePopover">
         <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-              Appearance Studio
+            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+              Study Studio
             </p>
             <p class="text-xs text-[var(--text-muted)]">
-              Synced with Chronicles themes
+              Pick a calm palette &amp; soothing motion
             </p>
           </div>
           <button
@@ -150,14 +150,14 @@ const ambientOptions = [
         </div>
 
         <div class="mt-4">
-          <p class="text-xs font-semibold text-[var(--text)]" id="style-group-label">2. Theme Aesthetic</p>
+          <p class="text-xs font-semibold text-[var(--text)]" id="style-group-label">2. Learning Theme</p>
           <div role="group" aria-labelledby="style-group-label" class="mt-2 space-y-2">
             {styleOptions.map((t) => (
               <button
                 type="button"
                 data-style-btn={t.id}
-                aria-pressed={t.id === 'retro' ? 'true' : 'false'}
-                class="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-2 aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--surface-muted)]"
+                aria-pressed={t.id === 'study' ? 'true' : 'false'}
+                class="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-2 aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent-soft)]"
               >
                 <div>
                   <span class="block text-xs font-semibold text-[var(--text)]">{t.label}</span>
@@ -180,8 +180,8 @@ const ambientOptions = [
               <button
                 type="button"
                 data-ambient-btn={a.id}
-                aria-pressed={a.id === 'leaves' ? 'true' : 'false'}
-                class={`${a.id === 'auto' ? 'col-span-2 ' : ''}flex min-h-11 flex-col items-start justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--surface-muted)] aria-[pressed=true]:ring-1 aria-[pressed=true]:ring-[var(--accent)]`}
+                aria-pressed={a.id === 'dotgrid' ? 'true' : 'false'}
+                class={`${a.id === 'auto' ? 'col-span-2 ' : ''}flex min-h-11 flex-col items-start justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent-soft)] aria-[pressed=true]:ring-1 aria-[pressed=true]:ring-[var(--accent)]`}
               >
                 <span class="text-xs font-semibold text-[var(--text)]">{a.label}</span>
                 <span class="mt-0.5 text-[10px] leading-tight text-[var(--text-muted)]">{a.hint}</span>
@@ -212,7 +212,7 @@ const ambientOptions = [
   <div class="Drawer-scroller">
     <nav class="Drawer-sheet p-5" aria-label="Mobile navigation">
       <div class="flex items-center justify-between border-b border-[var(--border)] pb-4">
-        <span class="inline-flex items-center gap-2 font-display text-lg font-semibold">
+        <span class="inline-flex items-center gap-2 font-display text-lg font-bold">
           <DsaCrest class="h-7 w-7" />
           <span>{SITE_META.brand}</span>
         </span>
@@ -231,35 +231,21 @@ const ambientOptions = [
 
       <ul class="mt-4 flex flex-col gap-1">
         <li>
-          <a
-            href={baseUrl}
-            data-drawer-link
-            class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
-          >
+          <a href={baseUrl} data-drawer-link class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]">
             <SectionIcon name="overview" class="h-4 w-4 shrink-0 text-[var(--accent)]" />
             <span>Overview</span>
           </a>
         </li>
         {navLinks.map((item) => (
           <li>
-            <a
-              href={item.href}
-              data-drawer-link
-              class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]"
-            >
+            <a href={item.href} data-drawer-link class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]">
               <SectionIcon name={item.key} class="h-4 w-4 shrink-0 text-[var(--accent)]" />
               <span>{item.label}</span>
             </a>
           </li>
         ))}
         <li>
-          <a
-            href={SITE_META.portfolioUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-drawer-link
-            class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--accent)] hover:bg-[var(--surface-muted)]"
-          >
+          <a href={SITE_META.portfolioUrl} target="_blank" rel="noopener noreferrer" data-drawer-link class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--accent)] hover:bg-[var(--surface-muted)]">
             <SectionIcon name="portfolio" class="h-4 w-4 shrink-0" />
             <span>Chronicles Portfolio ↗</span>
           </a>
@@ -269,13 +255,7 @@ const ambientOptions = [
       <div class="space-y-3 border-t border-[var(--border)] pt-4">
         <div class="grid grid-cols-2 gap-2">
           {SOCIAL_PROFILES.map((profile) => (
-            <a
-              href={profile.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-drawer-link
-              class="flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
+            <a href={profile.href} target="_blank" rel="noopener noreferrer" data-drawer-link class="flex min-h-11 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-xs font-medium text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]">
               <ProfileIcon id={profile.id} class="h-4 w-4 shrink-0" />
               <span>{profile.label}</span>
             </a>
@@ -299,16 +279,11 @@ const ambientOptions = [
       drawer.showModal();
       if (!CSS.supports('scroll-initial-target', 'nearest')) {
         scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
-        await new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-        );
+        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
       }
       scroller.scrollTo({ left: 0, behavior: 'auto' });
     };
-
-    const closeDrawer = () => {
-      scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
-    };
+    const closeDrawer = () => scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
 
     if (!CSS.supports('animation-timeline: scroll()')) {
       scroller.addEventListener('scroll', () => {
@@ -327,9 +302,7 @@ const ambientOptions = [
           drawer.close();
           openBtn.setAttribute('aria-expanded', 'false');
         }
-        if (entry.intersectionRatio >= 0.99) {
-          openBtn.setAttribute('aria-expanded', 'true');
-        }
+        if (entry.intersectionRatio >= 0.99) openBtn.setAttribute('aria-expanded', 'true');
       },
       { root: drawer, threshold: [visibleThreshold, 1] }
     );
@@ -337,7 +310,6 @@ const ambientOptions = [
 
     openBtn.addEventListener('click', openDrawer);
     closeBtn.addEventListener('click', closeDrawer);
-
     drawer.addEventListener('click', (event) => {
       if (event.target instanceof Node && !sheet.contains(event.target)) closeDrawer();
     });
@@ -355,16 +327,16 @@ const ambientOptions = [
     });
   }
 
-  // Dual-axis Appearance Studio controller (shared keys with Chronicles!)
-  const VALID_MODES = ['light', 'dark', 'comfort'] as const;
-  const VALID_STYLES = ['retro', 'vintage', 'classic'] as const;
-  const VALID_AMBIENTS = ['auto', 'leaves', 'river', 'mountains', 'flute', 'children', 'off'] as const;
+  // Study Studio controller (distinct localStorage keys from Chronicles)
+  const VALID_MODES = ['comfort', 'light', 'dark'] as const;
+  const VALID_STYLES = ['study', 'whiteboard', 'observatory'] as const;
+  const VALID_AMBIENTS = ['auto', 'dotgrid', 'constellation', 'ripples', 'off'] as const;
   type Mode = (typeof VALID_MODES)[number];
   type Style = (typeof VALID_STYLES)[number];
   type Ambient = (typeof VALID_AMBIENTS)[number];
 
-  const MODE_LABELS: Record<Mode, string> = { light: 'Light', dark: 'Dark', comfort: 'Soft Eye' };
-  const STYLE_LABELS: Record<Style, string> = { retro: 'Retro', vintage: 'Vintage', classic: 'Classic' };
+  const MODE_LABELS: Record<Mode, string> = { comfort: 'Soft Eye', light: 'Light', dark: 'Dark' };
+  const STYLE_LABELS: Record<Style, string> = { study: 'Study Desk', whiteboard: 'Whiteboard', observatory: 'Observatory' };
 
   const summaryEls = document.querySelectorAll<HTMLElement>('[data-appearance-summary]');
   const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-mode-btn]');
@@ -379,8 +351,8 @@ const ambientOptions = [
     const rawAmbient = document.documentElement.dataset.ambient;
     return {
       mode: VALID_MODES.includes(rawMode as Mode) ? (rawMode as Mode) : 'comfort',
-      style: VALID_STYLES.includes(rawStyle as Style) ? (rawStyle as Style) : 'retro',
-      ambient: VALID_AMBIENTS.includes(rawAmbient as Ambient) ? (rawAmbient as Ambient) : 'leaves',
+      style: VALID_STYLES.includes(rawStyle as Style) ? (rawStyle as Style) : 'study',
+      ambient: VALID_AMBIENTS.includes(rawAmbient as Ambient) ? (rawAmbient as Ambient) : 'dotgrid',
     };
   };
 
@@ -393,9 +365,9 @@ const ambientOptions = [
 
     if (persist) {
       try {
-        localStorage.setItem('chronicle-mode', mode);
-        localStorage.setItem('chronicle-style', style);
-        localStorage.setItem('chronicle-ambient', ambient);
+        localStorage.setItem('dsa-atlas-mode', mode);
+        localStorage.setItem('dsa-atlas-style', style);
+        localStorage.setItem('dsa-atlas-ambient', ambient);
       } catch {}
     }
 
@@ -404,7 +376,7 @@ const ambientOptions = [
     modeBtns.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.modeBtn === mode ? 'true' : 'false'));
     styleBtns.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.styleBtn === style ? 'true' : 'false'));
     ambientBtns.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.ambientBtn === ambient ? 'true' : 'false'));
-    resetBtns.forEach((btn) => { btn.hidden = mode === 'comfort' && style === 'retro' && ambient === 'leaves'; });
+    resetBtns.forEach((btn) => { btn.hidden = mode === 'comfort' && style === 'study' && ambient === 'dotgrid'; });
   };
 
   const initial = readCurrentState();
@@ -412,26 +384,17 @@ const ambientOptions = [
 
   modeBtns.forEach((btn) => btn.addEventListener('click', () => {
     const next = btn.dataset.modeBtn as Mode;
-    if (VALID_MODES.includes(next)) {
-      const { style, ambient } = readCurrentState();
-      applyState(next, style, ambient);
-    }
+    if (VALID_MODES.includes(next)) applyState(next, readCurrentState().style, readCurrentState().ambient);
   }));
   styleBtns.forEach((btn) => btn.addEventListener('click', () => {
     const next = btn.dataset.styleBtn as Style;
-    if (VALID_STYLES.includes(next)) {
-      const { mode, ambient } = readCurrentState();
-      applyState(mode, next, ambient);
-    }
+    if (VALID_STYLES.includes(next)) applyState(readCurrentState().mode, next, readCurrentState().ambient);
   }));
   ambientBtns.forEach((btn) => btn.addEventListener('click', () => {
     const next = btn.dataset.ambientBtn as Ambient;
-    if (VALID_AMBIENTS.includes(next)) {
-      const { mode, style } = readCurrentState();
-      applyState(mode, style, next);
-    }
+    if (VALID_AMBIENTS.includes(next)) applyState(readCurrentState().mode, readCurrentState().style, next);
   }));
-  resetBtns.forEach((btn) => btn.addEventListener('click', () => applyState('comfort', 'retro', 'leaves')));
+  resetBtns.forEach((btn) => btn.addEventListener('click', () => applyState('comfort', 'study', 'dotgrid')));
 
   const appearanceTrigger = document.getElementById('appearance-trigger') as HTMLButtonElement | null;
   const appearancePopover = document.getElementById('appearance-popover') as HTMLElement | null;

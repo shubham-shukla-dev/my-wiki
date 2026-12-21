@@ -1,174 +1,215 @@
 @import "tailwindcss";
 
 /*
-  Chronicles Dual-Axis Appearance System:
-  - 3 Modes (data-mode):   light | dark | comfort (Soft Eye, default)
-  - 3 Themes (data-style): retro (default) | vintage | classic
-  All 9 Mode x Theme combinations define deliberate, high-contrast tokens.
+  DSA Atlas Dual-Axis Appearance System:
+  - 3 Reading Modes (data-mode):   comfort (Soft Eye, default) | light | dark
+  - 3 Study Themes (data-style):   study (default) | whiteboard | observatory
+  All 9 Mode x Theme combinations define calm, high-contrast learning tokens.
 */
 :root {
   color-scheme: light;
 
-  /* Default baseline: comfort (Soft Eye) + retro */
-  --bg: #efe8d8;
-  --surface: #f5efe2;
-  --surface-muted: #e5dcc8;
-  --text: #2a241d;
-  --text-muted: #5a5044;
-  --border: #d4c9b2;
-  --accent: #9c4215;
-  --accent-contrast: #faf6ee;
+  /* Default baseline: comfort (Soft Eye) + study (Botanical Study Desk) */
+  --bg: #f1f3ee;
+  --surface: #fafbf8;
+  --surface-muted: #e5eae0;
+  --text: #1f2a24;
+  --text-muted: #4f5f56;
+  --border: #cfd8c9;
+  --accent: #2f6f55;
+  --accent-soft: #e0eee7;
+  --accent-contrast: #f8fbf9;
+  --hint: #9a6714;
+  --hint-soft: #f6eedb;
+  --trap: #a83c3c;
+  --trap-soft: #f7e6e6;
+  --grid-color: rgba(47, 111, 85, 0.085);
 
-  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  --surface-radius-scale: 1;
+  --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 /* =========================================================
-   THEME 1: RETRO PRESS (Warm Editorial & Mid-Century Print)
+   THEME 1: STUDY DESK (Sage Paper & Moss Green — Calm Reading)
    ========================================================= */
-:root[data-style="retro"][data-mode="light"] {
+:root[data-style="study"][data-mode="comfort"] {
   color-scheme: light;
-  --bg: #faf7f0;
+  --bg: #f1f3ee;
+  --surface: #fafbf8;
+  --surface-muted: #e5eae0;
+  --text: #1f2a24;
+  --text-muted: #4f5f56;
+  --border: #cfd8c9;
+  --accent: #2f6f55;
+  --accent-soft: #dfece5;
+  --accent-contrast: #f8fbf9;
+  --hint: #9a6714;
+  --hint-soft: #f5ecd6;
+  --trap: #a83c3c;
+  --trap-soft: #f6e4e4;
+  --grid-color: rgba(47, 111, 85, 0.09);
+}
+
+:root[data-style="study"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #fafbf9;
   --surface: #ffffff;
-  --surface-muted: #f2ece1;
-  --text: #1b1917;
-  --text-muted: #57524b;
-  --border: #e4dccf;
-  --accent: #b44a0c;
+  --surface-muted: #edf2eb;
+  --text: #16201a;
+  --text-muted: #47584e;
+  --border: #d7e1d4;
+  --accent: #1e6b4d;
+  --accent-soft: #e3f2eb;
   --accent-contrast: #ffffff;
+  --hint: #9a6209;
+  --hint-soft: #fbf3de;
+  --trap: #b03030;
+  --trap-soft: #fceaea;
+  --grid-color: rgba(30, 107, 77, 0.08);
 }
 
-:root[data-style="retro"][data-mode="dark"] {
+:root[data-style="study"][data-mode="dark"] {
   color-scheme: dark;
-  --bg: #12100e;
-  --surface: #1c1916;
-  --surface-muted: #26221d;
-  --text: #f5efe6;
-  --text-muted: #b5ab9e;
-  --border: #332d26;
-  --accent: #f59e0b;
-  --accent-contrast: #14110e;
-}
-
-:root[data-style="retro"][data-mode="comfort"] {
-  color-scheme: light;
-  --bg: #efe8d8;
-  --surface: #f5efe2;
-  --surface-muted: #e5dcc8;
-  --text: #2a241d;
-  --text-muted: #5a5044;
-  --border: #d4c9b2;
-  --accent: #9c4215;
-  --accent-contrast: #faf6ee;
+  --bg: #111714;
+  --surface: #18201c;
+  --surface-muted: #212c26;
+  --text: #e6efe9;
+  --text-muted: #9eb3a6;
+  --border: #2c3b33;
+  --accent: #5ec293;
+  --accent-soft: rgba(94, 194, 147, 0.14);
+  --accent-contrast: #0d1712;
+  --hint: #e5b75a;
+  --hint-soft: rgba(229, 183, 90, 0.13);
+  --trap: #eb8484;
+  --trap-soft: rgba(235, 132, 132, 0.13);
+  --grid-color: rgba(130, 200, 165, 0.08);
 }
 
 /* =========================================================
-   THEME 2: VINTAGE PARCHMENT (Archival Serif & Warm Sage)
+   THEME 2: WHITEBOARD (Blueprint & Teal — Visual Lab)
    ========================================================= */
-:root[data-style="vintage"] {
-  --font-body: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+:root[data-style="whiteboard"] {
+  --font-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-:root[data-style="vintage"][data-mode="light"] {
+:root[data-style="whiteboard"][data-mode="comfort"] {
   color-scheme: light;
-  --bg: #f6eedc;
-  --surface: #fbf6ea;
-  --surface-muted: #ece1ca;
-  --text: #291e14;
-  --text-muted: #5e4b3a;
-  --border: #d9ccb0;
-  --accent: #8c2f39;
-  --accent-contrast: #fbf6ea;
+  --bg: #edf1f4;
+  --surface: #f7f9fb;
+  --surface-muted: #e1e8ee;
+  --text: #1b2833;
+  --text-muted: #4b6070;
+  --border: #c8d5e0;
+  --accent: #0f766e;
+  --accent-soft: #daf0ed;
+  --accent-contrast: #f4fbfa;
+  --hint: #b45309;
+  --hint-soft: #f6ebd9;
+  --trap: #be3b4f;
+  --trap-soft: #f6e4e8;
+  --grid-color: rgba(15, 118, 110, 0.09);
 }
 
-:root[data-style="vintage"][data-mode="dark"] {
-  color-scheme: dark;
-  --bg: #15110d;
-  --surface: #201a14;
-  --surface-muted: #2b231b;
-  --text: #eee3ce;
-  --text-muted: #b8aa93;
-  --border: #3b3024;
-  --accent: #d9a05b;
-  --accent-contrast: #17120c;
-}
-
-:root[data-style="vintage"][data-mode="comfort"] {
+:root[data-style="whiteboard"][data-mode="light"] {
   color-scheme: light;
-  --bg: #e7ebe0;
-  --surface: #eff2e9;
-  --surface-muted: #dbe1d1;
-  --text: #1e2820;
-  --text-muted: #49564b;
-  --border: #c5cfb7;
-  --accent: #27634d;
-  --accent-contrast: #f4f7ef;
-}
-
-/* =========================================================
-   THEME 3: CLASSIC OLD-SCHOOL (Broadsheet, CRT & Stone)
-   ========================================================= */
-:root[data-style="classic"] {
-  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-}
-
-:root[data-style="classic"][data-mode="light"] {
-  color-scheme: light;
-  --bg: #f3f5f8;
+  --bg: #f6f9fb;
   --surface: #ffffff;
-  --surface-muted: #e7ebf0;
-  --text: #111827;
-  --text-muted: #4b5563;
-  --border: #cbd5e1;
-  --accent: #1d4ed8;
+  --surface-muted: #e8eff4;
+  --text: #0f1d28;
+  --text-muted: #475b6b;
+  --border: #cedae3;
+  --accent: #0369a1;
+  --accent-soft: #e0f2fe;
   --accent-contrast: #ffffff;
+  --hint: #b45309;
+  --hint-soft: #fef3c7;
+  --trap: #be123c;
+  --trap-soft: #ffe4e6;
+  --grid-color: rgba(3, 105, 161, 0.085);
 }
 
-:root[data-style="classic"][data-mode="dark"] {
+:root[data-style="whiteboard"][data-mode="dark"] {
   color-scheme: dark;
-  --bg: #0b0f14;
-  --surface: #121821;
-  --surface-muted: #1b2430;
-  --text: #e6edf3;
-  --text-muted: #98a6b8;
-  --border: #2a3647;
+  --bg: #0e161d;
+  --surface: #15202b;
+  --surface-muted: #1e2c3a;
+  --text: #e5eff6;
+  --text-muted: #98aec0;
+  --border: #2a3c4e;
   --accent: #38bdf8;
-  --accent-contrast: #091017;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-contrast: #081219;
+  --hint: #f0b44c;
+  --hint-soft: rgba(240, 180, 76, 0.13);
+  --trap: #fb7185;
+  --trap-soft: rgba(251, 113, 133, 0.13);
+  --grid-color: rgba(95, 180, 225, 0.085);
 }
 
-:root[data-style="classic"][data-mode="comfort"] {
+/* =========================================================
+   THEME 3: OBSERVATORY (Quiet Slate-Indigo — Deep Focus)
+   ========================================================= */
+:root[data-style="observatory"][data-mode="comfort"] {
   color-scheme: light;
-  --bg: #e8e4da;
-  --surface: #f0ece3;
-  --surface-muted: #ddd7ca;
-  --text: #22262b;
-  --text-muted: #4d545d;
-  --border: #c5beb0;
-  --accent: #29527a;
-  --accent-contrast: #f4f2ec;
+  --bg: #f0f0f5;
+  --surface: #f9f9fc;
+  --surface-muted: #e5e5ef;
+  --text: #222336;
+  --text-muted: #535670;
+  --border: #cfcfdf;
+  --accent: #4c51a8;
+  --accent-soft: #e6e7f7;
+  --accent-contrast: #f8f8ff;
+  --hint: #9f6019;
+  --hint-soft: #f5ecdc;
+  --trap: #a83c59;
+  --trap-soft: #f6e4ea;
+  --grid-color: rgba(76, 81, 168, 0.085);
 }
 
-/* Subtle structural signature per theme */
-:root[data-style="vintage"] .rounded-3xl {
-  border-radius: 0.75rem;
-}
-:root[data-style="vintage"] .rounded-2xl {
-  border-radius: 0.5rem;
+:root[data-style="observatory"][data-mode="light"] {
+  color-scheme: light;
+  --bg: #f8f8fc;
+  --surface: #ffffff;
+  --surface-muted: #ececf5;
+  --text: #17182b;
+  --text-muted: #4b4e6b;
+  --border: #d7d8e8;
+  --accent: #4338ca;
+  --accent-soft: #e0e7ff;
+  --accent-contrast: #ffffff;
+  --hint: #b45309;
+  --hint-soft: #fef3c7;
+  --trap: #be185d;
+  --trap-soft: #fce7f3;
+  --grid-color: rgba(67, 56, 202, 0.075);
 }
 
-:root[data-style="classic"] .rounded-3xl {
-  border-radius: 0.5rem;
+:root[data-style="observatory"][data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #131622;
+  --surface: #1b2030;
+  --surface-muted: #242b40;
+  --text: #e9ecf6;
+  --text-muted: #9fa8c4;
+  --border: #313a54;
+  --accent: #8ea5ff;
+  --accent-soft: rgba(142, 165, 255, 0.14);
+  --accent-contrast: #0f1320;
+  --hint: #f3c178;
+  --hint-soft: rgba(243, 193, 120, 0.14);
+  --trap: #f294a9;
+  --trap-soft: rgba(242, 148, 169, 0.13);
+  --grid-color: rgba(155, 175, 255, 0.08);
 }
-:root[data-style="classic"] .rounded-2xl {
-  border-radius: 0.375rem;
+
+/* Subtle Whiteboard graph-paper surface signature on cards & canvases */
+:root[data-style="whiteboard"] .rounded-3xl {
+  border-radius: 1rem;
 }
-:root[data-style="classic"] .rounded-xl {
-  border-radius: 0.25rem;
-}
-:root[data-style="classic"] body {
+:root[data-style="whiteboard"] body {
   font-variant-numeric: tabular-nums;
 }
 
@@ -190,40 +231,41 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  line-height: 1.7;
+  line-height: 1.68;
   min-height: 100dvh;
 }
 
 .font-display {
   font-family: var(--font-display);
-}
-
-.fluid-hero-title {
-  font-size: clamp(2.125rem, 1.35rem + 3.2vw, 3.75rem);
-  line-height: 1.08;
   letter-spacing: -0.02em;
 }
 
-.fluid-section-title {
-  font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+.fluid-hero-title {
+  font-size: clamp(2.05rem, 1.35rem + 2.9vw, 3.5rem);
+  line-height: 1.09;
+  letter-spacing: -0.03em;
 }
 
-/* Viewport-aware anchored appearance popover */
+.fluid-section-title {
+  font-size: clamp(1.55rem, 1.18rem + 1.6vw, 2.25rem);
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+}
+
+/* Viewport-aware anchored Appearance Studio popover */
 .AppearanceTrigger {
   anchor-name: --appearance-anchor;
 }
 
 .AppearancePopover {
-  width: min(22.5rem, calc(100dvw - 1.5rem));
+  width: min(23.5rem, calc(100dvw - 1.5rem));
   max-height: calc(100dvh - 5rem);
   overflow-y: auto;
-  border-radius: 1rem;
+  border-radius: 1.1rem;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 18px 42px -12px rgb(0 0 0 / 0.25);
+  box-shadow: 0 20px 46px -14px rgb(0 0 0 / 0.22);
   padding: 1rem;
 }
 
@@ -254,17 +296,15 @@ body {
   }
 }
 
-/* Modal scroll containment per Modern Web Guidance */
+/* Modal & Mobile Navigation Drawer */
 dialog:modal {
   overscroll-behavior: contain;
 }
-
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
-/* Swipeable Top-Layer Mobile Navigation Drawer */
 .Drawer {
   --drawer-width: min(20em, 80dvw, 100dvw - 24px);
   --drawer-backdrop: 0;
@@ -282,7 +322,7 @@ dialog::backdrop {
 
 .Drawer::backdrop {
   background: #000;
-  opacity: calc(var(--drawer-backdrop) * 0.55);
+  opacity: calc(var(--drawer-backdrop) * 0.45);
 }
 
 .Drawer-scroller {
@@ -294,7 +334,6 @@ dialog::backdrop {
   scrollbar-width: none;
   scroll-snap-type: x mandatory;
 }
-
 .Drawer-scroller::-webkit-scrollbar {
   display: none;
 }
@@ -329,56 +368,21 @@ dialog::backdrop {
     animation: fade-drawer-backdrop linear both;
     animation-timeline: --drawer-fade;
   }
-
   .Drawer-scroller {
     scroll-timeline: --drawer-fade x;
   }
-
   @property --drawer-backdrop {
     syntax: "<number>";
     inherits: true;
     initial-value: 0;
   }
-
   @keyframes fade-drawer-backdrop {
-    0% {
-      --drawer-backdrop: 1;
-    }
-    100% {
-      --drawer-backdrop: 0;
-    }
+    0% { --drawer-backdrop: 1; }
+    100% { --drawer-backdrop: 0; }
   }
 }
 
-/* Lightbox modal styling */
-.Lightbox {
-  inset: 0;
-  width: 100dvw;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #f5f3ee;
-}
-
-.Lightbox[open] {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-}
-
-.Lightbox::backdrop {
-  background: rgba(12, 11, 10, 0.92);
-  backdrop-filter: blur(6px);
-}
-
-/* =========================================================
-   LIVING CHRONICLE MOTION & MICRO-INTERACTIONS (Editorial Decorum)
-   ========================================================= */
-
-/* Smooth theme/mode morph (never animate scrollbar-color!) */
+/* Smooth theme/mode morph */
 body,
 header,
 footer,
@@ -386,12 +390,12 @@ section,
 article,
 nav {
   transition:
-    background-color 240ms ease,
+    background-color 260ms ease,
     border-color 220ms ease,
     color 180ms ease;
 }
 
-/* Top reading progress bar anchored inside sticky header */
+/* Sticky header reading progress bar */
 .ScrollProgress {
   position: absolute;
   inset-inline: 0;
@@ -406,21 +410,16 @@ nav {
 
 @supports (animation-timeline: scroll()) {
   @keyframes scroll-progress-grow {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
   }
-
   .ScrollProgress {
     animation: scroll-progress-grow linear both;
     animation-timeline: scroll(root);
   }
 }
 
-/* Subtle pointer-following surface sheen for interactive cards */
+/* Soft pointer-following card sheen */
 .card-sheen {
   position: relative;
 }
@@ -433,623 +432,31 @@ nav {
     border-radius: inherit;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 260ms ease;
+    transition: opacity 280ms ease;
     background: radial-gradient(
       420px circle at var(--mx, 50%) var(--my, 50%),
-      color-mix(in oklab, var(--accent) 10%, transparent),
+      color-mix(in oklab, var(--accent) 9%, transparent),
       transparent 72%
     );
   }
-
   .card-sheen:hover::before {
     opacity: 1;
   }
 }
 
-/* Gentle pulse dot for live experience indicator */
 .LivePulse {
   position: relative;
   display: inline-block;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* Native cross-document View Transitions */
-  @view-transition {
-    navigation: auto;
-  }
-
-  @keyframes vt-fade-out {
-    to {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-  }
-
-  @keyframes vt-fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-
-  ::view-transition-old(root) {
-    animation: 180ms ease-in both vt-fade-out;
-  }
-
-  ::view-transition-new(root) {
-    animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
-  }
-
-  /* Tactile button/link micro-feedback */
-  :where(button, a[class*="rounded-"]) {
-    transition:
-      transform 160ms ease-out,
-      box-shadow 180ms ease-out,
-      background-color 200ms ease,
-      border-color 200ms ease,
-      color 160ms ease;
-  }
-
-  :where(button, a[class*="rounded-"]):active {
-    transform: scale(0.985);
-  }
-
-  /* Spring-based Appearance Studio Popover reveal */
-  @keyframes popover-fade-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @keyframes popover-grow {
-    from {
-      scale: 0.92;
-    }
-  }
-
-  .AppearancePopover {
-    transform-origin: top right;
-  }
-
-  .AppearancePopover:is(:popover-open, .\:popover-open) {
-    animation:
-      popover-grow 260ms ease-out both,
-      popover-fade-in 150ms ease-out both;
-    animation-timing-function:
-      linear(0, 0.48 15%, 1.07 38%, 0.97 60%, 1.01 80%, 1),
-      ease-out;
-  }
-
-  /* Beacon ring around live experience badge dot */
-  @keyframes live-beacon {
-    0% {
-      transform: scale(1);
-      opacity: 0.65;
-    }
-    70%,
-    100% {
-      transform: scale(2.4);
-      opacity: 0;
-    }
-  }
-
-  .LivePulse::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 9999px;
-    background: var(--accent);
-    animation: live-beacon 2.6s ease-out infinite;
-  }
-
-  /* Quick staggered hero entrance (fast & settles completely) */
-  @keyframes hero-enter {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .hero-stagger {
-    animation: hero-enter 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    animation-delay: calc(var(--stagger, 0) * 55ms);
-  }
-
-  /* One-time below-the-fold scroll reveals (default visible unless .reveal-pending applied) */
-  [data-reveal].reveal-pending {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  [data-reveal].is-revealed {
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  /* Gentle breathable elevation when hovering cards */
-  .card-sheen:hover {
-    box-shadow: 0 14px 36px -18px color-mix(in oklab, var(--accent) 24%, transparent);
-  }
-
-  /* Compositor-only progress/metric bar grow */
-  .bar-fill-animate {
-    transform-origin: left center;
-    transform: scaleX(0);
-    transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .is-revealed .bar-fill-animate,
-  [data-revealed="true"] .bar-fill-animate {
-    transform: scaleX(1);
-  }
-
-  /* Living architecture & telemetry SVG flows */
-  @keyframes svg-dash-flow {
-    to {
-      stroke-dashoffset: -24;
-    }
-  }
-
-  .svg-flow-dash {
-    stroke-dasharray: 5 5;
-    animation: svg-dash-flow 1.8s linear infinite;
-  }
-
-  [data-arch-edge].is-active-edge path[data-edge-line] {
-    stroke-dasharray: 7 5;
-    animation: svg-dash-flow 1.15s linear infinite;
-  }
-
-  @keyframes svg-halo-breathe {
-    0%,
-    100% {
-      transform: scale(1);
-      opacity: 0.22;
-    }
-    50% {
-      transform: scale(1.22);
-      opacity: 0.42;
-    }
-  }
-
-  .svg-node-beacon {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: svg-halo-breathe 2.4s ease-in-out infinite;
-  }
-
-  /* --------------------------------------------------------------------------
-     Poetic Ambient Nature & Storybook Animations (Compositor-Friendly)
-     -------------------------------------------------------------------------- */
-  @keyframes canopy-sway {
-    0%,
-    100% {
-      transform: rotate(0deg) translate3d(0, 0, 0);
-    }
-    50% {
-      transform: rotate(1.6deg) translate3d(4px, 3px, 0);
-    }
-  }
-
-  @keyframes leaf-fall-a {
-    0% {
-      transform: translate3d(0, 0, 0) rotate(0deg) scale(var(--leaf-scale, 1));
-      opacity: 0;
-    }
-    10% {
-      opacity: 0.9;
-    }
-    35% {
-      transform: translate3d(34px, 36vh, 0) rotate(68deg) scale(var(--leaf-scale, 1));
-    }
-    65% {
-      transform: translate3d(-28px, 72vh, 0) rotate(130deg) scale(var(--leaf-scale, 1));
-    }
-    90% {
-      opacity: 0.75;
-    }
-    100% {
-      transform: translate3d(20px, 112vh, 0) rotate(210deg) scale(var(--leaf-scale, 1));
-      opacity: 0;
-    }
-  }
-
-  @keyframes leaf-fall-b {
-    0% {
-      transform: translate3d(0, 0, 0) rotate(20deg) scale(var(--leaf-scale, 1));
-      opacity: 0;
-    }
-    12% {
-      opacity: 0.85;
-    }
-    40% {
-      transform: translate3d(-42px, 40vh, 0) rotate(-48deg) scale(var(--leaf-scale, 1));
-    }
-    70% {
-      transform: translate3d(26px, 76vh, 0) rotate(36deg) scale(var(--leaf-scale, 1));
-    }
-    88% {
-      opacity: 0.7;
-    }
-    100% {
-      transform: translate3d(-18px, 112vh, 0) rotate(-95deg) scale(var(--leaf-scale, 1));
-      opacity: 0;
-    }
-  }
-
-  @keyframes leaf-fall-c {
-    0% {
-      transform: translate3d(0, 0, 0) rotate(-15deg) scale(var(--leaf-scale, 1));
-      opacity: 0;
-    }
-    10% {
-      opacity: 0.88;
-    }
-    50% {
-      transform: translate3d(44px, 54vh, 0) rotate(95deg) scale(var(--leaf-scale, 1));
-    }
-    88% {
-      opacity: 0.72;
-    }
-    100% {
-      transform: translate3d(-26px, 112vh, 0) rotate(175deg) scale(var(--leaf-scale, 1));
-      opacity: 0;
-    }
-  }
-
-  @keyframes river-flow {
-    to {
-      stroke-dashoffset: -240;
-    }
-  }
-
-  @keyframes glint-shimmer {
-    0%,
-    100% {
-      opacity: 0.14;
-      transform: scaleX(0.92);
-    }
-    50% {
-      opacity: 0.45;
-      transform: scaleX(1.08);
-    }
-  }
-
-  @keyframes reed-sway {
-    0%,
-    100% {
-      transform: rotate(-1.5deg);
-    }
-    50% {
-      transform: rotate(2.8deg);
-    }
-  }
-
-  @keyframes snow-fall-a {
-    0% {
-      transform: translate3d(0, 0, 0);
-      opacity: 0;
-    }
-    10% {
-      opacity: 0.85;
-    }
-    50% {
-      transform: translate3d(24px, 55vh, 0);
-    }
-    90% {
-      opacity: 0.75;
-    }
-    100% {
-      transform: translate3d(-12px, 112vh, 0);
-      opacity: 0;
-    }
-  }
-
-  @keyframes snow-fall-b {
-    0% {
-      transform: translate3d(0, 0, 0) rotate(0deg);
-      opacity: 0;
-    }
-    12% {
-      opacity: 0.8;
-    }
-    50% {
-      transform: translate3d(-22px, 54vh, 0) rotate(90deg);
-    }
-    90% {
-      opacity: 0.7;
-    }
-    100% {
-      transform: translate3d(16px, 112vh, 0) rotate(180deg);
-      opacity: 0;
-    }
-  }
-
-  @keyframes snow-fall-c {
-    0% {
-      transform: translate3d(0, 0, 0);
-      opacity: 0;
-    }
-    12% {
-      opacity: 0.78;
-    }
-    50% {
-      transform: translate3d(18px, 56vh, 0);
-    }
-    90% {
-      opacity: 0.68;
-    }
-    100% {
-      transform: translate3d(-20px, 112vh, 0);
-      opacity: 0;
-    }
-  }
-
-  @keyframes mist-drift {
-    0%,
-    100% {
-      transform: translate3d(-2.5%, 0, 0);
-    }
-    50% {
-      transform: translate3d(2.5%, 4px, 0);
-    }
-  }
-
-  @keyframes dawn-breathe {
-    0%,
-    100% {
-      transform: scale(1);
-      opacity: 0.78;
-    }
-    50% {
-      transform: scale(1.09);
-      opacity: 1;
-    }
-  }
-
-  @keyframes birds-glide-a {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(68px, -16px, 0);
-    }
-  }
-
-  @keyframes birds-glide-b {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(52px, 12px, 0);
-    }
-  }
-
-  @keyframes song-stream {
-    to {
-      stroke-dashoffset: -104;
-    }
-  }
-
-  @keyframes song-note-float {
-    0%,
-    100% {
-      transform: translate3d(0, 6px, 0) scale(0.94);
-      opacity: 0.45;
-    }
-    50% {
-      transform: translate3d(-12px, -16px, 0) scale(1.06);
-      opacity: 1;
-    }
-  }
-
-  @keyframes kite-bob {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0) rotate(-3deg);
-    }
-    50% {
-      transform: translate3d(10px, -12px, 0) rotate(4deg);
-    }
-  }
-
-  @keyframes child-play-bob {
-    0%,
-    100% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(4px, -4px, 0);
-    }
-  }
-
-  @keyframes play-ball-arc {
-    0%,
-    100% {
-      transform: translate3d(-28px, 16px, 0);
-    }
-    50% {
-      transform: translate3d(34px, -24px, 0);
-    }
-  }
-
-  @keyframes paper-plane-glide {
-    0% {
-      transform: translate3d(-16px, 12px, 0) rotate(-6deg);
-      opacity: 0.3;
-    }
-    50% {
-      transform: translate3d(28px, -18px, 0) rotate(4deg);
-      opacity: 1;
-    }
-    100% {
-      transform: translate3d(-16px, 12px, 0) rotate(-6deg);
-      opacity: 0.3;
-    }
-  }
-
-  /* Bind animations exclusively to the active ambient layer */
-  :root[data-ambient="leaves"] .CanopyCluster--a {
-    transform-origin: left top;
-    animation: canopy-sway 14s ease-in-out infinite;
-  }
-
-  :root[data-ambient="leaves"] .CanopyCluster--b {
-    transform-origin: right top;
-    animation: canopy-sway 17s ease-in-out infinite reverse;
-  }
-
-  :root[data-ambient="leaves"] .FallingLeaf--a {
-    animation: leaf-fall-a linear infinite;
-  }
-
-  :root[data-ambient="leaves"] .FallingLeaf--b {
-    animation: leaf-fall-b linear infinite;
-  }
-
-  :root[data-ambient="leaves"] .FallingLeaf--c {
-    animation: leaf-fall-c linear infinite;
-  }
-
-  :root[data-ambient="river"] .RiverCurrent--slow,
-  :root[data-ambient="auto"][data-style="classic"] .RiverCurrent--slow {
-    animation: river-flow 18s linear infinite;
-  }
-
-  :root[data-ambient="river"] .RiverCurrent--mid,
-  :root[data-ambient="auto"][data-style="classic"] .RiverCurrent--mid {
-    animation: river-flow 13s linear infinite;
-  }
-
-  :root[data-ambient="river"] .RiverGlint--1,
-  :root[data-ambient="auto"][data-style="classic"] .RiverGlint--1 {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: glint-shimmer 6s ease-in-out infinite;
-  }
-
-  :root[data-ambient="river"] .RiverGlint--2,
-  :root[data-ambient="auto"][data-style="classic"] .RiverGlint--2 {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: glint-shimmer 7.5s ease-in-out -2.5s infinite;
-  }
-
-  :root[data-ambient="river"] .RiverGlint--3,
-  :root[data-ambient="auto"][data-style="classic"] .RiverGlint--3 {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: glint-shimmer 8.2s ease-in-out -4s infinite;
-  }
-
-  :root[data-ambient="river"] .ReedSway,
-  :root[data-ambient="auto"][data-style="classic"] .ReedSway {
-    transform-box: fill-box;
-    transform-origin: bottom center;
-    animation: reed-sway 9s ease-in-out infinite;
-  }
-
-  :root[data-ambient="mountains"] .MountainMist,
-  :root[data-ambient="auto"][data-style="vintage"] .MountainMist {
-    animation: mist-drift 32s ease-in-out infinite;
-  }
-
-  :root[data-ambient="mountains"] .SnowFlake--a,
-  :root[data-ambient="auto"][data-style="vintage"] .SnowFlake--a {
-    animation: snow-fall-a linear infinite;
-  }
-
-  :root[data-ambient="mountains"] .SnowFlake--b,
-  :root[data-ambient="auto"][data-style="vintage"] .SnowFlake--b {
-    animation: snow-fall-b linear infinite;
-  }
-
-  :root[data-ambient="mountains"] .SnowFlake--c,
-  :root[data-ambient="auto"][data-style="vintage"] .SnowFlake--c {
-    animation: snow-fall-c linear infinite;
-  }
-
-  :root[data-ambient="flute"] .DawnSunGlow,
-  :root[data-ambient="auto"][data-style="retro"] .DawnSunGlow {
-    animation: dawn-breathe 16s ease-in-out infinite;
-  }
-
-  :root[data-ambient="flute"] .BirdsSquadron--a,
-  :root[data-ambient="auto"][data-style="retro"] .BirdsSquadron--a {
-    animation: birds-glide-a 20s ease-in-out infinite;
-  }
-
-  :root[data-ambient="flute"] .BirdsSquadron--b,
-  :root[data-ambient="auto"][data-style="retro"] .BirdsSquadron--b {
-    animation: birds-glide-b 25s ease-in-out infinite;
-  }
-
-  :root[data-ambient="flute"] .SongRibbon,
-  :root[data-ambient="auto"][data-style="retro"] .SongRibbon {
-    animation: song-stream 10s linear infinite;
-  }
-
-  :root[data-ambient="flute"] .SongRibbon--delayed,
-  :root[data-ambient="auto"][data-style="retro"] .SongRibbon--delayed {
-    animation: song-stream 13s linear -4s infinite;
-  }
-
-  :root[data-ambient="flute"] .SongNote--1,
-  :root[data-ambient="auto"][data-style="retro"] .SongNote--1 {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: song-note-float 6.5s ease-in-out infinite;
-  }
-
-  :root[data-ambient="flute"] .SongNote--2,
-  :root[data-ambient="auto"][data-style="retro"] .SongNote--2 {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: song-note-float 7.4s ease-in-out -2.2s infinite;
-  }
-
-  :root[data-ambient="flute"] .SongNote--3,
-  :root[data-ambient="auto"][data-style="retro"] .SongNote--3 {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: song-note-float 8.2s ease-in-out -4.5s infinite;
-  }
-
-  :root[data-ambient="children"] .KiteFloat {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: kite-bob 8s ease-in-out infinite;
-  }
-
-  :root[data-ambient="children"] .ChildStride {
-    animation: child-play-bob 5.5s ease-in-out infinite;
-  }
-
-  :root[data-ambient="children"] .ChildHop {
-    animation: child-play-bob 4.8s ease-in-out -1.5s infinite;
-  }
-
-  :root[data-ambient="children"] .PlayBallArc {
-    animation: play-ball-arc 5.2s ease-in-out infinite;
-  }
-
-  :root[data-ambient="children"] .PaperPlaneGlide {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: paper-plane-glide 11s ease-in-out infinite;
-  }
-}
-
-/* Fixed Ambient Canvas & Layer Visibility */
+/* =========================================================
+   AMBIENT DSA BACKDROPS (Calming, Non-Distracting Motion)
+   - constellation: drifting graph vertices & soft edges
+   - ripples: slow concentric BFS-inspired rings
+   - dotgrid: tactile study dot-grid + breathing daylight wash
+   - auto: study->dotgrid, whiteboard->constellation, observatory->ripples
+   - off: pure still canvas
+   ========================================================= */
 .AmbientCanvas {
   position: fixed;
   inset: 0;
@@ -1063,17 +470,15 @@ nav {
   inset: 0;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 480ms ease, visibility 480ms ease;
+  transition: opacity 550ms ease, visibility 550ms ease;
 }
 
-:root[data-ambient="leaves"] .AmbientLayer--leaves,
-:root[data-ambient="river"] .AmbientLayer--river,
-:root[data-ambient="auto"][data-style="classic"] .AmbientLayer--river,
-:root[data-ambient="mountains"] .AmbientLayer--mountains,
-:root[data-ambient="auto"][data-style="vintage"] .AmbientLayer--mountains,
-:root[data-ambient="flute"] .AmbientLayer--flute,
-:root[data-ambient="auto"][data-style="retro"] .AmbientLayer--flute,
-:root[data-ambient="children"] .AmbientLayer--children {
+:root[data-ambient="constellation"] .AmbientLayer--constellation,
+:root[data-ambient="auto"][data-style="whiteboard"] .AmbientLayer--constellation,
+:root[data-ambient="ripples"] .AmbientLayer--ripples,
+:root[data-ambient="auto"][data-style="observatory"] .AmbientLayer--ripples,
+:root[data-ambient="dotgrid"] .AmbientLayer--dotgrid,
+:root[data-ambient="auto"][data-style="study"] .AmbientLayer--dotgrid {
   opacity: 1;
   visibility: visible;
 }
@@ -1082,121 +487,263 @@ nav {
   display: none;
 }
 
-.AmbientParticle {
-  position: fixed;
-  top: -8vh;
-  pointer-events: none;
-  will-change: transform, opacity;
-  opacity: 0;
-}
-
-.TreeBranchSvg {
+.DotGridBase {
   position: absolute;
-  top: 3.5rem;
-  width: clamp(190px, 28vw, 390px);
-  height: auto;
+  inset: 0;
+  background-image: radial-gradient(var(--grid-color) 1.35px, transparent 1.35px);
+  background-size: 24px 24px;
 }
 
-.TreeBranchSvg--left {
-  left: -0.5rem;
-}
-
-.TreeBranchSvg--right {
-  right: -0.5rem;
-}
-
-.RiverSceneSvg {
+.DotGridWash {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: clamp(180px, 34vh, 330px);
-}
-
-.RiverReeds {
-  position: absolute;
-  bottom: 0;
-  width: clamp(95px, 14vw, 175px);
-  height: auto;
-}
-
-.RiverReeds--left {
-  left: 0.25rem;
-}
-
-.RiverReeds--right {
-  right: 0.25rem;
-}
-
-.MountainsSceneSvg {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: clamp(200px, 38vh, 360px);
-}
-
-.DawnSunGlow {
-  position: absolute;
-  right: -10%;
-  bottom: -18%;
-  width: min(74vw, 860px);
-  height: min(74vw, 860px);
+  width: min(68vw, 820px);
+  height: min(68vw, 820px);
   border-radius: 9999px;
+  filter: blur(52px);
+  opacity: 0.72;
+  will-change: transform, opacity;
+}
+
+.DotGridWash--a {
+  top: -22%;
+  right: -12%;
   background: radial-gradient(
     circle,
-    color-mix(in oklab, var(--accent) 20%, transparent) 0%,
-    color-mix(in oklab, var(--accent) 7%, transparent) 46%,
-    transparent 72%
+    color-mix(in oklab, var(--accent) 18%, transparent) 0%,
+    transparent 70%
   );
-  filter: blur(42px);
-  will-change: transform, opacity;
 }
 
-.DawnSkySvg {
+.DotGridWash--b {
+  bottom: -26%;
+  left: -14%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--accent) 12%, transparent) 0%,
+    transparent 68%
+  );
+}
+
+.ConstellationSvg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.FlutistCornerSvg {
+.GraphGridOverlay {
   position: absolute;
-  bottom: 0;
-  right: clamp(0rem, 2.5vw, 3rem);
-  width: clamp(220px, 30vw, 370px);
-  height: auto;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 40%, transparent 100%);
+  opacity: 0.7;
 }
 
-.MeadowHorizonSvg {
+.RipplesStage {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: clamp(110px, 20vh, 190px);
+  inset: 0;
+  overflow: hidden;
 }
 
-.ChildrenCornerSvg {
+.RippleRing {
   position: absolute;
-  bottom: 0;
-  height: auto;
+  border-radius: 9999px;
+  border: 1.5px solid color-mix(in oklab, var(--accent) 26%, transparent);
+  transform: translate(-50%, -50%) scale(0.18);
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
-.ChildrenCornerSvg--left {
-  left: clamp(0rem, 2vw, 2.5rem);
-  width: clamp(190px, 26vw, 310px);
-}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 
-.ChildrenCornerSvg--right {
-  right: clamp(0rem, 2vw, 2.5rem);
-  width: clamp(210px, 28vw, 340px);
+  @keyframes vt-fade-out {
+    to { opacity: 0; transform: translateY(-4px); }
+  }
+  @keyframes vt-fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+  ::view-transition-old(root) {
+    animation: 180ms ease-in both vt-fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both vt-fade-in;
+  }
+
+  :where(button, a[class*="rounded-"]) {
+    transition:
+      transform 160ms ease-out,
+      box-shadow 180ms ease-out,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 160ms ease;
+  }
+  :where(button, a[class*="rounded-"]):active {
+    transform: scale(0.985);
+  }
+
+  @keyframes popover-fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes popover-grow {
+    from { scale: 0.94; }
+  }
+  .AppearancePopover {
+    transform-origin: top right;
+  }
+  .AppearancePopover:is(:popover-open, .\:popover-open) {
+    animation:
+      popover-grow 240ms cubic-bezier(0.22, 1, 0.36, 1) both,
+      popover-fade-in 150ms ease-out both;
+  }
+
+  @keyframes live-beacon {
+    0% { transform: scale(1); opacity: 0.65; }
+    70%, 100% { transform: scale(2.4); opacity: 0; }
+  }
+  .LivePulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--accent);
+    animation: live-beacon 2.8s ease-out infinite;
+  }
+
+  @keyframes hero-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero-stagger {
+    animation: hero-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--stagger, 0) * 55ms);
+  }
+
+  [data-reveal].reveal-pending {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  [data-reveal].is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .card-sheen:hover {
+    box-shadow: 0 14px 34px -18px color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+
+  @keyframes svg-dash-flow {
+    to { stroke-dashoffset: -24; }
+  }
+  [data-arch-edge].is-active-edge path[data-edge-line] {
+    stroke-dasharray: 7 5;
+    animation: svg-dash-flow 1.2s linear infinite;
+  }
+
+  @keyframes svg-halo-breathe {
+    0%, 100% { transform: scale(1); opacity: 0.22; }
+    50% { transform: scale(1.22); opacity: 0.44; }
+  }
+  .svg-node-beacon {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: svg-halo-breathe 2.6s ease-in-out infinite;
+  }
+
+  /* Ambient animations */
+  @keyframes wash-breathe-a {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.65; }
+    50% { transform: translate3d(-4%, 5%, 0) scale(1.08); opacity: 0.95; }
+  }
+  @keyframes wash-breathe-b {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
+    50% { transform: translate3d(5%, -4%, 0) scale(1.06); opacity: 0.85; }
+  }
+  :root[data-ambient="dotgrid"] .DotGridWash--a,
+  :root[data-ambient="auto"][data-style="study"] .DotGridWash--a {
+    animation: wash-breathe-a 18s ease-in-out infinite;
+  }
+  :root[data-ambient="dotgrid"] .DotGridWash--b,
+  :root[data-ambient="auto"][data-style="study"] .DotGridWash--b {
+    animation: wash-breathe-b 22s ease-in-out infinite;
+  }
+
+  @keyframes node-float-a {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(14px, -10px, 0); }
+  }
+  @keyframes node-float-b {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-12px, 12px, 0); }
+  }
+  :root[data-ambient="constellation"] .ConstellationCluster--a,
+  :root[data-ambient="auto"][data-style="whiteboard"] .ConstellationCluster--a {
+    animation: node-float-a 19s ease-in-out infinite;
+  }
+  :root[data-ambient="constellation"] .ConstellationCluster--b,
+  :root[data-ambient="auto"][data-style="whiteboard"] .ConstellationCluster--b {
+    animation: node-float-b 23s ease-in-out infinite;
+  }
+  :root[data-ambient="constellation"] .ConstellationEdgePulse,
+  :root[data-ambient="auto"][data-style="whiteboard"] .ConstellationEdgePulse {
+    stroke-dasharray: 6 10;
+    animation: svg-dash-flow 12s linear infinite;
+  }
+
+  @keyframes bfs-ripple {
+    0% { transform: translate(-50%, -50%) scale(0.14); opacity: 0; }
+    18% { opacity: 0.55; }
+    75% { opacity: 0.16; }
+    100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+  }
+  :root[data-ambient="ripples"] .RippleRing,
+  :root[data-ambient="auto"][data-style="observatory"] .RippleRing {
+    animation: bfs-ripple 14s ease-out infinite;
+  }
+
+  /* Self-drawing Big-O curves */
+  .bigo-curve-path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 950ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, stroke-width 220ms ease;
+  }
+  .is-revealed .bigo-curve-path,
+  [data-bigo-ready="true"] .bigo-curve-path {
+    stroke-dashoffset: 0;
+  }
+
+  /* Calm checkmark ripple on Solved toggle */
+  @keyframes solved-pop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+  .status-toggle[data-just-toggled="true"] {
+    animation: solved-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Animated swap bounce on Array Visualizer cells */
+  @keyframes cell-swap-lift {
+    0% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-7px) scale(1.05); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  .array-cell.is-swapping {
+    animation: cell-swap-lift 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 /* =========================================================
    DSA ATLAS — CODE BLOCKS, COPY BUTTON & HINT ACCORDIONS
-   (Following Modern Web Guidance patterns)
    ========================================================= */
-
 .dsa-accordion > details {
   border-radius: 1rem;
   border: 1px solid var(--border);
@@ -1252,7 +799,6 @@ nav {
   .dsa-accordion > details > summary::before {
     transition: rotate 200ms ease;
   }
-
   .dsa-accordion > details::details-content {
     interpolate-size: allow-keywords;
     overflow: clip;
@@ -1276,7 +822,6 @@ nav {
   background: var(--bg);
 }
 
-/* Expand/Collapse All button label toggling */
 [command="--toggle-all"][aria-expanded="true"] .toggle-expand,
 [command="--toggle-all"][aria-expanded="false"] .toggle-collapse {
   display: none;
@@ -1330,8 +875,8 @@ nav {
 }
 
 .copy-btn[data-failed] {
-  border-color: #b91c1c;
-  color: #b91c1c;
+  border-color: var(--trap);
+  color: var(--trap);
 }
 
 .copy-tip {
@@ -1347,7 +892,7 @@ nav {
   font-size: 0.7rem;
   font-weight: 600;
   white-space: nowrap;
-  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.28);
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.25);
   opacity: 0;
   pointer-events: none;
   transition: opacity 160ms ease;
@@ -1360,20 +905,19 @@ nav {
 
 /* Crisp Editorial Code Block Surface */
 .dsa-code-block {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  font-size: 0.84rem;
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
   line-height: 1.65;
   tab-size: 4;
   overflow-x: auto;
   padding: 1.1rem 1.25rem;
-  background: color-mix(in oklab, var(--bg) 82%, var(--surface-muted));
+  background: color-mix(in oklab, var(--bg) 85%, var(--surface-muted));
   color: var(--text);
   margin: 0;
 }
 
-/* Inline code tokens */
 .inline-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 0.85em;
   border-radius: 0.4rem;
   border: 1px solid var(--border);
@@ -1382,14 +926,12 @@ nav {
   color: var(--text);
 }
 
-/* Code language tab active state */
 [data-code-tab][aria-selected="true"] {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-contrast);
 }
 
-/* Solved/Revisit status pills */
 .status-toggle[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent);
