@@ -10,7 +10,7 @@ export const complexityTopic: DsaTopic = {
   targetProblems: 12,
   order: 1,
   summary:
-    'Complete playlist-backed guide covering A Priori vs A Posteriori analysis, Big-O/Ω/Θ, recursion trees vs call-stack space, recurrence unrolling, Master Theorem, amortized proofs, and Easy/Medium/Hard C++ practice.',
+    'Easy-to-understand guide covering step counting vs seconds, Big-O/Ω/Θ, recursion trees vs call-stack space, recurrence unrolling, Master Theorem, amortized proofs, and Easy/Medium/Hard C++ practice.',
   heroTagline: 'Count the real work — never measure growth in seconds.',
   workedExample: {
     title: 'Finding a Name in a Phone Book (O(n) vs O(log n))',
@@ -29,14 +29,14 @@ export const complexityTopic: DsaTopic = {
   prerequisites: ['Basic C++ loops & functions', 'Logarithms & geometric series'],
   coreIdeas: [
     'A Priori math analysis beats hardware-dependent wall-clock timing',
-    'Striver’s 3 Rules: worst case, drop constants, drop lower-order terms (~10⁸ ops/sec)',
+    '3 Golden Rules: worst case, drop constants, drop lower-order terms (~10⁸ ops/sec)',
     'fib(n) uses O(2ⁿ) time (tighter Θ(φⁿ)) yet ONLY O(n) call-stack space!',
-    'Solve recurrences with substitution unrolling (Abdul Bari) or Master Theorem',
+    'Solve recurrences easily with step-by-step unrolling or Master Theorem',
     'Dynamic array doubling gives O(1) amortized push_back via geometric series',
   ],
   conceptMap: {
     overview:
-      'Follow the exact progression of the 8-video playlist: start with A Priori bounds and asymptotic notations, analyze loops and recursion call stacks, solve recurrences, then prove amortized costs.',
+      'Start with step-counting and asymptotic bounds, analyze loops and recursion call stacks, solve recurrences, then prove amortized costs.',
     nodes: [
       {
         id: 'notations',
@@ -62,7 +62,7 @@ export const complexityTopic: DsaTopic = {
         id: 'recursion',
         label: 'Recursion Time & Stack',
         layer: 'Pattern',
-        role: 'Contrast factorial (O(n) time, O(n) stack) against Fibonacci (O(2ⁿ) time, ONLY O(n) stack!) plus Reducible’s 5-step recipe.',
+        role: 'Contrast factorial (O(n) time, O(n) stack) against Fibonacci (O(2ⁿ) time, ONLY O(n) stack!) plus the 5-step recursion recipe.',
         tags: ['fact(n)', 'fib(n)', 'Call Stack'],
         logicSlug: 'recursion-complexity',
         x: 22,
@@ -72,7 +72,7 @@ export const complexityTopic: DsaTopic = {
         id: 'master',
         label: 'Recurrences & Master',
         layer: 'Pattern',
-        role: 'Unroll T(n)=T(n−1)+1 by substitution (Abdul Bari) and solve divide-and-conquer T(n)=aT(n/b)+f(n) with Master Theorem.',
+        role: 'Unroll T(n)=T(n−1)+1 by substitution and solve divide-and-conquer T(n)=aT(n/b)+f(n) with Master Theorem.',
         tags: ['Substitution', 'Master Theorem'],
         logicSlug: 'master-theorem',
         x: 72,
@@ -202,7 +202,7 @@ for (int r = 0; r < n; r++) {
     {
       slug: 'recursion-complexity',
       title: 'Recursion Time & Stack Space',
-      subtitle: 'mycodeschool & Reducible · Factorial vs Fibonacci',
+      subtitle: 'Factorial vs Fibonacci · Time vs Call Stack',
       summary:
         'Total time equals the total nodes in the recursion tree; space equals ONLY the maximum depth of the call stack!',
       intuition:
@@ -215,7 +215,7 @@ for (int r = 0; r < n; r++) {
       keyInvariants: [
         'Time complexity ≈ (Number of nodes in recursion tree) × (Work per node).',
         'Space complexity ≈ (Maximum height / depth of recursion tree) × (Local space per frame).',
-        'Follow Reducible’s 5 steps: Base case → Small examples → Relate hard to easy → Generalize → Code.',
+        'Follow 5 simple steps: Base case → Small examples → Link big to small → Spot pattern → Write code.',
       ],
       pitfalls: [
         'Thinking 2ⁿ total calls means 2ⁿ memory — dead branches are freed!',
@@ -313,7 +313,7 @@ struct MyQueue {
     {
       slug: 'master-theorem',
       title: 'Master Theorem & Recurrences',
-      subtitle: 'Abdul Bari Unrolling · T(n) = aT(n/b) + f(n)',
+      subtitle: 'Substitution Unrolling · T(n) = aT(n/b) + f(n)',
       summary:
         'Unroll decreasing recurrences by substitution and solve divide-and-conquer recurrences cleanly with the Master Theorem.',
       intuition:
@@ -588,7 +588,7 @@ for (int i = 1; i <= n; i++)
       difficulty: 'Medium',
       pattern: 'Recursion Time & Stack',
       logicSlug: 'recursion-complexity',
-      summary: 'Contrast naive O(2ⁿ) recursion (O(n) stack!) against O(n) time / O(1) space iteration directly from mycodeschool videos #4 & #5.',
+      summary: 'Contrast naive O(2ⁿ) recursion (O(n) stack!) against O(n) time / O(1) space iteration clearly.',
       problemStatement: 'Compute F(n) where F(0)=0, F(1)=1, and F(n)=F(n-1)+F(n-2). Analyze both recursive and iterative time and space complexities.',
       exampleInput: 'n = 6',
       exampleOutput: '8',

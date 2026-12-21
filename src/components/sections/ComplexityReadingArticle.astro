@@ -4,110 +4,29 @@ import RecursionTreeVisual from '../visuals/RecursionTreeVisual.astro';
 import RecurrenceUnrollVisual from '../visuals/RecurrenceUnrollVisual.astro';
 import CodeTabs from '../ui/CodeTabs.astro';
 
-const playlistUrl = 'https://www.youtube.com/playlist?list=PLKznfKpk4nZJmFU4EUSBPbYNlXenJaotF';
-
-const playlistVideos = [
-  {
-    num: 1,
-    id: 'FPu9Uld7W-E',
-    title: 'Time and Space Complexity - Strivers A2Z DSA Course',
-    creator: 'take U forward',
-    duration: '35:15',
-    takeaway: '3 practical rules, best/average/worst case, auxiliary vs input space, and the ~10⁸ ops/sec rule.',
-  },
-  {
-    num: 2,
-    id: 'mV3wrLBbuuE',
-    title: 'Time and Space Complexity COMPLETE Tutorial - What is Big O?',
-    creator: 'Kunal Kushwaha',
-    duration: '148:24',
-    takeaway: 'Deep math of O/Ω/Θ, little-o/ω, linear vs D&C recurrences, comparison graphs, and P vs NP intro.',
-  },
-  {
-    num: 3,
-    id: 'ncpTxqK35PI',
-    title: 'Time and space complexity analysis of recursive programs - using factorial',
-    creator: 'mycodeschool',
-    duration: '8:03',
-    takeaway: 'Linear recursion T(n) = T(n−1) + O(1) costs both O(n) time and O(n) stack space.',
-  },
-  {
-    num: 4,
-    id: 'pqivnzmSbq4',
-    title: 'Time Complexity analysis of recursion - Fibonacci Sequence',
-    creator: 'mycodeschool',
-    duration: '9:28',
-    takeaway: 'Why naive Fibonacci explodes to O(2ⁿ) (tighter Θ(φⁿ)) due to repeated subproblems.',
-  },
-  {
-    num: 5,
-    id: 'dxyYP3BSdcQ',
-    title: 'Fibonacci Sequence - Anatomy of recursion and space complexity analysis',
-    creator: 'mycodeschool',
-    duration: '9:39',
-    takeaway: 'Call stack frees completed left branches first, so fib(n) uses ONLY O(n) space — not O(2ⁿ)!',
-  },
-  {
-    num: 6,
-    id: 'pULw1Fpru0E',
-    title: 'Understanding the Time Complexity of an Algorithm',
-    creator: 'Neso Academy',
-    duration: '24:58',
-    takeaway: 'A Priori (math) vs A Posteriori (wall-clock) analysis, CPU ops, and main memory accounting.',
-  },
-  {
-    num: 7,
-    id: '4V30R3I1vLI',
-    title: '2.1.1 Recurrence Relation (T(n)= T(n-1) + 1) #1',
-    creator: 'Abdul Bari',
-    duration: '13:42',
-    takeaway: 'Step-by-step substitution / unrolling method to turn decreasing recurrences into exact bounds.',
-  },
-  {
-    num: 8,
-    id: 'ngCos392W4w',
-    title: '5 Simple Steps for Solving Any Recursive Problem',
-    creator: 'Reducible',
-    duration: '21:02',
-    takeaway: 'The 5-step mental recipe to crack any recursive problem calmly before touching code.',
-  },
-];
-
 const chapters = [
-  { id: 'ch-playlist', label: 'Playlist Sources (8 Videos)' },
-  { id: 'ch-apriori', label: '1. Why Not Seconds? (A Priori)' },
-  { id: 'ch-rules', label: '2. The 3 Rules & 10⁸ Limit' },
+  { id: 'ch-apriori', label: '1. Why Not Seconds?' },
+  { id: 'ch-rules', label: '2. The 3 Simple Rules' },
   { id: 'ch-notations', label: '3. Big-O, Ω, Θ & Graphs' },
-  { id: 'ch-space', label: '4. Space Complexity Clearly' },
-  { id: 'ch-recursion', label: '5. Recursion Time vs Stack' },
+  { id: 'ch-space', label: '4. Space Complexity' },
+  { id: 'ch-recursion', label: '5. Recursion Time vs Memory' },
   { id: 'ch-recurrences', label: '6. Solving Recurrences' },
-  { id: 'ch-amortized', label: '7. Amortized Analysis' },
-  { id: 'ch-5steps', label: '8. Reducible’s 5 Steps & NP' },
+  { id: 'ch-amortized', label: '7. Amortized Cost' },
+  { id: 'ch-5steps', label: '8. 5 Steps for Recursion & NP' },
 ];
 ---
 
 <section class="mt-10 border-t border-[var(--border)] pt-10" aria-labelledby="article-main-heading">
-  <div class="flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-        Complete Reading Guide · Built From All 8 Playlist Videos
-      </p>
-      <h2 id="article-main-heading" class="mt-1 font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-        Time &amp; Space Complexity — From Zero to Interview-Ready
-      </h2>
-      <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-        Read straight through like a calm chapter with interactive graphs and call-stack animations, or jump directly to any section using the chapter strip below.
-      </p>
-    </div>
-
-    <a
-      href={playlistUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
-    >
-      Open Full YouTube Playlist ↗
-    </a>
+  <div>
+    <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+      Step-by-Step Reading Guide
+    </p>
+    <h2 id="article-main-heading" class="mt-1 font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Time &amp; Space Complexity — Explained Simply
+    </h2>
+    <p class="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+      No scary math jargon. Read straight through in plain words, play with the interactive graphs and call-stack visualizers, and you will be able to read the speed and memory of any C++ solution in seconds.
+    </p>
   </div>
 
   <!-- Chapter Jump Strip -->
@@ -123,94 +42,63 @@ const chapters = [
   </nav>
 
   <div class="mt-10 space-y-12">
-    <!-- Video Sources Grid (all 8 real videos) -->
-    <article id="ch-playlist" class="scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="font-display text-xl font-bold text-[var(--text)]">Source Playlist Breakdown (8 Curated Lessons)</h3>
-        <span class="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
-          Verified Playlist
-        </span>
-      </div>
-      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {playlistVideos.map((v) => (
-          <a
-            href={`https://www.youtube.com/watch?v=${v.id}&list=PLKznfKpk4nZJmFU4EUSBPbYNlXenJaotF`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="group flex flex-col rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 transition-colors hover:border-[var(--accent)]"
-          >
-            <div class="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
-              <span>Video {v.num} · {v.creator}</span>
-              <span class="font-mono text-[var(--text-muted)]">{v.duration}</span>
-            </div>
-            <p class="mt-1.5 text-xs font-semibold leading-snug text-[var(--text)] group-hover:text-[var(--accent)]">
-              {v.title}
-            </p>
-            <p class="mt-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
-              {v.takeaway}
-            </p>
-          </a>
-        ))}
-      </div>
-    </article>
-
-    <!-- Chapter 1: A Priori vs A Posteriori -->
+    <!-- Chapter 1: Why Not Measure in Seconds? -->
     <article id="ch-apriori" class="scroll-mt-24 max-w-4xl space-y-4">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 1 · Neso Academy &amp; Striver</p>
-      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Why We Never Measure Time Complexity in Seconds</h3>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 1 · Core Idea</p>
+      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Why We Count Steps Instead of Seconds</h3>
       <p class="text-base leading-relaxed text-[var(--text-muted)]">
-        If you run the exact same C++ loop on a brand-new MacBook Pro and a 10-year-old laptop, the wall-clock time differs completely. That is why computer science separates <strong class="text-[var(--text)]">A Posteriori</strong> benchmarking from <strong class="text-[var(--text)]">A Priori</strong> analysis:
+        If you run the exact same C++ loop on a brand-new laptop and an old laptop, the old one finishes slower — even though the code is identical! So we do not measure time in seconds. We measure <strong class="text-[var(--text)]">how fast the number of steps grows</strong> as the input size <span class="inline-code">n</span> gets bigger.
       </p>
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent-soft)]/45 p-5">
-          <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">A Priori Analysis (What We Use)</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">A Priori (Before Running — Our Goal)</p>
           <ul class="mt-2.5 space-y-1.5 text-sm text-[var(--text)]">
-            <li>• Done <strong>before</strong> running code, purely with math.</li>
-            <li>• Independent of CPU, OS, RAM, or compiler flags.</li>
-            <li>• Counts how the <strong>number of elementary steps</strong> scales with input size <span class="inline-code">n</span>.</li>
+            <li>• Done on paper <strong>before</strong> running the code.</li>
+            <li>• Same answer on every computer and compiler.</li>
+            <li>• Tracks the growth shape as <span class="inline-code">n</span> becomes huge.</li>
           </ul>
         </div>
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-          <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">A Posteriori Analysis (Benchmarking)</p>
+          <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">A Posteriori (After Running — Timing)</p>
           <ul class="mt-2.5 space-y-1.5 text-sm text-[var(--text-muted)]">
-            <li>• Done <strong>after</strong> implementing by timing execution.</li>
-            <li>• Depends heavily on hardware, cache hits, and background load.</li>
-            <li>• Useful for constant-factor tuning, NOT for algorithm comparison.</li>
+            <li>• Starts a stopwatch after the code runs.</li>
+            <li>• Changes based on CPU speed, RAM, and background apps.</li>
+            <li>• Good for tuning real hardware, not for comparing ideas.</li>
           </ul>
         </div>
       </div>
 
       <blockquote class="rounded-2xl border border-[var(--border)] border-l-4 border-l-[var(--accent)] bg-[var(--surface)] p-4 text-sm text-[var(--text)]">
-        <strong>Definition to remember:</strong> Time complexity is the <em>rate at which the number of operations grows</em> as the input size <span class="inline-code">n</span> grows — NOT the literal seconds taken!
+        <strong>Simple rule:</strong> Time complexity answers one question: <em>"If I give my code 10× more data, how many times more work does it do?"</em>
       </blockquote>
     </article>
 
-    <!-- Chapter 2: Striver's 3 Rules + 10^8 Cheat Table -->
+    <!-- Chapter 2: The 3 Golden Rules + 10^8 Cheat Table -->
     <article id="ch-rules" class="scroll-mt-24 space-y-5">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 2 · take U forward (Striver)</p>
-      <h3 class="font-display text-2xl font-bold text-[var(--text)]">The 3 Golden Rules &amp; The <span class="font-mono">~10⁸ ops/sec</span> Interview Limit</h3>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 2 · Everyday Shortcut</p>
+      <h3 class="font-display text-2xl font-bold text-[var(--text)]">The 3 Simple Rules &amp; The <span class="font-mono">~10⁸ ops/sec</span> Guide</h3>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <span class="font-mono text-xs font-bold text-[var(--accent)]">RULE 01</span>
-          <h4 class="mt-1 font-display text-lg font-bold text-[var(--text)]">Always Assume Worst Case</h4>
+          <h4 class="mt-1 font-display text-lg font-bold text-[var(--text)]">Plan for the Worst Case</h4>
           <p class="mt-1.5 text-sm text-[var(--text-muted)]">
-            Unless specifically asked for best/average case, guarantee safety against the nastiest possible input (e.g., target at the very end of the array).
+            Always check what happens on the unluckiest input (for example, searching for a number that sits at the very end of the array).
           </p>
         </div>
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <span class="font-mono text-xs font-bold text-[var(--accent)]">RULE 02</span>
-          <h4 class="mt-1 font-display text-lg font-bold text-[var(--text)]">Avoid Constant Multipliers</h4>
+          <h4 class="mt-1 font-display text-lg font-bold text-[var(--text)]">Drop Constant Numbers</h4>
           <p class="mt-1.5 text-sm text-[var(--text-muted)]">
-            At <span class="inline-code">n = 10⁶</span>, whether you perform <span class="inline-code">3n</span> or <span class="inline-code">10n</span> basic operations, both scale linearly: write <span class="inline-code">O(n)</span>.
+            Whether you do <span class="inline-code">2n</span> steps or <span class="inline-code">10n</span> steps, doubling <span class="inline-code">n</span> still doubles the work. Simply write <span class="inline-code">O(n)</span>.
           </p>
         </div>
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <span class="font-mono text-xs font-bold text-[var(--accent)]">RULE 03</span>
-          <h4 class="mt-1 font-display text-lg font-bold text-[var(--text)]">Drop Lower-Order Terms</h4>
+          <h4 class="mt-1 font-display text-lg font-bold text-[var(--text)]">Keep Only the Biggest Term</h4>
           <p class="mt-1.5 text-sm text-[var(--text-muted)]">
-            In <span class="inline-code">n² + 5n + 42</span>, once <span class="inline-code">n = 10⁴</span>, <span class="inline-code">n² = 10⁸</span> dwarfs <span class="inline-code">5n = 50,000</span>. Keep only <span class="inline-code">O(n²)</span>.
+            In <span class="inline-code">n² + 5n + 42</span>, when <span class="inline-code">n = 10,000</span>, <span class="inline-code">n² = 100,000,000</span> completely dwarfs <span class="inline-code">5n = 50,000</span>. Keep only <span class="inline-code">O(n²)</span>.
           </p>
         </div>
       </div>
@@ -221,18 +109,18 @@ const chapters = [
           <thead class="border-b border-[var(--border)] bg-[var(--surface-muted)]/60 text-xs uppercase tracking-wider text-[var(--text-muted)]">
             <tr>
               <th class="px-4 py-3 font-semibold">Max Input Size (<span class="font-mono">n</span>)</th>
-              <th class="px-4 py-3 font-semibold">Target Complexity</th>
-              <th class="px-4 py-3 font-semibold">Typical C++ Approach</th>
+              <th class="px-4 py-3 font-semibold">Safe Complexity</th>
+              <th class="px-4 py-3 font-semibold">Go-To C++ Idea</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-[var(--border)]/70">
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 12</td><td class="px-4 py-2.5 font-mono text-[var(--trap)]">O(n!)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Permutations, Traveling Salesman brute force</td></tr>
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 20</td><td class="px-4 py-2.5 font-mono text-[var(--trap)]">O(2ⁿ) / O(n·2ⁿ)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Backtracking subsets, Bitmask DP</td></tr>
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 500</td><td class="px-4 py-2.5 font-mono text-[var(--hint)]">O(n³)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Floyd-Warshall, Interval DP</td></tr>
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 5,000</td><td class="px-4 py-2.5 font-mono text-[var(--hint)]">O(n²)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">2D DP, Nested loops over pairs</td></tr>
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 2 × 10⁵</td><td class="px-4 py-2.5 font-mono text-[var(--accent)]">O(n log n)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Sorting, Heap, Segment Tree, Dijkstra, Merge Count</td></tr>
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 10⁶ – 10⁷</td><td class="px-4 py-2.5 font-mono text-[var(--accent)]">O(n)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Two Pointers, Sliding Window, Prefix Sum, Hashing, Kadane</td></tr>
-            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 10¹⁸</td><td class="px-4 py-2.5 font-mono text-[var(--accent)]">O(log n) or O(1)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Binary Search, Fast Exponentiation, Bitwise / Math</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 12</td><td class="px-4 py-2.5 font-mono text-[var(--trap)]">O(n!)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Trying every permutation / order</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 20</td><td class="px-4 py-2.5 font-mono text-[var(--trap)]">O(2ⁿ) / O(n·2ⁿ)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Subsets, backtracking, bitmask DP</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 500</td><td class="px-4 py-2.5 font-mono text-[var(--hint)]">O(n³)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">3 nested loops (Floyd-Warshall, Interval DP)</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 5,000</td><td class="px-4 py-2.5 font-mono text-[var(--hint)]">O(n²)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Checking every pair, 2D DP</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 2 × 10⁵</td><td class="px-4 py-2.5 font-mono text-[var(--accent)]">O(n log n)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Sorting, Heap, Segment Tree, Dijkstra</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 10⁶ – 10⁷</td><td class="px-4 py-2.5 font-mono text-[var(--accent)]">O(n)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Two Pointers, Sliding Window, Prefix Sum, Hashing</td></tr>
+            <tr><td class="px-4 py-2.5 font-mono font-semibold text-[var(--text)]">n ≤ 10¹⁸</td><td class="px-4 py-2.5 font-mono text-[var(--accent)]">O(log n) or O(1)</td><td class="px-4 py-2.5 text-[var(--text-muted)]">Binary Search, Fast Power, Bit tricks / Math</td></tr>
           </tbody>
         </table>
       </div>
@@ -240,35 +128,35 @@ const chapters = [
 
     <!-- Chapter 3: Notations + Interactive Big-O Graph -->
     <article id="ch-notations" class="scroll-mt-24 space-y-5">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 3 · Kunal Kushwaha</p>
-      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Asymptotic Notations: <span class="font-mono">O</span>, <span class="font-mono">Ω</span>, <span class="font-mono">Θ</span> (and Little <span class="font-mono">o / ω</span>)</h3>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 3 · The 3 Symbols</p>
+      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Big-O, Big-Ω, and Big-Θ (Made Effortless)</h3>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p class="font-mono text-2xl font-bold text-[var(--trap)]">O(f(n))</p>
-          <p class="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--text)]">Big-O · Upper Bound (≤)</p>
+          <p class="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--text)]">Big-O · Ceiling (At Most ≤)</p>
           <p class="mt-2 text-sm text-[var(--text-muted)]">
-            "Will never grow faster than this." Formal: <span class="inline-code">0 ≤ T(n) ≤ c·f(n)</span> for all <span class="inline-code">n ≥ n₀</span>. Think of it as the <strong>ceiling</strong>.
+            "My code will <strong>never grow faster</strong> than this." Example: even if you find the answer early, linear search does at most <span class="inline-code">O(n)</span> work.
           </p>
         </div>
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p class="font-mono text-2xl font-bold text-[var(--accent)]">Ω(f(n))</p>
-          <p class="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--text)]">Big-Omega · Lower Bound (≥)</p>
+          <p class="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--text)]">Big-Omega · Floor (At Least ≥)</p>
           <p class="mt-2 text-sm text-[var(--text-muted)]">
-            "Will take at least this much." Formal: <span class="inline-code">T(n) ≥ c·f(n)</span> for all <span class="inline-code">n ≥ n₀</span>. Think of it as the <strong>floor</strong>.
+            "My code takes <strong>at least</strong> this much work." Example: finding a target sits at index 0 → <span class="inline-code">Ω(1)</span> best case.
           </p>
         </div>
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <p class="font-mono text-2xl font-bold text-[var(--hint)]">Θ(f(n))</p>
-          <p class="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--text)]">Big-Theta · Tight Bound (=)</p>
+          <p class="mt-1 text-xs font-bold uppercase tracking-wider text-[var(--text)]">Big-Theta · Exact Match (=)</p>
           <p class="mt-2 text-sm text-[var(--text-muted)]">
-            Sandwiched between both: <span class="inline-code">c₁·f(n) ≤ T(n) ≤ c₂·f(n)</span>. Exact order when <span class="inline-code">O</span> and <span class="inline-code">Ω</span> match!
+            When the ceiling and floor have the <strong>same shape</strong>. Example: a loop that always prints every item is exactly <span class="inline-code">Θ(n)</span>.
           </p>
         </div>
       </div>
 
       <p class="text-sm text-[var(--text-muted)]">
-        <strong class="text-[var(--text)]">Bonus — Little-o (<span class="font-mono">o</span>) &amp; Little-omega (<span class="font-mono">ω</span>):</strong> Same idea as <span class="inline-code">O</span> and <span class="inline-code">Ω</span>, except <em>strictly</em> looser (like <span class="inline-code">&lt;</span> vs <span class="inline-code">≤</span>). For example, <span class="inline-code">n = o(n²)</span> is true, while <span class="inline-code">n = o(n)</span> is false!
+        <strong class="text-[var(--text)]">Tiny bonus — Little <span class="font-mono">o</span> &amp; <span class="font-mono">ω</span>:</strong> Just like <span class="inline-code">&lt;</span> vs <span class="inline-code">≤</span>! <span class="inline-code">n = o(n²)</span> is true because <span class="inline-code">n</span> is <em>strictly</em> smaller than <span class="inline-code">n²</span>, while <span class="inline-code">n = o(n)</span> is false.
       </p>
 
       <ComplexityCurvesChart id="article-bigo-chart" />
@@ -276,48 +164,48 @@ const chapters = [
 
     <!-- Chapter 4: Space Complexity -->
     <article id="ch-space" class="scroll-mt-24 max-w-4xl space-y-4">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 4 · Striver &amp; Neso Academy</p>
-      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Space Complexity = Auxiliary Space + Input Space</h3>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 4 · Memory</p>
+      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Space Complexity in Plain English</h3>
       <p class="text-base leading-relaxed text-[var(--text-muted)]">
-        Whenever an interviewer asks "what is the space complexity?", they usually mean <strong class="text-[var(--text)]">auxiliary space</strong> (extra memory you allocate to solve the problem, including the recursion call stack), and you should clearly note input/output buffers too:
+        Space complexity counts how much memory your solution needs as <span class="inline-code">n</span> grows. Always remember there are three separate buckets:
       </p>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 text-sm">
         <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <p class="font-bold text-[var(--text)]">Input Space</p>
-          <p class="mt-1 text-xs text-[var(--text-muted)]">Memory holding the given input array/graph. Never mutate input just to brag about O(1) space unless allowed!</p>
+          <p class="font-bold text-[var(--text)]">1. Input Space</p>
+          <p class="mt-1 text-xs text-[var(--text-muted)]">The memory holding the array or graph handed to your function. Usually we don't change the input just to save a few bytes.</p>
         </div>
         <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <p class="font-bold text-[var(--accent)]">Auxiliary Space</p>
-          <p class="mt-1 text-xs text-[var(--text-muted)]">Extra <span class="inline-code">vector</span>, <span class="inline-code">unordered_map</span>, DP table, or temp buffers you create inside your function.</p>
+          <p class="font-bold text-[var(--accent)]">2. Extra (Auxiliary) Space</p>
+          <p class="mt-1 text-xs text-[var(--text-muted)]">Any new <span class="inline-code">vector</span>, <span class="inline-code">unordered_map</span>, or DP table you create yourself to solve the problem.</p>
         </div>
         <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <p class="font-bold text-[var(--hint)]">Recursion Call Stack</p>
-          <p class="mt-1 text-xs text-[var(--text-muted)]">Every active recursive call stays in RAM until it returns. Stack space = <strong>maximum depth</strong> of the recursion tree!</p>
+          <p class="font-bold text-[var(--hint)]">3. Call-Stack Space</p>
+          <p class="mt-1 text-xs text-[var(--text-muted)]">Every unfinished recursive call waits in RAM until it returns. Stack memory = the <strong>deepest chain</strong> open at one time!</p>
         </div>
       </div>
     </article>
 
-    <!-- Chapter 5: Recursion Time vs Stack (mycodeschool #3, #4, #5) -->
+    <!-- Chapter 5: Recursion Time vs Stack -->
     <article id="ch-recursion" class="scroll-mt-24 space-y-5">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 5 · mycodeschool (Videos 3, 4 &amp; 5)</p>
-      <h3 class="font-display text-2xl font-bold text-[var(--text)]">The #1 Recursion Misconception: Time vs Memory</h3>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 5 · Biggest Student Trap</p>
+      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Recursion: Why Time Can Explode While Memory Stays Small</h3>
       <p class="max-w-3xl text-base leading-relaxed text-[var(--text-muted)]">
-        Many students guess that because naive <span class="inline-code">fib(n)</span> makes <span class="inline-code">O(2ⁿ)</span> function calls, it must also use <span class="inline-code">O(2ⁿ)</span> memory. <strong class="text-[var(--text)]">Wrong!</strong> Memory is not accumulated across time — once <span class="inline-code">fib(n-1)</span> returns, its entire stack subtree is popped and <em>reused</em> by <span class="inline-code">fib(n-2)</span>! Press <strong>Trace Stack</strong> below to watch it happen live.
+        A very common mistake is thinking: <em>"if <span class="inline-code">fib(n)</span> makes <span class="inline-code">O(2ⁿ)</span> calls, it must use <span class="inline-code">O(2ⁿ)</span> memory too!"</em> Actually, <strong class="text-[var(--text)]">no!</strong> Your computer finishes the entire left branch first and <strong>throws those stack frames away</strong> before starting the right branch. So memory only depends on the tallest stack at one moment (<span class="inline-code">O(n)</span>). Hit <strong>Trace Stack</strong> below to see it live!
       </p>
 
       <RecursionTreeVisual id="article-rec-tree" />
 
       <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/55 p-4 text-sm text-[var(--text)]">
-        <strong class="text-[var(--hint)]">Bonus insight (Tight Bound for Fibonacci):</strong> Because the right branch shrinks by <span class="inline-code">n - 2</span> instead of <span class="inline-code">n - 1</span>, the exact tight time bound for naive Fibonacci is <span class="inline-code">Θ(φⁿ) ≈ Θ(1.618ⁿ)</span> (where <span class="inline-code">φ</span> is the golden ratio) — which is still exponential and safely upper-bounded by <span class="inline-code">O(2ⁿ)</span>!
+        <strong class="text-[var(--hint)]">Neat detail:</strong> Because the second call in <span class="inline-code">fib(n-2)</span> shrinks by 2 instead of 1, the exact tight runtime of naive Fibonacci is <span class="inline-code">Θ(1.618ⁿ)</span> (golden ratio power) — still exponential, and safely inside <span class="inline-code">O(2ⁿ)</span>!
       </div>
     </article>
 
-    <!-- Chapter 6: Solving Recurrences (Abdul Bari #7 + Kunal #2) -->
+    <!-- Chapter 6: Solving Recurrences -->
     <article id="ch-recurrences" class="scroll-mt-24 space-y-5">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 6 · Abdul Bari &amp; Kunal Kushwaha</p>
-      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Solving Recurrences: Unrolling &amp; Master Theorem</h3>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 6 · Algebra Shortcut</p>
+      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Solving Recurrences Step-by-Step (Unrolling Method)</h3>
       <p class="max-w-3xl text-base leading-relaxed text-[var(--text-muted)]">
-        Whenever a recursive algorithm calls itself, write its runtime equation <span class="inline-code">T(n)</span> in terms of smaller subproblems. Click through the 4 classic patterns below using the <strong>substitution (back-unrolling)</strong> method from Abdul Bari's lecture:
+        Whenever a function calls itself, write its time equation <span class="inline-code">T(n)</span> and keep plugging it back into itself until a simple pattern jumps out. Pick any pattern below and reveal one line at a time:
       </p>
 
       <RecurrenceUnrollVisual id="article-unroll" />
@@ -325,10 +213,10 @@ const chapters = [
 
     <!-- Chapter 7: Amortized Analysis Proof -->
     <article id="ch-amortized" class="scroll-mt-24 max-w-4xl space-y-4">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 7 · Dynamic Arrays, Queues &amp; DSU</p>
-      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Amortized Analysis — Why <span class="font-mono">vector::push_back()</span> Is <span class="font-mono">O(1)</span></h3>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 7 · Smooth Averaging</p>
+      <h3 class="font-display text-2xl font-bold text-[var(--text)]">Amortized Cost — Why <span class="font-mono">vector::push_back()</span> Averages <span class="font-mono">O(1)</span></h3>
       <p class="text-base leading-relaxed text-[var(--text-muted)]">
-        Amortized analysis does <strong>not</strong> make a single resize cheap — one resize still copies <span class="inline-code">O(n)</span> elements. Instead, doubling capacity (<span class="inline-code">1 → 2 → 4 → 8 → … → n</span>) guarantees there are only <span class="inline-code">O(log n)</span> resizes across <span class="inline-code">n</span> insertions, and the total copy work forms a geometric series:
+        Think of saving a little change each day to pay a rare big bill. One single resize of a <span class="inline-code">vector</span> copies <span class="inline-code">O(n)</span> items and feels expensive. <strong>But</strong> because capacity doubles (<span class="inline-code">1 → 2 → 4 → 8 → … → n</span>), resizes become rarer and rarer! When you add all the copies up (<span class="inline-code">1 + 2 + 4 + … + n &lt; 2n</span>) and spread them across <span class="inline-code">n</span> insertions, each insert costs less than 3 steps = <span class="inline-code">O(1)</span> amortized!
       </p>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 font-mono text-xs">
         <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-center">
@@ -336,7 +224,7 @@ const chapters = [
           <strong class="mt-1 block text-base text-[var(--trap)]">O(n)</strong>
         </div>
         <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-center">
-          <span class="block text-[10px] text-[var(--text-muted)]">RESIZE COUNT</span>
+          <span class="block text-[10px] text-[var(--text-muted)]">HOW OFTEN</span>
           <strong class="mt-1 block text-base text-[var(--hint)]">O(log n)</strong>
         </div>
         <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-center">
@@ -344,7 +232,7 @@ const chapters = [
           <strong class="mt-1 block text-base text-[var(--text)]">&lt; 2n = O(n)</strong>
         </div>
         <div class="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3.5 text-center">
-          <span class="block text-[10px] text-[var(--accent)]">AMORTIZED / OP</span>
+          <span class="block text-[10px] text-[var(--accent)]">PER INSERT</span>
           <strong class="mt-1 block text-base text-[var(--accent)]">O(1)</strong>
         </div>
       </div>
@@ -358,7 +246,7 @@ const chapters = [
     void push(int x) { in.push(x); } // Always O(1)
 
     int pop() {
-        // Each element is transferred from 'in' to 'out' AT MOST ONCE!
+        // Each element moves from 'in' to 'out' AT MOST ONCE!
         if (out.empty()) {
             while (!in.empty()) {
                 out.push(in.top());
@@ -373,17 +261,17 @@ const chapters = [
       />
     </article>
 
-    <!-- Chapter 8: Reducible's 5 Steps + P vs NP intro -->
+    <!-- Chapter 8: 5 Simple Steps for Recursion + P vs NP -->
     <article id="ch-5steps" class="scroll-mt-24 space-y-5">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 8 · Reducible (Video 8) &amp; Kunal Kushwaha (Video 2)</p>
-      <h3 class="font-display text-2xl font-bold text-[var(--text)]">5 Simple Steps for Solving Any Recursive Problem</h3>
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Chapter 8 · Practical Problem-Solving</p>
+      <h3 class="font-display text-2xl font-bold text-[var(--text)]">5 Simple Steps to Solve Any Recursive Problem</h3>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {[
-          { n: '1', t: 'Simplest Input', d: 'What is the tiniest valid input? That directly gives your base case (e.g., n == 0 or empty node).' },
-          { n: '2', t: 'Play With Examples', d: 'Draw small cases (n=1, 2, 3, 4) on paper and trace inputs → outputs visibly.' },
-          { n: '3', t: 'Relate Hard to Easy', d: 'Assume your function already works for n−1 or smaller halves. How do you build n from it?' },
-          { n: '4', t: 'Generalize Pattern', d: 'Write the recurrence clearly: what stays constant, and what shrinks toward the base case?' },
-          { n: '5', t: 'Combine Into Code', d: 'Put base case at the top, recursive leap of faith below — then immediately analyze TC & SC!' },
+          { n: '1', t: 'Find the Base Case', d: 'Ask: what is the smallest, simplest input I already know the answer for? (like n = 0 or empty node).' },
+          { n: '2', t: 'Try Small Examples', d: 'Draw n = 1, 2, 3, 4 on paper so you can actually see the output growing step by step.' },
+          { n: '3', t: 'Link Big to Small', d: 'Pretend the function already works for n − 1. How do you turn that smaller answer into n?' },
+          { n: '4', t: 'Spot the Pattern', d: 'Write the clean repeating rule in one sentence before touching your keyboard.' },
+          { n: '5', t: 'Write & Check Cost', d: 'Put base case on top, recursive call below — then immediately check time & stack height!' },
         ].map((s) => (
           <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
@@ -396,11 +284,11 @@ const chapters = [
       </div>
 
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm leading-relaxed text-[var(--text-muted)]">
-        <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Quick Peek · P vs NP (From Kunal Kushwaha's Tutorial)</p>
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Easy Bonus · What Are P, NP, and NP-Complete?</p>
         <p class="mt-2">
-          <strong class="text-[var(--text)]">P (Polynomial Time)</strong> problems can be <em>solved</em> fast (in <span class="inline-code">O(nᵏ)</span>, like sorting or shortest path).
-          <strong class="text-[var(--text)]">NP (Nondeterministic Polynomial)</strong> problems can be <em>verified</em> fast once someone hands you a candidate answer (like checking a solved Sudoku board!).
-          <strong class="text-[var(--text)]">NP-Complete</strong> problems (like 3-SAT or Traveling Salesman decision) are the hardest problems inside NP — no polynomial algorithm is known for any of them yet, which is why backtracking + DP/pruning matters for small <span class="inline-code">n ≤ 20</span>!
+          <strong class="text-[var(--text)]">P</strong> = problems we can <em>solve</em> fast (like sorting or shortest path).
+          <strong class="text-[var(--text)]">NP</strong> = problems where, if someone hands you an answer, you can <em>check</em> it fast (like verifying a finished Sudoku board!).
+          <strong class="text-[var(--text)]">NP-Complete</strong> = the hardest problems in NP — nobody knows a fast polynomial solution for them yet, which is why we only run brute-force / backtracking when <span class="inline-code">n ≤ 20</span>.
         </p>
       </div>
     </article>

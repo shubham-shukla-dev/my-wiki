@@ -12,7 +12,7 @@ const presets = [
     result: 'O(n)',
     example: 'Factorial / Linear Countdown',
     steps: [
-      { step: 'Base', eq: 'T(n) = T(n − 1) + 1', why: 'Each call does O(1) work and shrinks n by 1 (Abdul Bari #1).' },
+      { step: 'Base', eq: 'T(n) = T(n − 1) + 1', why: 'Each call does 1 unit of work and shrinks n by 1.' },
       { step: 'Sub 1', eq: 'T(n) = [T(n − 2) + 1] + 1 = T(n − 2) + 2', why: 'Replace T(n − 1) using the same rule.' },
       { step: 'Sub 2', eq: 'T(n) = T(n − 3) + 3', why: 'Spot the clean pattern forming!' },
       { step: 'General k', eq: 'T(n) = T(n − k) + k', why: 'After k substitutions, we added k ones.' },
@@ -78,7 +78,7 @@ const presetsJson = JSON.stringify(presets);
         Solve Any Recurrence Step-by-Step
       </h2>
       <p class="mt-1 text-xs text-[var(--text-muted)] sm:text-sm">
-        Inspired by <em>Abdul Bari</em> &amp; <em>Kunal Kushwaha</em>: pick a recurrence and reveal each algebra step calmly.
+        Pick a recurrence pattern and reveal each algebra step calmly until the final Big-O pops out.
       </p>
     </div>
 
