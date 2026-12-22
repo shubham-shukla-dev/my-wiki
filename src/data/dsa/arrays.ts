@@ -1,4 +1,5 @@
 import type { DsaTopic } from './types';
+import { arraysExtraQuestions } from './arraysExtraQuestions';
 
 export const arraysTopic: DsaTopic = {
   slug: 'arrays',
@@ -6,8 +7,8 @@ export const arraysTopic: DsaTopic = {
   shortName: 'Arrays',
   phase: 1,
   phaseLabel: 'Phase 1 · Foundations',
-  days: '3–4 Days',
-  targetProblems: 31,
+  days: '5–7 Days',
+  targetProblems: 61,
   order: 2,
   summary:
     'Master every core array pattern from your wiki roadmap: Hashing, Prefix/Suffix, Two Pointers, Sliding Window, Kadane, Binary Search, Greedy, Sorting+Scan, and Special In-Place Tricks.',
@@ -139,6 +140,82 @@ export const arraysTopic: DsaTopic = {
     ],
   },
   logics: [
+    {
+      slug: 'array-basics',
+      title: 'Array Fundamentals & Single-Pass Tricks',
+      subtitle: 'Second Largest · Rotation · Union · Missing · XOR · Leaders',
+      summary: 'Build rock-solid array basics: one-pass tracking, in-place rotation by reversal, merging sorted arrays, missing numbers, streaks, and right-to-left leader scans.',
+      intuition: 'Before reaching for maps or sorting, ask: "Can I solve this in ONE scan with 2 variables, a reversal, or XOR cancellation?"',
+      whenToUse: [
+        'Finding top-2 values, checking sorted order, or counting max consecutive 1s.',
+        'Rotating arrays in O(1) extra space (Reversal Algorithm).',
+        'Finding a missing or single unique number in [0..n] (Gauss sum or XOR).',
+      ],
+      keyInvariants: [
+        'Always take `k = k % n` before rotating an array of length `n`.',
+        'Right-rotation by `k` = reverse all → reverse `[0..k-1]` → reverse `[k..n-1]`.',
+        'XOR cancels identical pairs: `a ^ a = 0` and `a ^ 0 = a`.',
+      ],
+      pitfalls: [
+        'Sorting just to find the second largest element (O(n log n) instead of O(n)).',
+        'Using `n * (n + 1) / 2` in 32-bit `int` without casting to `long long`.',
+      ],
+      timeComplexity: 'O(n)',
+      spaceComplexity: 'O(1)',
+      templateTitle: 'Rotate Array Right by K (Reversal Algorithm)',
+      templateCpp: `void rotateRight(vector<int>& a, int k) {
+    int n = a.size();
+    if (n == 0) return;
+    k %= n;
+    reverse(a.begin(), a.end());
+    reverse(a.begin(), a.begin() + k);
+    reverse(a.begin() + k, a.end());
+}`,
+      flowOverview: 'Watch `[1, 2, 3, 4, 5]` rotate right by `k = 2` in O(1) extra space.',
+      flowSteps: [
+        { step: 1, title: 'Reverse Whole Array', state: 'k = 2 % 5', input: '[1, 2, 3, 4, 5]', output: '[5, 4, 3, 2, 1]', detail: 'Brings the last k elements to the front (reversed).', complexity: 'O(n)', intensity: 35 },
+        { step: 2, title: 'Reverse First k', state: '[0..1]', input: '[5, 4, 3, 2, 1]', output: '[4, 5, 3, 2, 1]', detail: 'Restores original order of the front block.', complexity: 'O(k)', intensity: 68 },
+        { step: 3, title: 'Reverse Remaining', state: '[2..4]', input: '[4, 5, 3, 2, 1]', output: '[4, 5, 1, 2, 3]', detail: 'Restores original order of the tail block — done!', complexity: 'O(n−k)', intensity: 95 },
+      ],
+    },
+    {
+      slug: 'matrix-2d',
+      title: '2D Arrays & Matrix Mastery',
+      subtitle: 'Set Zeroes · Rotate 90° · Spiral · Pascal · 2D Prefix Sum',
+      summary: 'Handle 2D grids cleanly in O(1) extra space using border markers, transpose+reverse, shrinking 4 boundaries, multiplicative nCr, and 2D prefix sums.',
+      intuition: 'Most matrix problems collapse into simple 1D rules: reuse row 0 / col 0 as markers, flip diagonal then reverse rows for 90°, or shrink 4 walls for spiral order.',
+      whenToUse: [
+        'In-place matrix updates without allocating extra O(m×n) memory.',
+        'Rotating square grids by 90° clockwise or counter-clockwise.',
+        'Answering many rectangle sum queries in O(1) after O(m×n) setup.',
+      ],
+      keyInvariants: [
+        'In Transpose (`swap(a[i][j], a[j][i])`), loop `j = i + 1 .. n - 1` so each pair swaps once.',
+        'In Spiral traversal, check `if (top <= bottom)` and `if (left <= right)` before the return sweeps.',
+        'In 2D prefix sum, add top + left and subtract the doubly counted top-left corner.',
+      ],
+      pitfalls: [
+        'Forgetting a separate `col0` flag in Set Matrix Zeroes — cell `(0,0)` overlaps row 0 and col 0!',
+        'Computing factorials for Pascal Triangle (overflows at row 21!). Use `val = val * (r - c) / c`.',
+      ],
+      timeComplexity: 'O(m · n)',
+      spaceComplexity: 'O(1) extra (or O(m·n) prefix)',
+      templateTitle: '2D Prefix Sum Query in O(1)',
+      templateCpp: `// Build padded (m+1) x (n+1) table once:
+vector<vector<int>> p(m + 1, vector<int>(n + 1, 0));
+for (int i = 0; i < m; i++)
+    for (int j = 0; j < n; j++)
+        p[i + 1][j + 1] = mat[i][j] + p[i][j + 1] + p[i + 1][j] - p[i][j];
+
+// Sum of rectangle [r1..r2] x [c1..c2] in O(1):
+int sum = p[r2 + 1][c2 + 1] - p[r1][c2 + 1] - p[r2 + 1][c1] + p[r1][c1];`,
+      flowOverview: 'Build rectangle sums cleanly using inclusion–exclusion.',
+      flowSteps: [
+        { step: 1, title: 'Pad Row 0 & Col 0', state: '(m+1)×(n+1)', input: 'mat[m][n]', output: 'Zero-bordered p[][]', detail: 'Eliminates boundary `if (i > 0)` checks everywhere.', complexity: 'Setup', intensity: 28 },
+        { step: 2, title: 'Fill Prefix Grid', state: 'Top + Left − Diag', input: 'mat[i][j]', output: 'p[i+1][j+1]', detail: 'Subtract p[i][j] once because both top and left include it.', complexity: 'O(m·n)', intensity: 68 },
+        { step: 3, title: 'Query Any Box', state: '4 lookups', input: '(r1,c1) to (r2,c2)', output: 'Exact sum', detail: 'Add back p[r1][c1] after subtracting top and left strips.', complexity: 'O(1)', intensity: 96 },
+      ],
+    },
     {
       slug: 'hashing',
       title: 'Hashing & Complement Lookup',
@@ -613,6 +690,7 @@ for (int x : nums) {
       id: 'rotate-array',
       title: 'Rotate Array',
       lcNumber: 189,
+      gfgUrl: 'https://www.geeksforgeeks.org/problems/rotate-array-by-n-elements-1587115621/1',
       leetcodeUrl: 'https://leetcode.com/problems/rotate-array/',
       difficulty: 'Medium',
       pattern: 'Special Techniques',
@@ -1237,6 +1315,7 @@ public:
       id: 'binary-search-classic',
       title: 'Binary Search',
       lcNumber: 704,
+      gfgUrl: 'https://www.geeksforgeeks.org/problems/binary-search-1587115620/1',
       leetcodeUrl: 'https://leetcode.com/problems/binary-search/',
       difficulty: 'Easy',
       pattern: 'Binary Search',
@@ -1580,5 +1659,6 @@ public:
     return maxSum < 0 ? maxSum : max(maxSum, total - minSum);
 }`,
     },
+    ...arraysExtraQuestions,
   ],
 };
