@@ -916,6 +916,57 @@ nav {
   color: var(--text);
 }
 
+/* Crisp native mathematical derivation blocks inside books */
+.math-eq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.65rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.math-eq--result {
+  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1.15;
+  margin-inline: 0.12rem;
+  font-size: 0.88em;
+}
+
+.math-frac > span:first-child {
+  border-bottom: 1.5px solid currentColor;
+  padding: 0 0.25rem 0.1rem;
+}
+
+.math-frac > span:last-child {
+  padding: 0.1rem 0.25rem 0;
+}
+
+.math-exp {
+  display: inline-flex;
+  align-items: center;
+  transform: translateY(-0.52em);
+  font-size: 0.72em;
+  margin-left: 0.06rem;
+}
+
 [data-code-tab][aria-selected="true"] {
   border-color: var(--accent);
   background: var(--accent);
