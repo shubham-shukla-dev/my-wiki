@@ -28,9 +28,9 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 const flowSteps = [
   { step: '01', title: 'DSA Topic', desc: 'Pick Arrays, Graphs, DP, or Complexity', href: `${baseUrl}topics` },
   { step: '02', title: 'Topic Hero', desc: 'Concept map, prerequisites & progress', href: `${baseUrl}topics/arrays` },
-  { step: '03', title: 'Logic Page', desc: 'Intuition, invariants, pitfalls & template', href: `${baseUrl}topics/arrays/logic/sliding-window` },
+  { step: '03', title: 'Concept Book', desc: 'Subtopics numbered x.y with visuals & C++ templates', href: `${baseUrl}topics/arrays?page=sliding-window` },
   { step: '04', title: 'Questions Hub', desc: 'Filter by pattern, difficulty & status', href: `${baseUrl}topics/arrays/questions` },
-  { step: '05', title: 'Question Hero', desc: 'Hints, dry-run graph, C++/Py & notes', href: `${baseUrl}topics/arrays/questions/move-zeroes` },
+  { step: '05', title: 'Question Details', desc: 'Hints, dry-run graph, C++ & GFG practice', href: `${baseUrl}topics/arrays/questions/move-zeroes` },
 ];
 ---
 
@@ -87,34 +87,21 @@ const flowSteps = [
         </div>
       </div>
 
-      <!-- Live Progress Card -->
+      <!-- Study Library Summary Card -->
       <div class="hero-stagger lg:col-span-5" style="--stagger: 3;">
         <div
-          data-topic-progress="__all__"
-          data-total={stats.questions}
           data-sheen
           class="card-sheen rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm"
         >
-          <div class="flex items-center justify-between gap-2">
-            <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-              Live Study Progress
-            </p>
-            <span class="rounded-full bg-[var(--accent)]/15 px-2.5 py-0.5 text-xs font-semibold text-[var(--accent)]" data-progress-pct>
-              0%
-            </span>
-          </div>
-
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
+            What&apos;s Inside
+          </p>
           <p class="mt-2 font-display text-3xl font-semibold text-[var(--text)]">
-            <span data-progress-count>0</span>
-            <span class="text-lg font-normal text-[var(--text-muted)]"> / {stats.questions} ready problems</span>
+            {stats.topics} Interactive Books
           </p>
-          <p class="mt-1 text-xs text-[var(--text-muted)]">
-            Full roadmap target: ~{stats.targets} problems across 8 phases. Progress &amp; notes save locally in your browser.
+          <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+            Each topic wraps its introduction, concept map, numbered subtopics (<span class="inline-code">x.y</span>), and practice questions with GeeksforGeeks Practice links into one reader.
           </p>
-
-          <div class="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
-            <div data-progress-bar class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%;"></div>
-          </div>
 
           <div class="mt-6 grid grid-cols-3 gap-2.5 text-center">
             <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
@@ -123,7 +110,7 @@ const flowSteps = [
             </div>
             <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
               <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.logics}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">Logic Pages</span>
+              <span class="text-[11px] font-medium text-[var(--text-muted)]">Subtopics</span>
             </div>
             <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
               <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.questions}</span>
@@ -198,8 +185,6 @@ const flowSteps = [
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {topics.map((topic) => (
           <article
-            data-topic-progress={topic.slug}
-            data-total={topic.questions.length}
             data-reveal
             data-sheen
             class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
@@ -218,23 +203,10 @@ const flowSteps = [
               </p>
             </a>
 
-            <!-- Mini Progress Bar -->
-            <div class="mt-5">
-              <div class="flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)]">
-                <span>
-                  <strong class="text-[var(--text)]" data-progress-count>0</strong> / {topic.questions.length} solved
-                </span>
-                <span data-progress-pct>0%</span>
-              </div>
-              <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
-                <div data-progress-bar class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%;"></div>
-              </div>
-            </div>
-
             <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/60 pt-4 mt-5 text-xs font-semibold">
               <div class="flex items-center gap-3 text-[var(--text-muted)]">
-                <a href={`${baseUrl}topics/${topic.slug}/logic`} class="hover:text-[var(--accent)]">
-                  {topic.logics.length} Logic →
+                <a href={`${baseUrl}topics/${topic.slug}`} class="hover:text-[var(--accent)]">
+                  {topic.logics.length} Subtopics →
                 </a>
                 <a href={`${baseUrl}topics/${topic.slug}/questions`} class="hover:text-[var(--accent)]">
                   {topic.questions.length} Questions →
@@ -282,7 +254,7 @@ const flowSteps = [
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {INTERVIEW_PATTERNS.slice(0, 12).map((p) => (
           <a
-            href={`${baseUrl}topics/${p.topicSlug}/logic/${p.logicSlug}`}
+            href={`${baseUrl}topics/${p.topicSlug}?page=${p.logicSlug}`}
             data-sheen
             class="card-sheen rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
           >

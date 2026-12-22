@@ -57,8 +57,6 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         <article
           data-topic-card
           data-phase={String(topic.phase)}
-          data-topic-progress={topic.slug}
-          data-total={topic.questions.length}
           data-sheen
           class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
         >
@@ -74,19 +72,9 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
             <p class="mt-2 text-sm text-[var(--text-muted)]">{topic.summary}</p>
           </a>
 
-          <div class="mt-5">
-            <div class="flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)]">
-              <span><strong class="text-[var(--text)]" data-progress-count>0</strong> / {topic.questions.length} solved</span>
-              <span data-progress-pct>0%</span>
-            </div>
-            <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
-              <div data-progress-bar class="h-full rounded-full bg-[var(--accent)]" style="width: 0%;"></div>
-            </div>
-          </div>
-
           <div class="mt-auto flex items-center justify-between border-t border-[var(--border)]/60 pt-4 mt-5 text-xs font-semibold">
             <div class="flex items-center gap-3 text-[var(--text-muted)]">
-              <a href={`${baseUrl}topics/${topic.slug}/logic`} class="hover:text-[var(--accent)]">{topic.logics.length} Logic</a>
+              <a href={`${baseUrl}topics/${topic.slug}`} class="hover:text-[var(--accent)]">{topic.logics.length} Subtopics</a>
               <a href={`${baseUrl}topics/${topic.slug}/questions`} class="hover:text-[var(--accent)]">{topic.questions.length} Questions</a>
             </div>
             <a href={`${baseUrl}topics/${topic.slug}`} class="text-[var(--accent)]">Open Topic →</a>

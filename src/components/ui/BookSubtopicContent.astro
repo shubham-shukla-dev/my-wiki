@@ -1,0 +1,99 @@
+---
+import type { LogicPage } from '../../data/dsa/types';
+import Badge from './Badge.astro';
+import CodeTabs from './CodeTabs.astro';
+import ArrayPointerVisualizer from '../visuals/ArrayPointerVisualizer.astro';
+import ExecutionFlowGraph from '../visuals/ExecutionFlowGraph.astro';
+
+interface Props {
+  topicSlug: string;
+  logic: LogicPage;
+  sectionNum: string;
+  idPrefix?: string;
+}
+
+const { topicSlug, logic, sectionNum, idPrefix = 'book' } = Astro.props;
+---
+
+<div class="mx-auto max-w-4xl space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      {sectionNum} · Subtopic Notes
+    </p>
+    <div class="flex flex-wrap gap-1.5">
+      <Badge>{logic.timeComplexity}</Badge>
+      <Badge variant="outline">Space: {logic.spaceComplexity}</Badge>
+    </div>
+  </div>
+
+  <div class="kindle-prose space-y-3">
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      {logic.title}
+    </h3>
+    <p class="text-sm font-medium text-[var(--accent)]">{logic.subtitle}</p>
+    <p class="text-[var(--text-muted)]">{logic.summary}</p>
+    <blockquote class="rounded-2xl border border-[var(--border)] border-l-4 border-l-[var(--accent)] bg-[var(--bg)] p-4 text-sm text-[var(--text)]">
+      <strong class="text-[var(--accent)]">Intuition:</strong> {logic.intuition}
+    </blockquote>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+    <div class="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent-soft)]/50 p-4">
+      <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--accent)]">✦ Spot The Clue</p>
+      <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--text)]">
+        {logic.whenToUse.map((item) => (
+          <li class="flex items-start gap-2">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/60 p-4">
+      <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--hint)]">◎ Key Invariants</p>
+      <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--text)]">
+        {logic.keyInvariants.map((item) => (
+          <li class="flex items-start gap-2">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--hint)]" aria-hidden="true"></span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rounded-2xl border border-[var(--trap)]/35 bg-[var(--trap-soft)]/60 p-4">
+      <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--trap)]">△ Bug Traps</p>
+      <ul class="mt-2 space-y-1.5 text-xs leading-relaxed text-[var(--text)]">
+        {logic.pitfalls.map((item) => (
+          <li class="flex items-start gap-2">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--trap)]" aria-hidden="true"></span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  {logic.arrayTrace && (
+    <ArrayPointerVisualizer id={`${idPrefix}-av-${topicSlug}-${logic.slug}`} trace={logic.arrayTrace} />
+  )}
+
+  {logic.flowSteps.length > 0 && (
+    <ExecutionFlowGraph
+      id={`${idPrefix}-flow-${topicSlug}-${logic.slug}`}
+      eyebrow="Dry-Run Steps"
+      heading={`How ${logic.title} Works`}
+      overview={logic.flowOverview}
+      steps={logic.flowSteps}
+    />
+  )}
+
+  {logic.templateCpp && (
+    <CodeTabs
+      id={`${idPrefix}-code-${topicSlug}-${logic.slug}`}
+      title={logic.templateTitle ?? 'C++ Template'}
+      cpp={logic.templateCpp}
+    />
+  )}
+</div>

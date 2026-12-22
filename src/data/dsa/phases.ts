@@ -81,7 +81,7 @@ export const WEEKLY_ROUTINE = [
     day: 'Saturday',
     label: 'Consolidate',
     items: [
-      'Re-visit questions marked "Needs Revision"',
+      'Re-visit tricky questions and edge cases',
       'Review pattern recognition cues across topics',
       'Re-code optimal templates from blank memory',
     ],

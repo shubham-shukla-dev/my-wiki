@@ -1,7 +1,8 @@
 ---
 import type { DsaTopic } from '../../data/dsa/types';
 import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
-import Badge from '../ui/Badge.astro';
+import BookSubtopicContent from '../ui/BookSubtopicContent.astro';
+import BookQuestionList from '../ui/BookQuestionList.astro';
 import ComplexityCurvesChart from '../visuals/ComplexityCurvesChart.astro';
 import RecursionTreeVisual from '../visuals/RecursionTreeVisual.astro';
 import RecurrenceUnrollVisual from '../visuals/RecurrenceUnrollVisual.astro';
@@ -20,36 +21,70 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
+const getLogic = (slug: string) => topic.logics.find((l) => l.slug === slug)!;
+const getQs = (slug: string) => topic.questions.filter((q) => q.logicSlug === slug);
+
+const asymLogic = getLogic('asymptotic-notations');
+const loopLogic = getLogic('complexity-patterns');
+const recLogic = getLogic('recursion-complexity');
+const masterLogic = getLogic('master-theorem');
+const amortLogic = getLogic('amortized-analysis');
+const bitLogic = getLogic('bit-manipulation');
+
+const asymQs = getQs('asymptotic-notations');
+const loopQs = getQs('complexity-patterns');
+const recQs = getQs('recursion-complexity');
+const masterQs = getQs('master-theorem');
+const amortQs = getQs('amortized-analysis');
+const bitQs = getQs('bit-manipulation');
+
 const chapters: BookChapterMeta[] = [
-  { num: 1, title: 'Introduction & Core Ideas', meta: '1 min' },
-  { num: 2, title: 'Why Count Steps Instead of Seconds?', meta: '1 min' },
-  { num: 3, title: 'The 3 Simple Rules & 10⁸ Guide', meta: '2 min' },
-  { num: 4, title: 'Big-O, Big-Ω, and Big-Θ', meta: '2 min' },
-  { num: 5, title: 'Space Complexity', meta: '1 min' },
-  { num: 6, title: 'Recursion: Time vs Stack Space', meta: '2 min' },
-  { num: 7, title: 'Solving Recurrences', meta: '2 min' },
-  { num: 8, title: 'Amortized Cost', meta: '2 min' },
-  { num: 9, title: '5 Steps for Recursion & NP', meta: '2 min' },
-  { num: 10, title: 'Concept Map (Step 1 → 6)', meta: 'map' },
-  { num: 11, title: `All Subtopics (${topic.logics.length})`, meta: 'index' },
-  { num: 12, title: 'Worked Example (30s Revision)', meta: 'revise' },
-  { num: 13, title: 'Final Check: Rapid Drill', meta: 'drill' },
+  { num: '1', title: 'Introduction & Core Ideas', slug: 'intro', meta: '1 min', isSection: true },
+
+  { num: '2', title: 'Why Count Steps Instead of Seconds?', slug: 'asymptotic-notations', meta: '1 min', isSection: true },
+  { num: '2.1', title: 'The 3 Simple Rules & 10⁸ Guide', slug: 'rules-guide', meta: '2 min', indent: true },
+  { num: '2.2', title: 'Big-O, Big-Ω, and Big-Θ', slug: 'big-o-bounds', meta: '2 min', indent: true },
+  { num: '2.3', title: `Questions · Asymptotic Bounds (${asymQs.length})`, slug: 'q-asymptotic', meta: 'practice', indent: true },
+
+  { num: '3', title: 'Loop & Pattern Counting', slug: 'complexity-patterns', meta: 'concept', isSection: true },
+  { num: '3.1', title: `Questions · Loops & Patterns (${loopQs.length})`, slug: 'q-loops', meta: 'practice', indent: true },
+
+  { num: '4', title: 'Space Complexity', slug: 'space-complexity', meta: '1 min', isSection: true },
+
+  { num: '5', title: 'Recursion: Time vs Stack Space', slug: 'recursion-complexity', meta: '2 min', isSection: true },
+  { num: '5.1', title: '5 Steps for Recursion & P vs NP', slug: 'recursion-steps', meta: '2 min', indent: true },
+  { num: '5.2', title: `Questions · Recursion (${recQs.length})`, slug: 'q-recursion', meta: 'practice', indent: true },
+
+  { num: '6', title: 'Solving Recurrences', slug: 'master-theorem', meta: '2 min', isSection: true },
+  { num: '6.1', title: 'Master Theorem Notes & Template', slug: 'master-notes', meta: 'concept', indent: true },
+  { num: '6.2', title: `Questions · Recurrences (${masterQs.length})`, slug: 'q-master', meta: 'practice', indent: true },
+
+  { num: '7', title: 'Amortized Cost & 2-Stack Queue', slug: 'amortized-analysis', meta: '2 min', isSection: true },
+  { num: '7.1', title: `Questions · Amortized Cost (${amortQs.length})`, slug: 'q-amortized', meta: 'practice', indent: true },
+
+  { num: '8', title: 'Bit Manipulation', slug: 'bit-manipulation', meta: 'concept', isSection: true },
+  { num: '8.1', title: `Questions · Bit Manipulation (${bitQs.length})`, slug: 'q-bits', meta: 'practice', indent: true },
+
+  { num: '9', title: 'Concept Map (Step 1 → 6)', slug: 'concept-map', meta: 'map', isSection: true },
+  { num: '10', title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
+  { num: '11', title: 'Final Check: Rapid Drill', slug: 'rapid-drill', meta: 'drill', isSection: true },
 ];
 
 const total = chapters.length;
+let p = 0;
 ---
 
 <InteractiveBook
   id="time-and-space-complexity"
   sectionId="reading-guide"
-  eyebrow={`Interactive Book · ${total} Pages`}
+  eyebrow={`Interactive Book · ${total} Pages · Subtopics + Practice`}
   title={topic.name}
   chapters={chapters}
 >
-  <!-- PAGE 1: Introduction & Core Ideas -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="0">
+  <!-- 1. Introduction & Core Ideas -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)}>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 1 of {total} · Introduction &amp; Core Ideas
+      1 · Introduction &amp; Core Ideas
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       What is {topic.name}?
@@ -68,35 +103,46 @@ const total = chapters.length;
       </ul>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2 pt-1">
-      <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Before you start:</span>
-      {topic.prerequisites.map((pre) => (
-        <Badge variant="outline">{pre}</Badge>
-      ))}
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+      <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">Before You Start</p>
+      <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+        {topic.prerequisites.map((pre) => (
+          <li class="flex items-start gap-2.5">
+            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+            <span>{pre}</span>
+          </li>
+        ))}
+      </ul>
     </div>
 
-    <div class="flex flex-wrap gap-2 pt-2">
-      <button
-        type="button"
-        data-book-goto="9"
-        class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-      >
-        Concept Map (Step 1 → 6)
-      </button>
-      <button
-        type="button"
-        data-book-goto="12"
-        class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-      >
-        Skip to Rapid Drill →
-      </button>
-    </div>
+    <ul class="max-w-sm space-y-2 pt-1">
+      <li>
+        <button
+          type="button"
+          data-book-goto="concept-map"
+          class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <span>9 · Concept Map</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </li>
+      <li>
+        <button
+          type="button"
+          data-book-goto="rapid-drill"
+          class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <span>11 · Rapid Drill</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </li>
+    </ul>
   </article>
 
-  <!-- PAGE 2 -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="1" hidden>
+  <!-- 2. Why Count Steps Instead of Seconds? -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 2 of {total} · 1 min read
+      2 · 1 min read
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       Why Count Steps Instead of Seconds?
@@ -129,10 +175,10 @@ const total = chapters.length;
     </blockquote>
   </article>
 
-  <!-- PAGE 3 -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="2" hidden>
+  <!-- 2.1 The 3 Simple Rules -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 3 of {total} · 2 min read
+      2.1 · 2 min read
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       The 3 Simple Rules &amp; <span class="font-mono">~10⁸ steps/sec</span>
@@ -187,10 +233,10 @@ const total = chapters.length;
     />
   </article>
 
-  <!-- PAGE 4 -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="3" hidden>
+  <!-- 2.2 Big-O, Big-Ω, and Big-Θ -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 4 of {total} · 2 min read
+      2.2 · 2 min read
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       Big-O, Big-Ω, and Big-Θ
@@ -217,9 +263,13 @@ const total = chapters.length;
     <figure class="space-y-2">
       <ComplexityCurvesChart id="book-bigo-chart" />
       <figcaption class="text-center text-xs text-[var(--text-muted)]">
-        Figure 4.1 — Click any complexity pill above and drag <span class="inline-code">n</span> to compare growth.
+        Figure 2.2 — Click any complexity pill above and drag <span class="inline-code">n</span> to compare growth.
       </figcaption>
     </figure>
+
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--text-muted)]">
+      <strong class="text-[var(--text)]">Quick notes from {asymLogic.title}:</strong> {asymLogic.intuition}
+    </div>
 
     <QuickCheck
       id="qc-bigo"
@@ -231,10 +281,44 @@ const total = chapters.length;
     />
   </article>
 
-  <!-- PAGE 5 -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="4" hidden>
+  <!-- 2.3 Questions: Asymptotic Notations -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookQuestionList
+      topicSlug={topic.slug}
+      sectionNum="2.3"
+      totalPages={total}
+      heading="Practice: Asymptotic Bounds"
+      subtitle="Click any question to open its full walkthrough, hints, and C++ solution."
+      questions={asymQs}
+    />
+  </article>
+
+  <!-- 3. Loop & Pattern Counting -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookSubtopicContent
+      topicSlug={topic.slug}
+      logic={loopLogic}
+      sectionNum="3"
+      idPrefix="cx-book"
+    />
+  </article>
+
+  <!-- 3.1 Questions: Loop & Pattern Counting -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookQuestionList
+      topicSlug={topic.slug}
+      sectionNum="3.1"
+      totalPages={total}
+      heading="Practice: Loops & Pattern Counting"
+      subtitle="Test yourself on O(log n), harmonic loops, and sieve complexity. GFG Practice links are shown first."
+      questions={loopQs}
+    />
+  </article>
+
+  <!-- 4. Space Complexity -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 5 of {total} · 1 min read
+      4 · 1 min read
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       Space Complexity
@@ -258,10 +342,10 @@ const total = chapters.length;
     </div>
   </article>
 
-  <!-- PAGE 6 -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="5" hidden>
+  <!-- 5. Recursion: Time vs Stack Space -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 6 of {total} · 2 min read
+      5 · 2 min read
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       Recursion: Time vs Stack Space
@@ -273,7 +357,7 @@ const total = chapters.length;
     <figure class="space-y-2">
       <RecursionTreeVisual id="book-rec-tree" />
       <figcaption class="text-center text-xs text-[var(--text-muted)]">
-        Figure 6.1 — Press <strong>Trace Stack</strong> and compare <span class="inline-code">fib(4)</span> against <span class="inline-code">fact(4)</span>.
+        Figure 5 — Press <strong>Trace Stack</strong> and compare <span class="inline-code">fib(4)</span> against <span class="inline-code">fact(4)</span>.
       </figcaption>
     </figure>
 
@@ -287,10 +371,62 @@ const total = chapters.length;
     />
   </article>
 
-  <!-- PAGE 7 -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="6" hidden>
+  <!-- 5.1 5 Steps for Recursion & P vs NP -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 7 of {total} · 2 min read
+      5.1 · 2 min read
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      5 Steps for Recursion &amp; P vs NP
+    </h3>
+
+    <ol class="space-y-2.5 text-sm">
+      {[
+        { n: '1', t: 'Find the Base Case', d: 'What is the tiniest input whose answer you already know?' },
+        { n: '2', t: 'Try Small Examples', d: 'Draw n = 1, 2, 3, 4 on paper to see the output growing.' },
+        { n: '3', t: 'Link Big to Small', d: 'Pretend the function already works for n − 1 — build n from it.' },
+        { n: '4', t: 'Write the Pattern', d: 'Say the repeating rule in one short sentence before coding.' },
+        { n: '5', t: 'Code & Check Cost', d: 'Base case on top, recursive call below, then check time & stack height!' },
+      ].map((s) => (
+        <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+          <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+            {s.n}
+          </span>
+          <span><strong class="text-[var(--text)]">{s.t}:</strong> <span class="text-[var(--text-muted)]">{s.d}</span></span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm leading-relaxed text-[var(--text-muted)]">
+      <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">P, NP, and NP-Complete</p>
+      <p class="mt-1.5">
+        <strong class="text-[var(--text)]">P</strong> = fast to solve (sorting, shortest path).
+        <strong class="text-[var(--text)]">NP</strong> = fast to <em>check</em> once given an answer (Sudoku).
+        <strong class="text-[var(--text)]">NP-Complete</strong> = hardest problems in NP — no fast formula known yet, so brute force / backtracking is used only for small <span class="inline-code">n ≤ 20</span>.
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs text-[var(--text-muted)]">
+      <strong class="text-[var(--text)]">Key invariant ({recLogic.timeComplexity}):</strong> {recLogic.keyInvariants[0]}
+    </div>
+  </article>
+
+  <!-- 5.2 Questions: Recursion -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookQuestionList
+      topicSlug={topic.slug}
+      sectionNum="5.2"
+      totalPages={total}
+      heading="Practice: Recursion Complexity"
+      subtitle="See how call-tree work vs call-stack depth plays out in practice."
+      questions={recQs}
+    />
+  </article>
+
+  <!-- 6. Solving Recurrences -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      6 · 2 min read
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       Solving Recurrences
@@ -302,15 +438,37 @@ const total = chapters.length;
     <figure class="space-y-2">
       <RecurrenceUnrollVisual id="book-unroll" />
       <figcaption class="text-center text-xs text-[var(--text-muted)]">
-        Figure 7.1 — Switch between all 4 classic equations and reveal one algebra line at a time.
+        Figure 6 — Switch between all 4 classic equations and reveal one algebra line at a time.
       </figcaption>
     </figure>
   </article>
 
-  <!-- PAGE 8 -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="7" hidden>
+  <!-- 6.1 Master Theorem Notes -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookSubtopicContent
+      topicSlug={topic.slug}
+      logic={masterLogic}
+      sectionNum="6.1"
+      idPrefix="cx-book"
+    />
+  </article>
+
+  <!-- 6.2 Questions: Recurrences -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookQuestionList
+      topicSlug={topic.slug}
+      sectionNum="6.2"
+      totalPages={total}
+      heading="Practice: Divide & Conquer Recurrences"
+      subtitle="Classic problems solved by halving the search space or counting across merge halves."
+      questions={masterQs}
+    />
+  </article>
+
+  <!-- 7. Amortized Cost -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 8 of {total} · 2 min read
+      7 · 2 min read
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       Amortized Cost
@@ -355,6 +513,10 @@ const total = chapters.length;
 };`}
     />
 
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs text-[var(--text-muted)]">
+      <strong class="text-[var(--text)]">Watch out:</strong> {amortLogic.pitfalls[0]}
+    </div>
+
     <QuickCheck
       id="qc-amortized"
       storageKey="complexity-ch7"
@@ -365,46 +527,44 @@ const total = chapters.length;
     />
   </article>
 
-  <!-- PAGE 9 -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="8" hidden>
-    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 9 of {total} · 2 min read
-    </p>
-    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-      5 Steps for Recursion &amp; P vs NP
-    </h3>
-
-    <ol class="space-y-2.5 text-sm">
-      {[
-        { n: '1', t: 'Find the Base Case', d: 'What is the tiniest input whose answer you already know?' },
-        { n: '2', t: 'Try Small Examples', d: 'Draw n = 1, 2, 3, 4 on paper to see the output growing.' },
-        { n: '3', t: 'Link Big to Small', d: 'Pretend the function already works for n − 1 — build n from it.' },
-        { n: '4', t: 'Write the Pattern', d: 'Say the repeating rule in one short sentence before coding.' },
-        { n: '5', t: 'Code & Check Cost', d: 'Base case on top, recursive call below, then check time & stack height!' },
-      ].map((s) => (
-        <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
-          <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
-            {s.n}
-          </span>
-          <span><strong class="text-[var(--text)]">{s.t}:</strong> <span class="text-[var(--text-muted)]">{s.d}</span></span>
-        </li>
-      ))}
-    </ol>
-
-    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm leading-relaxed text-[var(--text-muted)]">
-      <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">P, NP, and NP-Complete</p>
-      <p class="mt-1.5">
-        <strong class="text-[var(--text)]">P</strong> = fast to solve (sorting, shortest path).
-        <strong class="text-[var(--text)]">NP</strong> = fast to <em>check</em> once given an answer (Sudoku).
-        <strong class="text-[var(--text)]">NP-Complete</strong> = hardest problems in NP — no fast formula known yet, so brute force / backtracking is used only for small <span class="inline-code">n ≤ 20</span>.
-      </p>
-    </div>
+  <!-- 7.1 Questions: Amortized Analysis -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookQuestionList
+      topicSlug={topic.slug}
+      sectionNum="7.1"
+      totalPages={total}
+      heading="Practice: Amortized Analysis"
+      subtitle="Reason about average cost over a sequence of operations."
+      questions={amortQs}
+    />
   </article>
 
-  <!-- PAGE 10: Concept Map (inside the same book) -->
-  <article class="kindle-page mx-auto max-w-4xl space-y-4" data-book-page="9" hidden>
+  <!-- 8. Bit Manipulation -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookSubtopicContent
+      topicSlug={topic.slug}
+      logic={bitLogic}
+      sectionNum="8"
+      idPrefix="cx-book"
+    />
+  </article>
+
+  <!-- 8.1 Questions: Bit Manipulation -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookQuestionList
+      topicSlug={topic.slug}
+      sectionNum="8.1"
+      totalPages={total}
+      heading="Practice: Bit Manipulation"
+      subtitle="Fast O(1)-space integer tricks with direct GeeksforGeeks Practice links."
+      questions={bitQs}
+    />
+  </article>
+
+  <!-- 9. Concept Map -->
+  <article class="kindle-page mx-auto max-w-4xl space-y-4" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 10 of {total} · Learning Path
+      9 · Learning Path
     </p>
     <ConceptMapFlow
       title={topic.name}
@@ -412,52 +572,14 @@ const total = chapters.length;
       overview={topic.conceptMap.overview}
       nodes={topic.conceptMap.nodes}
       edges={topic.conceptMap.edges}
+      inBook={true}
     />
   </article>
 
-  <!-- PAGE 11: All Subtopics Overview -->
-  <article class="kindle-page mx-auto max-w-4xl space-y-5" data-book-page="10" hidden>
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-          Page 11 of {total} · Subtopics Index
-        </p>
-        <h3 class="mt-1 font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-          All Subtopics ({topic.logics.length})
-        </h3>
-      </div>
-      <a
-        href={`${baseUrl}topics/${topic.slug}/logic`}
-        class="inline-flex min-h-9 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-      >
-        Open Subtopics Page →
-      </a>
-    </div>
-
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {topic.logics.map((logic, idx) => (
-        <a
-          href={`${baseUrl}topics/${topic.slug}/logic/${logic.slug}`}
-          class="group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 transition-colors hover:border-[var(--accent)]"
-        >
-          <div class="flex items-center justify-between gap-2">
-            <Badge variant="outline">Subtopic {String(idx + 1).padStart(2, '0')}</Badge>
-            <span class="font-mono text-[11px] text-[var(--text-muted)]">{logic.timeComplexity}</span>
-          </div>
-          <h4 class="mt-2.5 font-display text-lg font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
-            {logic.title}
-          </h4>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{logic.summary}</p>
-          <span class="mt-auto pt-3 text-xs font-semibold text-[var(--accent)]">Open Subtopic Book →</span>
-        </a>
-      ))}
-    </div>
-  </article>
-
-  <!-- PAGE 12: Worked Example (30-Second Revision) -->
-  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="11" hidden>
+  <!-- 10. Worked Example (30s Revision) -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 12 of {total} · Revise in 30 Seconds
+      10 · Revise in 30 Seconds
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       {topic.workedExample.title}
@@ -499,10 +621,10 @@ const total = chapters.length;
     </a>
   </article>
 
-  <!-- PAGE 13: Final Rapid Drill -->
-  <article class="kindle-page mx-auto max-w-3xl space-y-4" data-book-page="12" hidden>
+  <!-- 11. Final Rapid Drill -->
+  <article class="kindle-page mx-auto max-w-3xl space-y-4" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      Page 13 of {total} · Final Check
+      11 · Final Check
     </p>
     <SpotTheComplexityDrill id="book-rapid-drill" />
   </article>

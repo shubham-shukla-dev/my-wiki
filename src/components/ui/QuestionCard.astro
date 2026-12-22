@@ -25,30 +25,21 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   data-logic={question.logicSlug}
   data-topic={topicSlug}
   data-title={question.title.toLowerCase()}
-  data-solved="false"
-  data-revisit="false"
   data-sheen
   class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
 >
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap items-center gap-1.5">
       <DifficultyBadge difficulty={question.difficulty} />
-      {question.lcNumber && (
+      {question.gfgUrl ? (
+        <Badge variant="outline">GFG</Badge>
+      ) : question.lcNumber ? (
         <Badge variant="outline">LC {question.lcNumber}</Badge>
-      )}
+      ) : null}
       {showTopic && topicName && (
         <Badge variant="default">{topicName}</Badge>
       )}
     </div>
-
-    <button
-      type="button"
-      data-toggle-solved={qKey}
-      aria-pressed="false"
-      class="status-toggle inline-flex min-h-8 items-center rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 text-[11px] font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-    >
-      <span data-solved-label>Mark Solved</span>
-    </button>
   </div>
 
   <a
@@ -66,19 +57,40 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/60 pt-3.5 mt-4 text-xs">
     <div class="flex flex-wrap items-center gap-2">
       <a
-        href={`${baseUrl}topics/${topicSlug}/logic/${question.logicSlug}`}
+        href={`${baseUrl}topics/${topicSlug}?page=${question.logicSlug}`}
         class="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-0.5 font-medium text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
       >
-        Logic: {question.pattern}
+        {question.pattern}
       </a>
       <span class="font-mono text-[11px] text-[var(--text-muted)]">{question.timeComplexity}</span>
     </div>
 
-    <a
-      href={`${baseUrl}topics/${topicSlug}/questions/${question.id}`}
-      class="font-semibold text-[var(--accent)] hover:underline"
-    >
-      Open Hero →
-    </a>
+    <div class="flex items-center gap-2.5">
+      {question.gfgUrl ? (
+        <a
+          href={question.gfgUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-semibold text-[var(--text-muted)] hover:text-[var(--accent)] hover:underline"
+        >
+          GFG ↗
+        </a>
+      ) : question.leetcodeUrl ? (
+        <a
+          href={question.leetcodeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-semibold text-[var(--text-muted)] hover:text-[var(--accent)] hover:underline"
+        >
+          LC ↗
+        </a>
+      ) : null}
+      <a
+        href={`${baseUrl}topics/${topicSlug}/questions/${question.id}`}
+        class="font-semibold text-[var(--accent)] hover:underline"
+      >
+        Details →
+      </a>
+    </div>
   </div>
 </article>

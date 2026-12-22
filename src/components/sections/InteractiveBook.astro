@@ -1,8 +1,11 @@
 ---
 export interface BookChapterMeta {
-  num: number;
+  num: string;
   title: string;
   meta?: string;
+  slug?: string;
+  indent?: boolean;
+  isSection?: boolean;
 }
 
 interface Props {
@@ -20,12 +23,33 @@ const {
   title,
   chapters,
   sectionId,
-  maxWidthClass = 'max-w-5xl',
+  maxWidthClass = 'max-w-6xl',
 } = Astro.props;
+
+// Group flat chapter list into a hierarchy based on `num` (e.g. "2" -> children "2.1", "2.2", "2.3")
+interface TocNode {
+  index: number;
+  ch: BookChapterMeta;
+  children: { index: number; ch: BookChapterMeta }[];
+}
+
+const tocTree: TocNode[] = [];
+chapters.forEach((ch, index) => {
+  const isChild = ch.num.includes('.') || Boolean(ch.indent);
+  if (isChild && tocTree.length > 0) {
+    const parentNum = ch.num.includes('.') ? ch.num.split('.')[0] : '';
+    const matchingParent = parentNum
+      ? [...tocTree].reverse().find((n) => n.ch.num === parentNum)
+      : tocTree[tocTree.length - 1];
+    (matchingParent ?? tocTree[tocTree.length - 1]).children.push({ index, ch });
+  } else {
+    tocTree.push({ index, ch, children: [] });
+  }
+});
 
 const tocId = `book-toc-${id}`;
 const headingId = `book-heading-${id}`;
-const firstTitle = chapters[0]?.title ?? 'Page 1';
+const firstLabel = chapters[0] ? `${chapters[0].num} · ${chapters[0].title}` : 'Page 1';
 const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100) : 100;
 ---
 
@@ -34,6 +58,8 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
   class="kindle-book mt-10 scroll-mt-20 border-t border-[var(--border)] pt-10"
   data-kindle-book
   data-book-id={id}
+  data-toc-desktop="open"
+  data-toc-mobile="closed"
   aria-labelledby={headingId}
 >
   <div class={`kindle-inner mx-auto ${maxWidthClass}`}>
@@ -56,19 +82,19 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
     <div class="kindle-page-frame" style="perspective: 1200px;">
       <!-- Top Reader Toolbar -->
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-muted)]/55 px-4 py-2.5 sm:px-6">
-        <div class="flex items-center gap-2">
+        <div class="flex min-w-0 items-center gap-2">
           <button
             type="button"
             data-book-toc-toggle
-            aria-expanded="false"
+            aria-expanded="true"
             aria-controls={tocId}
-            class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
+            class="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
           >
             <span aria-hidden="true">☰</span>
             <span>Contents</span>
           </button>
-          <span data-book-running-title class="hidden max-w-[36ch] truncate text-xs font-medium text-[var(--text-muted)] sm:inline lg:max-w-[50ch]">
-            Page 1 · {firstTitle}
+          <span data-book-running-title class="hidden max-w-[34ch] truncate text-xs font-medium text-[var(--text-muted)] sm:inline lg:max-w-[48ch]">
+            {firstLabel}
           </span>
         </div>
 
@@ -106,36 +132,85 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
         </div>
       </div>
 
-      <!-- Fixed-Height Book Reading Viewport (TOC overlays inside so frame size stays constant) -->
-      <div class="kindle-viewport-wrap">
-        <div id={tocId} data-book-toc hidden class="kindle-toc-overlay border-b border-[var(--border)] bg-[var(--bg)]/98 px-4 py-4 backdrop-blur-sm sm:px-6">
-          <div class="flex items-center justify-between gap-2 pb-2">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Table of Contents</p>
-            <span class="font-mono text-[11px] text-[var(--text-muted)]">{chapters.length} {chapters.length === 1 ? 'page' : 'pages'}</span>
-          </div>
-          <ol class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {chapters.map((ch, idx) => (
-              <li>
-                <button
-                  type="button"
-                  data-book-jump={idx}
-                  data-book-title={ch.title}
-                  class="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-left text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] aria-[current=page]:border-[var(--accent)] aria-[current=page]:bg-[var(--accent-soft)] aria-[current=page]:text-[var(--accent)]"
-                >
-                  <span class="truncate">
-                    <span class="mr-1.5 font-mono opacity-75">{ch.num}.</span>
-                    {ch.title}
-                  </span>
-                  <span class="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
-                    {ch.meta ?? `${ch.num}`}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <!-- Fixed-Height Split Shell: Left Hierarchical TOC + Right Reading Viewport -->
+      <div class="kindle-shell">
+        <div data-book-toc-backdrop class="kindle-toc-backdrop" aria-hidden="true"></div>
 
-        <div data-book-viewport class="kindle-viewport px-5 py-7 sm:px-10 sm:py-9">
+        <!-- Left Hierarchical Table of Contents Sidebar -->
+        <aside id={tocId} data-book-toc aria-label="Table of contents" class="kindle-toc-sidebar p-3.5">
+          <div class="mb-3 flex items-center justify-between gap-2 border-b border-[var(--border)]/70 px-1 pb-2.5">
+            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
+              Contents
+            </p>
+            <span class="font-mono text-[10px] text-[var(--text-muted)]">
+              {chapters.length} {chapters.length === 1 ? 'page' : 'pages'}
+            </span>
+          </div>
+
+          <nav aria-label="Book chapters">
+            <ol class="space-y-1">
+              {tocTree.map((node) => (
+                <li
+                  class="kindle-toc-group"
+                  data-toc-group={node.ch.num}
+                  data-expanded="true"
+                  data-active-branch="false"
+                >
+                  <div class="kindle-toc-parent-row flex items-center gap-1">
+                    {node.children.length > 0 ? (
+                      <button
+                        type="button"
+                        data-toc-collapse
+                        aria-expanded="true"
+                        aria-label={`Toggle ${node.ch.title} subtopics`}
+                        class="inline-flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-[11px] text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--accent)]"
+                      >
+                        <span class="kindle-toc-chevron inline-block" aria-hidden="true">▾</span>
+                      </button>
+                    ) : (
+                      <span class="h-8 w-6 shrink-0" aria-hidden="true"></span>
+                    )}
+
+                    <button
+                      type="button"
+                      data-book-jump={node.index}
+                      data-book-num={node.ch.num}
+                      data-book-title={node.ch.title}
+                      data-book-slug={node.ch.slug ?? ''}
+                      class="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface)] aria-[current=page]:bg-[var(--accent-soft)] aria-[current=page]:text-[var(--accent)] aria-[current=page]:font-bold"
+                    >
+                      <span class="shrink-0 font-mono text-[11px] font-bold text-[var(--accent)]">{node.ch.num}</span>
+                      <span class="truncate">{node.ch.title}</span>
+                    </button>
+                  </div>
+
+                  {node.children.length > 0 && (
+                    <ol class="kindle-toc-children mt-0.5 space-y-0.5">
+                      {node.children.map((child) => (
+                        <li>
+                          <button
+                            type="button"
+                            data-book-jump={child.index}
+                            data-book-num={child.ch.num}
+                            data-book-title={child.ch.title}
+                            data-book-slug={child.ch.slug ?? ''}
+                            class="flex min-h-8 w-full items-center gap-2 rounded-lg px-2 py-1 text-left text-[11.5px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text)] aria-[current=page]:bg-[var(--accent-soft)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--accent)]"
+                          >
+                            <span class="shrink-0 font-mono text-[10.5px] font-semibold opacity-80">{child.ch.num}</span>
+                            <span class="truncate">{child.ch.title}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </aside>
+
+        <!-- Right Reading Viewport (constant height, scrolls internally) -->
+        <div data-book-viewport class="kindle-viewport px-5 py-7 sm:px-9 sm:py-8">
           <slot />
         </div>
       </div>
@@ -182,9 +257,11 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
     if (pages.length === 0) return;
 
     const viewport = root.querySelector<HTMLElement>('[data-book-viewport]');
-    const tocPanel = root.querySelector<HTMLElement>('[data-book-toc]');
+    const tocSidebar = root.querySelector<HTMLElement>('[data-book-toc]');
+    const tocBackdrop = root.querySelector<HTMLElement>('[data-book-toc-backdrop]');
     const tocToggle = root.querySelector<HTMLButtonElement>('[data-book-toc-toggle]');
     const tocBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-book-jump]'));
+    const tocGroups = Array.from(root.querySelectorAll<HTMLElement>('[data-toc-group]'));
     const runningTitle = root.querySelector<HTMLElement>('[data-book-running-title]');
     const prevBtn = root.querySelector<HTMLButtonElement>('[data-book-prev]');
     const nextBtn = root.querySelector<HTMLButtonElement>('[data-book-next]');
@@ -194,6 +271,24 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
     const expandIcon = root.querySelector<HTMLElement>('[data-book-expand-icon]');
     const expandLbl = root.querySelector<HTMLElement>('[data-book-expand-label]');
     const fontBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-book-font]'));
+
+    const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
+
+    const setGroupExpanded = (group: HTMLElement, expanded: boolean) => {
+      group.dataset.expanded = String(expanded);
+      const btn = group.querySelector<HTMLButtonElement>('[data-toc-collapse]');
+      const list = group.querySelector<HTMLElement>('.kindle-toc-children');
+      if (btn) btn.setAttribute('aria-expanded', String(expanded));
+      if (list) list.hidden = !expanded;
+    };
+
+    const syncTocButtonAria = () => {
+      if (!tocToggle) return;
+      const open = isDesktop()
+        ? root.dataset.tocDesktop !== 'closed'
+        : root.dataset.tocMobile === 'open';
+      tocToggle.setAttribute('aria-expanded', String(open));
+    };
 
     const FONT_SIZES = ['0.94rem', '1.03rem', '1.13rem', '1.24rem'];
     let fontIdx = 1;
@@ -207,10 +302,29 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
     };
     applyFont();
 
+    // Support direct ?page=<slug-or-number> deep-linking into a chapter
     let current = 0;
+    let matchedQuery = false;
     try {
-      const saved = Number(localStorage.getItem(PAGE_KEY));
-      if (Number.isInteger(saved) && saved >= 0 && saved < pages.length) current = saved;
+      const params = new URLSearchParams(window.location.search);
+      const qPage = params.get('page');
+      if (qPage) {
+        const bySlug = tocBtns.findIndex((b) => b.dataset.bookSlug === qPage || b.dataset.bookNum === qPage);
+        if (bySlug >= 0) {
+          current = bySlug;
+          matchedQuery = true;
+        } else {
+          const asIdx = Number(qPage) - 1;
+          if (Number.isInteger(asIdx) && asIdx >= 0 && asIdx < pages.length) {
+            current = asIdx;
+            matchedQuery = true;
+          }
+        }
+      }
+      if (!matchedQuery) {
+        const saved = Number(localStorage.getItem(PAGE_KEY));
+        if (Number.isInteger(saved) && saved >= 0 && saved < pages.length) current = saved;
+      }
     } catch {}
 
     const syncPage = (dir: 'next' | 'prev' | 'none' = 'none') => {
@@ -226,9 +340,35 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
         }
       });
 
-      const tocTitle = tocBtns[current]?.dataset.bookTitle;
+      let activeBtn: HTMLButtonElement | undefined;
+      tocBtns.forEach((b) => {
+        const isCurrent = Number(b.dataset.bookJump) === current;
+        b.setAttribute('aria-current', isCurrent ? 'page' : 'false');
+        if (isCurrent) activeBtn = b;
+      });
+
+      tocGroups.forEach((g) => {
+        const hasActive = Boolean(activeBtn && g.contains(activeBtn));
+        g.dataset.activeBranch = String(hasActive);
+        if (hasActive && g.dataset.expanded === 'false') {
+          setGroupExpanded(g, true);
+        }
+      });
+
+      if (activeBtn && tocSidebar) {
+        const sRect = tocSidebar.getBoundingClientRect();
+        const bRect = activeBtn.getBoundingClientRect();
+        if (bRect.top < sRect.top) {
+          tocSidebar.scrollTop -= sRect.top - bRect.top + 8;
+        } else if (bRect.bottom > sRect.bottom) {
+          tocSidebar.scrollTop += bRect.bottom - sRect.bottom + 8;
+        }
+      }
+
+      const tocNum = activeBtn?.dataset.bookNum ?? `${current + 1}`;
+      const tocTitle = activeBtn?.dataset.bookTitle;
       const activeTitle = tocTitle ?? pages[current]?.querySelector('h3')?.textContent?.trim() ?? `Page ${current + 1}`;
-      if (runningTitle) runningTitle.textContent = `Page ${current + 1} · ${activeTitle}`;
+      if (runningTitle) runningTitle.textContent = `${tocNum} · ${activeTitle}`;
       if (locEl) locEl.textContent = `Page ${current + 1} of ${total} · ${pct}%`;
       if (barEl) barEl.style.width = `${pct}%`;
       if (prevBtn) prevBtn.disabled = current === 0;
@@ -236,10 +376,6 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
         nextBtn.disabled = current === total - 1;
         nextBtn.textContent = current === total - 1 ? 'Book Complete' : 'Next Page →';
       }
-
-      tocBtns.forEach((b, idx) => {
-        b.setAttribute('aria-current', idx === current ? 'page' : 'false');
-      });
 
       try { localStorage.setItem(PAGE_KEY, String(current)); } catch {}
     };
@@ -251,6 +387,15 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
       current = clamped;
       syncPage(dir);
       if (viewport) viewport.scrollTop = 0;
+    };
+
+    const goToBySlug = (slugOrNum: string) => {
+      const btn = tocBtns.find((b) => b.dataset.bookSlug === slugOrNum || b.dataset.bookNum === slugOrNum);
+      if (btn) {
+        goTo(Number(btn.dataset.bookJump));
+        return true;
+      }
+      return false;
     };
 
     const setExpanded = (expanded: boolean) => {
@@ -273,30 +418,52 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
     expandBtn?.addEventListener('click', () => setExpanded(!root.classList.contains('is-expanded')));
 
     tocToggle?.addEventListener('click', () => {
-      if (!tocPanel) return;
-      const open = tocPanel.hidden;
-      tocPanel.hidden = !open;
-      tocToggle.setAttribute('aria-expanded', String(open));
+      if (isDesktop()) {
+        root.dataset.tocDesktop = root.dataset.tocDesktop === 'closed' ? 'open' : 'closed';
+      } else {
+        root.dataset.tocMobile = root.dataset.tocMobile === 'open' ? 'closed' : 'open';
+      }
+      syncTocButtonAria();
     });
 
-    tocBtns.forEach((btn, idx) => {
+    tocBackdrop?.addEventListener('click', () => {
+      root.dataset.tocMobile = 'closed';
+      syncTocButtonAria();
+    });
+
+    tocGroups.forEach((group) => {
+      const btn = group.querySelector<HTMLButtonElement>('[data-toc-collapse]');
+      btn?.addEventListener('click', () => {
+        setGroupExpanded(group, group.dataset.expanded === 'false');
+      });
+    });
+
+    tocBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (tocPanel && tocToggle) {
-          tocPanel.hidden = true;
-          tocToggle.setAttribute('aria-expanded', 'false');
+        const idx = Number(btn.dataset.bookJump);
+        if (!isDesktop()) {
+          root.dataset.tocMobile = 'closed';
+          syncTocButtonAria();
         }
         goTo(idx);
       });
     });
 
-    // Allow in-book buttons/links to jump directly to a page inside this book
     root.querySelectorAll<HTMLElement>('[data-book-goto]').forEach((el) => {
       el.addEventListener('click', () => {
-        const idx = Number(el.dataset.bookGoto ?? '-1');
-        if (Number.isInteger(idx) && idx >= 0 && idx < pages.length) {
-          goTo(idx);
+        const target = el.dataset.bookGoto ?? '';
+        if (/^\d+$/.test(target)) {
+          const idx = Number(target);
+          if (idx >= 0 && idx < pages.length) goTo(idx);
+        } else if (target) {
+          goToBySlug(target);
         }
       });
+    });
+
+    root.addEventListener('book:jump', (e) => {
+      const slug = (e as CustomEvent<{ slug?: string }>).detail?.slug;
+      if (slug) goToBySlug(slug);
     });
 
     fontBtns.forEach((btn) => {
@@ -307,11 +474,13 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
       });
     });
 
+    window.addEventListener('resize', syncTocButtonAria);
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (tocPanel && !tocPanel.hidden && tocToggle) {
-          tocPanel.hidden = true;
-          tocToggle.setAttribute('aria-expanded', 'false');
+        if (!isDesktop() && root.dataset.tocMobile === 'open') {
+          root.dataset.tocMobile = 'closed';
+          syncTocButtonAria();
           return;
         }
         if (root.classList.contains('is-expanded')) {
@@ -329,6 +498,7 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
       if (e.key === 'ArrowLeft' && current > 0) goTo(current - 1);
     });
 
+    syncTocButtonAria();
     syncPage('none');
   });
 </script>
