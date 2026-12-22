@@ -1,0 +1,520 @@
+---
+import type { DsaTopic, DsaQuestion, LogicPage } from '../../data/dsa/types';
+import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
+import BookSubtopicContent from '../ui/BookSubtopicContent.astro';
+import BookQuestionList from '../ui/BookQuestionList.astro';
+import CodeTabs from '../ui/CodeTabs.astro';
+import ConceptMapFlow from '../visuals/ConceptMapFlow.astro';
+
+interface Props {
+  topic: DsaTopic;
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const getLogic = (slug: string): LogicPage =>
+  topic.logics.find((l) => l.slug === slug)!;
+
+const usedQ = new Set<string>();
+const takeQs = (slug: string): DsaQuestion[] => {
+  const logic = topic.logics.find((l) => l.slug === slug);
+  const res = topic.questions.filter(
+    (q) => !usedQ.has(q.id) && (q.logicSlug === slug || logic?.relatedQuestionIds?.includes(q.id))
+  );
+  res.forEach((q) => usedQ.add(q.id));
+  return res;
+};
+
+const orderedSlugs: { slug: string; title: string; proofId?: string; proofTitle?: string }[] = [
+  { slug: 'array-basics', title: 'Fundamentals & Single-Pass Tricks' },
+  { slug: 'two-pointers', title: 'Two Pointers Pattern' },
+  { slug: 'sliding-window', title: 'Sliding Window Pattern', proofId: 'exact-k', proofTitle: 'Why exact(K) = atMost(K) − atMost(K − 1)' },
+  { slug: 'prefix-suffix', title: 'Prefix & Suffix Sums', proofId: 'diff-array', proofTitle: 'Difference Array & Range Query Upgrades' },
+  { slug: 'hashing', title: 'Hashing & Complement Lookup' },
+  { slug: 'kadane-algorithm', title: "Kadane's Algorithm & Subarray Extremes", proofId: 'print-kadane', proofTitle: 'Printing the Exact Max Subarray' },
+  { slug: 'binary-search-arrays', title: 'Binary Search on Arrays' },
+  { slug: 'greedy-arrays', title: 'Greedy & Rearrangement', proofId: 'rearrange-v2', proofTitle: 'Rearrange by Sign (Unequal Counts)' },
+  { slug: 'sorting-and-scan', title: 'Sorting & Intervals', proofId: 'gap-method', proofTitle: 'Gap Method: Merge in O(1) Space' },
+  { slug: 'matrix-2d', title: '2D Arrays & Matrix Mastery', proofId: 'prefix-2d', proofTitle: '2D Prefix Sum Formula Proof' },
+  { slug: 'special-techniques', title: 'Voting, Cyclic Sort & Hard D&C', proofId: 'boyer-missing', proofTitle: 'Boyer–Moore, Cyclic Sort & Missing/Repeating' },
+];
+
+interface Entry {
+  meta: BookChapterMeta;
+  kind: 'intro' | 'map' | 'logic' | 'proof' | 'questions' | 'revise';
+  logic?: LogicPage;
+  questions?: DsaQuestion[];
+  proofId?: string;
+}
+
+const entries: Entry[] = [
+  { kind: 'intro', meta: { num: '1', title: 'Introduction & Memory Layout', slug: 'intro', meta: '1 min', isSection: true } },
+  { kind: 'map', meta: { num: '2', title: 'Concept Map (Learning Path)', slug: 'concept-map', meta: 'map', isSection: true } },
+];
+
+let secNum = 3;
+for (const item of orderedSlugs) {
+  const logic = getLogic(item.slug);
+  const qs = takeQs(item.slug);
+  let sub = 1;
+
+  entries.push({
+    kind: 'logic',
+    logic,
+    meta: { num: String(secNum), title: item.title, slug: item.slug, meta: 'concept', isSection: true },
+  });
+
+  if (item.proofId) {
+    entries.push({
+      kind: 'proof',
+      proofId: item.proofId,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: item.proofTitle ?? 'Math Proof',
+        slug: `proof-${item.proofId}`,
+        meta: 'math',
+        indent: true,
+      },
+    });
+  }
+
+  if (qs.length > 0) {
+    entries.push({
+      kind: 'questions',
+      logic,
+      questions: qs,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: `Questions · ${item.title} (${qs.length})`,
+        slug: `q-${item.slug}`,
+        meta: 'practice',
+        indent: true,
+      },
+    });
+  }
+  secNum++;
+}
+
+const leftover = topic.questions.filter((q) => !usedQ.has(q.id));
+if (leftover.length > 0) {
+  entries.push({
+    kind: 'questions',
+    questions: leftover,
+    meta: { num: String(secNum++), title: `More Practice Questions (${leftover.length})`, slug: 'q-more', meta: 'practice', isSection: true },
+  });
+}
+
+const reviseNum = String(secNum);
+entries.push({
+  kind: 'revise',
+  meta: { num: reviseNum, title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
+});
+
+const chapters = entries.map((e) => e.meta);
+const totalPages = chapters.length;
+---
+
+<InteractiveBook
+  id="topic-arrays"
+  sectionId="reading-guide"
+  eyebrow={`Interactive Book · ${totalPages} Pages · Beginner to Advanced`}
+  title={topic.name}
+  chapters={chapters}
+>
+  {entries.map((entry, idx) => (
+    <article class="kindle-page" data-book-page={String(idx)} hidden={idx !== 0}>
+      {entry.kind === 'intro' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            1 · Complete Arrays Guide
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            How Arrays Work &amp; Roadmap (Beginner → Hard)
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.summary}</p>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Why Index Access is O(1)</p>
+            <p class="mt-2 text-xs text-[var(--text-muted)]">
+              Arrays sit side-by-side in one unbroken block of RAM. Finding element <span class="inline-code">a[i]</span> needs zero searching — just one math formula:
+            </p>
+            <div class="math-eq math-eq--result">
+              <span>address(<em>a</em>[<em>i</em>]) = <em>base</em> + <em>i</em> × sizeof(element)</span>
+            </div>
+            <p class="text-xs text-[var(--text-muted)]">
+              That contiguous layout also makes scanning <span class="inline-code">std::vector</span> super friendly to the CPU cache!
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Core Patterns You Will Master</p>
+            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+              {topic.coreIdeas.map((idea) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{idea}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">Before You Start</p>
+            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+              {topic.prerequisites.map((pre) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{pre}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <button
+                type="button"
+                data-book-goto="concept-map"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>2 · See Concept Map</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-book-goto="revise-preview"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>{reviseNum} · Worked Example</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {entry.kind === 'map' && (
+        <div class="mx-auto max-w-4xl space-y-4">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            2 · Learning Path
+          </p>
+          <ConceptMapFlow
+            title={topic.name}
+            topicSlug={topic.slug}
+            overview={topic.conceptMap.overview}
+            nodes={topic.conceptMap.nodes}
+            edges={topic.conceptMap.edges}
+            inBook={true}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'logic' && entry.logic && (
+        <BookSubtopicContent
+          topicSlug={topic.slug}
+          logic={entry.logic}
+          sectionNum={entry.meta.num}
+          idPrefix="arr-book"
+        />
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'exact-k' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Sliding Window Proof
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why exact(K) = atMost(K) − atMost(K − 1)
+          </h3>
+          <p class="text-[var(--text-muted)]">
+            Normal sliding window cannot easily decide when to shrink for <strong>exact K</strong> distinct items. For <strong>at most K</strong>, shrinking whenever <span class="inline-code">distinct &gt; K</span> is always safe!
+          </p>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Calculation → Exact Subarray Count</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Split every valid subarray with ≤ <em>K</em> distinct items into two disjoint groups:</p>
+                <div class="math-eq"><span>atMost(<em>K</em>) = exact(0) + exact(1) + … + exact(<em>K</em> − 1) + exact(<em>K</em>)</span></div>
+                <div class="math-eq"><span>atMost(<em>K</em> − 1) = exact(0) + exact(1) + … + exact(<em>K</em> − 1)</span></div>
+                <p>Subtract the second line from the first — every smaller term cancels out:</p>
+                <div class="math-eq math-eq--result"><span>exact(<em>K</em>) = atMost(<em>K</em>) − atMost(<em>K</em> − 1)</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  Each valid window ending at <em>r</em> contributes <strong>(r − l + 1)</strong> subarrays, so both calls run in <strong>O(n)</strong>!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'prefix-2d' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Matrix Math Proof
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            2D Prefix Sum Inclusion–Exclusion
+          </h3>
+          <p class="text-[var(--text-muted)]">
+            Store <span class="inline-code">p[r][c]</span> as the sum of the rectangle from <span class="inline-code">(0, 0)</span> down to <span class="inline-code">(r−1, c−1)</span>.
+          </p>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Calculation → O(1) Rectangle Sum</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p><strong>1. Building the table:</strong> add the cell + top strip + left strip. The top-left overlap was added <em>twice</em>, so subtract it once:</p>
+                <div class="math-eq"><span><em>p</em>[<em>i</em>+1][<em>j</em>+1] = <em>a</em>[<em>i</em>][<em>j</em>] + <em>p</em>[<em>i</em>][<em>j</em>+1] + <em>p</em>[<em>i</em>+1][<em>j</em>] − <em>p</em>[<em>i</em>][<em>j</em>]</span></div>
+                <p><strong>2. Querying box (r₁..r₂, c₁..c₂):</strong> take full box, remove top and left strips, then add back the top-left corner subtracted twice:</p>
+                <div class="math-eq math-eq--result"><span>sum = <em>p</em>[<em>r</em>₂+1][<em>c</em>₂+1] − <em>p</em>[<em>r</em>₁][<em>c</em>₂+1] − <em>p</em>[<em>r</em>₂+1][<em>c</em>₁] + <em>p</em>[<em>r</em>₁][<em>c</em>₁]</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'diff-array' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Range Update &amp; Query Mastery
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Difference Array &amp; When to Upgrade
+          </h3>
+          <p class="text-[var(--text-muted)]">
+            Adding <span class="inline-code">+val</span> to every index in <span class="inline-code">[l..r]</span> across <span class="inline-code">Q</span> queries takes <span class="inline-code">O(n · Q)</span> with a loop. A <strong>Difference Array</strong> records just two marks per query, then takes ONE prefix sum at the end → <strong class="text-[var(--text)]">O(n + Q)</strong>!
+          </p>
+          <div class="math-eq math-eq--result">
+            <span>diff[<em>l</em>] += <em>val</em> &nbsp;&nbsp;,&nbsp;&nbsp; diff[<em>r</em> + 1] −= <em>val</em> &nbsp;⇒&nbsp; prefixSum(diff)</span>
+          </div>
+          <CodeTabs
+            id="arr-diff-array-cpp"
+            title="Difference Array (O(n + Q) Range Additions)"
+            cpp={`vector<long long> diff(n + 1, 0);
+for (auto [l, r, val] : updates) {
+    diff[l] += val;
+    if (r + 1 < n) diff[r + 1] -= val;
+}
+// Rebuild final array in ONE O(n) pass:
+for (int i = 1; i < n; i++) diff[i] += diff[i - 1];`}
+          />
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--text-muted)]">
+            <p class="font-bold uppercase tracking-wider text-[var(--accent)]">When Prefix Sum Isn&apos;t Enough</p>
+            <ul class="mt-2 space-y-1.5">
+              <li>• <strong class="text-[var(--text)]">Static Min/Max queries (no updates):</strong> Upgrade to a <strong>Sparse Table</strong> (<span class="inline-code">O(n log n)</span> build, <span class="inline-code">O(1)</span> query).</li>
+              <li>• <strong class="text-[var(--text)]">Point updates + Range Sum queries:</strong> Upgrade to a <strong>Fenwick Tree (BIT)</strong> (<span class="inline-code">O(log n)</span> each).</li>
+              <li>• <strong class="text-[var(--text)]">Range updates + Range Min/Max/Sum:</strong> Upgrade to a <strong>Segment Tree</strong> (<span class="inline-code">O(log n)</span> each).</li>
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'print-kadane' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Kadane&apos;s Extension
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Finding &amp; Printing the Exact Max Subarray
+          </h3>
+          <p class="text-[var(--text-muted)]">
+            Whenever <span class="inline-code">curSum</span> drops below 0 and restarts fresh, save that index as <span class="inline-code">tempStart</span>. Whenever <span class="inline-code">curSum</span> beats <span class="inline-code">best</span>, lock in <span class="inline-code">[ansStart..ansEnd]</span>!
+          </p>
+          <CodeTabs
+            id="arr-print-kadane-cpp"
+            title="Kadane with Start & End Indices (O(n) / O(1))"
+            cpp={`pair<int, int> maxSubarrayRange(const vector<int>& a) {
+    int cur = a[0], best = a[0];
+    int start = 0, ansL = 0, ansR = 0;
+    for (int i = 1; i < (int)a.size(); i++) {
+        if (a[i] > cur + a[i]) { cur = a[i]; start = i; }
+        else { cur += a[i]; }
+        if (cur > best) { best = cur; ansL = start; ansR = i; }
+    }
+    return {ansL, ansR}; // best subarray is a[ansL..ansR]
+}`}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'rearrange-v2' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Variety 2
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Rearrange by Sign (Unequal Positives &amp; Negatives)
+          </h3>
+          <p class="text-[var(--text-muted)]">
+            When positives and negatives do <strong class="text-[var(--text)]">NOT</strong> have equal counts, split them into two lists, alternate the first <span class="inline-code">min(pos, neg)</span> pairs, then append whichever list has leftovers in order!
+          </p>
+          <CodeTabs
+            id="arr-rearrange-v2-cpp"
+            title="Alternate First, Then Append Leftovers (O(n))"
+            cpp={`vector<int> rearrangeUnequal(const vector<int>& a) {
+    vector<int> pos, neg;
+    for (int x : a) (x >= 0 ? pos : neg).push_back(x);
+    vector<int> res;
+    int m = min(pos.size(), neg.size());
+    for (int i = 0; i < m; i++) {
+        res.push_back(pos[i]);
+        res.push_back(neg[i]);
+    }
+    for (int i = m; i < (int)pos.size(); i++) res.push_back(pos[i]);
+    for (int i = m; i < (int)neg.size(); i++) res.push_back(neg[i]);
+    return res;
+}`}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'gap-method' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Second Optimal Solution
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Gap Method (Shell-Sort Style Merge in O(1) Space)
+          </h3>
+          <p class="text-[var(--text-muted)]">
+            Treat two sorted arrays <span class="inline-code">a[0..n−1]</span> and <span class="inline-code">b[0..m−1]</span> as one combined array of length <span class="inline-code">n + m</span>. Start with <span class="inline-code">gap = ceil((n + m) / 2)</span>, compare elements <span class="inline-code">gap</span> apart, swap if out of order, and shrink <span class="inline-code">gap = ceil(gap / 2)</span> until <span class="inline-code">gap == 1</span>!
+          </p>
+          <div class="math-eq math-eq--result">
+            <span>Time = <em>O</em>((<em>n</em> + <em>m</em>) log(<em>n</em> + <em>m</em>)) &nbsp;&nbsp;·&nbsp;&nbsp; Extra Space = <em>O</em>(1)</span>
+          </div>
+          <CodeTabs
+            id="arr-gap-method-cpp"
+            title="Gap Method Merge (Zero Extra Space)"
+            cpp={`void mergeGap(vector<int>& a, vector<int>& b) {
+    int n = a.size(), m = b.size(), len = n + m;
+    int gap = (len + 1) / 2;
+    auto at = [&](int idx) -> int& { return idx < n ? a[idx] : b[idx - n]; };
+    while (gap > 0) {
+        for (int i = 0, j = gap; j < len; i++, j++) {
+            if (at(i) > at(j)) swap(at(i), at(j));
+        }
+        if (gap == 1) break;
+        gap = (gap + 1) / 2;
+    }
+}`}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'boyer-missing' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Classic In-Place Proofs
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Boyer–Moore, Cyclic Sort &amp; Missing/Repeating Algebra
+          </h3>
+          <div class="dsa-accordion space-y-3">
+            <details open>
+              <summary>Show Proof 1 → Boyer–Moore Majority Voting (O(n) / O(1))</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Every time we see two <strong>different</strong> elements, we cancel them out together as a pair.</p>
+                <div class="math-eq"><span>majority count &gt; <em>n</em> / 2 &nbsp;⇒&nbsp; after cancelling all other elements, at least 1 copy survives!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">Always run a quick second pass to verify the survivor actually appears &gt; ⌊n/2⌋ times if a majority is not guaranteed.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Show Proof 2 → Cyclic Sort Pattern for [1..n] (O(n) / O(1))</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>When values belong to <span class="inline-code">1..n</span>, every value <em>x</em> belongs at home index <span class="inline-code">x − 1</span>.</p>
+                <div class="math-eq math-eq--result"><span>while (a[i] ∈ [1..n] &amp;&amp; a[a[i] − 1] ≠ a[i]) swap(a[i], a[a[i] − 1]);</span></div>
+                <p class="text-xs text-[var(--text-muted)]">Each swap puts at least ONE item permanently in its right spot, so total swaps across the whole array are ≤ <em>n</em>! Unlocks <strong>First Missing Positive</strong>, <strong>Find Duplicates</strong>, and <strong>Set Mismatch</strong>.</p>
+              </div>
+            </details>
+            <details>
+              <summary>Show Proof 3 → Missing (y) &amp; Repeating (x) in 1..n (O(n) / O(1))</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Let <em>S</em> = actual sum, <em>Sₙ</em> = expected sum <em>n(n+1)/2</em>, and <em>S₂</em>, <em>S₂ₙ</em> = sum of squares.</p>
+                <div class="math-eq"><span><em>x</em> − <em>y</em> = <em>S</em> − <em>Sₙ</em> = <em>A</em></span></div>
+                <div class="math-eq"><span><em>x</em>² − <em>y</em>² = <em>S₂</em> − <em>S₂ₙ</em> = <em>B</em> &nbsp;⇒&nbsp; <em>x</em> + <em>y</em> = <span class="math-frac"><span><em>B</em></span><span><em>A</em></span></span></span></div>
+                <div class="math-eq math-eq--result"><span><em>x</em> = <span class="math-frac"><span><em>A</em> + <em>B</em>/<em>A</em></span><span>2</span></span> &nbsp;&nbsp;,&nbsp;&nbsp; <em>y</em> = <em>x</em> − <em>A</em></span></div>
+                <p class="text-xs text-[var(--text-muted)]">Always compute using <strong>long long</strong> (or use the XOR bit-bucket method to avoid any overflow).</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'questions' && entry.questions && (
+        <BookQuestionList
+          topicSlug={topic.slug}
+          sectionNum={entry.meta.num}
+          totalPages={totalPages}
+          heading={entry.logic ? `Practice: ${entry.logic.title}` : `More ${topic.name} Practice`}
+          subtitle="Click any question to open full hints, Brute → Optimal approaches, and C++ code. GFG Practice links are shown first."
+          questions={entry.questions}
+        />
+      )}
+
+      {entry.kind === 'revise' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Revise in 30 Seconds
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {topic.workedExample.title}
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.workedExample.analogy}</p>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+            <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.input}</p>
+          </div>
+
+          <ol class="space-y-2.5 text-sm">
+            {topic.workedExample.steps.map((step, sIdx) => (
+              <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                  {sIdx + 1}
+                </span>
+                <span class="text-[var(--text)]">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Output</p>
+              <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.output}</p>
+            </div>
+            <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--hint)]">Key Takeaway</p>
+              <p class="mt-1 text-[var(--text)]">{topic.workedExample.whyItClicks}</p>
+            </div>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/revise`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>Open Dedicated Revision Page</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/questions`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>All {topic.questions.length} Questions</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </article>
+  ))}
+</InteractiveBook>
