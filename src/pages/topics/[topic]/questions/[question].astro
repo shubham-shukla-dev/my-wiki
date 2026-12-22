@@ -17,7 +17,6 @@ export function getStaticPaths() {
 }
 
 const { topic, question, index } = Astro.props;
-const qKey = `${topic.slug}:${question.id}`;
 const parentLogic = topic.logics.find((l) => l.slug === question.logicSlug);
 const prevQ = index > 0 ? topic.questions[index - 1] : undefined;
 const nextQ = index < topic.questions.length - 1 ? topic.questions[index + 1] : undefined;
@@ -236,25 +235,6 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
             </blockquote>
           </section>
         )}
-
-        <!-- Personal Mistake / Revision Notes (localStorage persisted) -->
-        <section class="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Personal Scratchpad</p>
-              <h2 class="mt-0.5 font-display text-lg font-bold text-[var(--text)]">
-                Mistake &amp; Revision Notes
-              </h2>
-            </div>
-            <span data-note-status class="text-xs font-medium text-[var(--text-muted)]">Auto-saved locally</span>
-          </div>
-          <textarea
-            data-note-input={qKey}
-            rows="4"
-            placeholder="Jot down edge cases you missed, alternative ideas, or why your first attempt got WA/TLE..."
-            class="mt-3 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-          ></textarea>
-        </section>
       </div>
 
       <!-- Right Sticky Lab Column: Animated Dry-Run & Solution Code -->
@@ -317,21 +297,3 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     </nav>
   </article>
 </BaseLayout>
-
-<script>
-  const noteEl = document.querySelector<HTMLTextAreaElement>('[data-note-input]');
-  const statusEl = document.querySelector<HTMLElement>('[data-note-status]');
-  if (noteEl && (window as any).__dsaStore) {
-    const key = noteEl.dataset.noteInput ?? '';
-    noteEl.value = (window as any).__dsaStore.getNote(key);
-    let timer: number | null = null;
-    noteEl.addEventListener('input', () => {
-      if (statusEl) statusEl.textContent = 'Saving…';
-      if (timer) window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        (window as any).__dsaStore.setNote(key, noteEl.value);
-        if (statusEl) statusEl.textContent = 'Saved ✓';
-      }, 250);
-    });
-  }
-</script>
