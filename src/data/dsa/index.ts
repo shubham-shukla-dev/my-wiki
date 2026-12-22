@@ -7,13 +7,14 @@ import { queueTopic } from './queue';
 import { linkedListTopic } from './linkedList';
 import { hashingTopic } from './hashing';
 import { heapTopic } from './heap';
+import { binaryTreeTopic } from './binaryTree';
 import { roadmapTopics } from './roadmapTopics';
 import type { DsaTopic, DsaQuestion, LogicPage } from './types';
 
 export * from './types';
 export { DSA_PHASES, WEEKLY_ROUTINE, INTERVIEW_PATTERNS } from './phases';
 
-const ALL_TOPICS: DsaTopic[] = [complexityTopic, arraysTopic, stringsTopic, sortingTopic, stackTopic, queueTopic, linkedListTopic, hashingTopic, heapTopic, ...roadmapTopics].sort(
+const ALL_TOPICS: DsaTopic[] = [complexityTopic, arraysTopic, stringsTopic, sortingTopic, stackTopic, queueTopic, linkedListTopic, hashingTopic, heapTopic, binaryTreeTopic, ...roadmapTopics].sort(
   (a, b) => a.order - b.order
 );
 
