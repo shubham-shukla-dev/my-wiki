@@ -24,50 +24,58 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 const getLogic = (slug: string) => topic.logics.find((l) => l.slug === slug)!;
 const getQs = (slug: string) => topic.questions.filter((q) => q.logicSlug === slug);
 
-const asymLogic = getLogic('asymptotic-notations');
 const loopLogic = getLogic('complexity-patterns');
-const recLogic = getLogic('recursion-complexity');
+const spaceLogic = getLogic('space-complexity');
 const masterLogic = getLogic('master-theorem');
 const amortLogic = getLogic('amortized-analysis');
-const bitLogic = getLogic('bit-manipulation');
+const advLogic = getLogic('stl-and-advanced');
 
 const asymQs = getQs('asymptotic-notations');
 const loopQs = getQs('complexity-patterns');
 const recQs = getQs('recursion-complexity');
 const masterQs = getQs('master-theorem');
 const amortQs = getQs('amortized-analysis');
-const bitQs = getQs('bit-manipulation');
+const advQs = getQs('stl-and-advanced');
 
 const chapters: BookChapterMeta[] = [
-  { num: '1', title: 'Introduction & Core Ideas', slug: 'intro', meta: '1 min', isSection: true },
+  { num: '1', title: 'Introduction & Roadmap', slug: 'intro', meta: '1 min', isSection: true },
 
   { num: '2', title: 'Why Count Steps Instead of Seconds?', slug: 'asymptotic-notations', meta: '1 min', isSection: true },
-  { num: '2.1', title: 'The 3 Simple Rules & 10⁸ Guide', slug: 'rules-guide', meta: '2 min', indent: true },
-  { num: '2.2', title: 'Big-O, Big-Ω, and Big-Θ', slug: 'big-o-bounds', meta: '2 min', indent: true },
-  { num: '2.3', title: `Questions · Asymptotic Bounds (${asymQs.length})`, slug: 'q-asymptotic', meta: 'practice', indent: true },
+  { num: '2.1', title: 'The 3 Rules & ~10⁸/sec Guide', slug: 'rules-guide', meta: '2 min', indent: true },
+  { num: '2.2', title: 'Big-O, Ω, Θ, little-o & little-ω', slug: 'big-o-bounds', meta: '2 min', indent: true },
+  { num: '2.3', title: `Questions · Basics & Tradeoff (${asymQs.length})`, slug: 'q-asymptotic', meta: 'practice', indent: true },
 
-  { num: '3', title: 'Loop & Pattern Counting', slug: 'complexity-patterns', meta: 'concept', isSection: true },
-  { num: '3.1', title: `Questions · Loops & Patterns (${loopQs.length})`, slug: 'q-loops', meta: 'practice', indent: true },
+  { num: '3', title: 'Loop & Math Patterns', slug: 'complexity-patterns', meta: '2 min', isSection: true },
+  { num: '3.1', title: 'Log, √n, Harmonic & Sieve Templates', slug: 'loop-templates', meta: 'C++', indent: true },
+  { num: '3.2', title: `Questions · Loops, Math & Sieve (${loopQs.length})`, slug: 'q-loops', meta: 'practice', indent: true },
 
-  { num: '4', title: 'Space Complexity', slug: 'space-complexity', meta: '1 min', isSection: true },
+  { num: '4', title: 'Space Complexity', slug: 'space-complexity', meta: '2 min', isSection: true },
+  { num: '4.1', title: 'Hidden Memory Copies & In-Place Rules', slug: 'space-rules', meta: 'C++', indent: true },
 
   { num: '5', title: 'Recursion: Time vs Stack Space', slug: 'recursion-complexity', meta: '2 min', isSection: true },
-  { num: '5.1', title: '5 Steps for Recursion & P vs NP', slug: 'recursion-steps', meta: '2 min', indent: true },
-  { num: '5.2', title: `Questions · Recursion (${recQs.length})`, slug: 'q-recursion', meta: 'practice', indent: true },
+  { num: '5.1', title: '5 Steps & Tighter Bounds (φⁿ, n·2ⁿ)', slug: 'recursion-steps', meta: '2 min', indent: true },
+  { num: '5.2', title: `Questions · Recursion & Space (${recQs.length})`, slug: 'q-recursion', meta: 'practice', indent: true },
 
   { num: '6', title: 'Solving Recurrences', slug: 'master-theorem', meta: '2 min', isSection: true },
-  { num: '6.1', title: 'Master Theorem Notes & Template', slug: 'master-notes', meta: 'concept', indent: true },
-  { num: '6.2', title: `Questions · Recurrences (${masterQs.length})`, slug: 'q-master', meta: 'practice', indent: true },
+  { num: '6.1', title: 'Recursion Trees & Uneven Splits', slug: 'akra-bazzi', meta: '2 min', indent: true },
+  { num: '6.2', title: 'Master Theorem & Gap Cases', slug: 'master-notes', meta: 'C++', indent: true },
+  { num: '6.3', title: `Questions · Divide & Conquer (${masterQs.length})`, slug: 'q-master', meta: 'practice', indent: true },
 
-  { num: '7', title: 'Amortized Cost & 2-Stack Queue', slug: 'amortized-analysis', meta: '2 min', isSection: true },
-  { num: '7.1', title: `Questions · Amortized Cost (${amortQs.length})`, slug: 'q-amortized', meta: 'practice', indent: true },
+  { num: '7', title: 'Amortized Analysis', slug: 'amortized-analysis', meta: '2 min', isSection: true },
+  { num: '7.1', title: 'Aggregate, Accounting & Potential (Φ)', slug: 'amortized-methods', meta: 'C++', indent: true },
+  { num: '7.2', title: `Questions · Amortized O(1) (${amortQs.length})`, slug: 'q-amortized', meta: 'practice', indent: true },
 
-  { num: '8', title: 'Bit Manipulation', slug: 'bit-manipulation', meta: 'concept', isSection: true },
-  { num: '8.1', title: `Questions · Bit Manipulation (${bitQs.length})`, slug: 'q-bits', meta: 'practice', indent: true },
+  { num: '8', title: 'C++ STL Costs & Silent Traps', slug: 'stl-and-advanced', meta: '2 min', isSection: true },
+  { num: '8.1', title: 'Container Cost Table & Trap Fixes', slug: 'stl-table', meta: 'C++', indent: true },
 
-  { num: '9', title: 'Concept Map (Step 1 → 6)', slug: 'concept-map', meta: 'map', isSection: true },
-  { num: '10', title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
-  { num: '11', title: 'Final Check: Rapid Drill', slug: 'rapid-drill', meta: 'drill', isSection: true },
+  { num: '9', title: 'Advanced & Expert Complexity', slug: 'advanced-topics', meta: '2 min', isSection: true },
+  { num: '9.1', title: 'Expected, Pseudo-Poly & O(α(n))', slug: 'expected-pseudo', meta: '2 min', indent: true },
+  { num: '9.2', title: 'Cache Speed, Tradeoffs & P vs NP', slug: 'cache-p-np', meta: '2 min', indent: true },
+  { num: '9.3', title: `Questions · Expected & O(α(n)) (${advQs.length})`, slug: 'q-advanced', meta: 'practice', indent: true },
+
+  { num: '10', title: 'Concept Map (Step 1 → 7)', slug: 'concept-map', meta: 'map', isSection: true },
+  { num: '11', title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
+  { num: '12', title: 'Final Check: Rapid Drill', slug: 'rapid-drill', meta: 'drill', isSection: true },
 ];
 
 const total = chapters.length;
@@ -77,23 +85,23 @@ let p = 0;
 <InteractiveBook
   id="time-and-space-complexity"
   sectionId="reading-guide"
-  eyebrow={`Interactive Book · ${total} Pages · Subtopics + Practice`}
+  eyebrow={`Interactive Book · ${total} Pages · Beginner to Advanced`}
   title={topic.name}
   chapters={chapters}
 >
-  <!-- 1. Introduction & Core Ideas -->
+  <!-- 1. Introduction -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)}>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      1 · Introduction &amp; Core Ideas
+      1 · Complete Mastery Guide
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-      What is {topic.name}?
+      From Zero to Mastering Time &amp; Space Complexity
     </h3>
     <p class="text-[var(--text-muted)]">{topic.summary}</p>
 
     <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
-      <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Key Concepts in This Book</p>
-      <ul class="mt-3 space-y-2.5 text-sm text-[var(--text)]">
+      <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">What You Will Master</p>
+      <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
         {topic.coreIdeas.map((idea) => (
           <li class="flex items-start gap-2.5">
             <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
@@ -122,7 +130,7 @@ let p = 0;
           data-book-goto="concept-map"
           class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
         >
-          <span>9 · Concept Map</span>
+          <span>10 · Concept Map (Step 1 → 7)</span>
           <span aria-hidden="true">→</span>
         </button>
       </li>
@@ -132,17 +140,17 @@ let p = 0;
           data-book-goto="rapid-drill"
           class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
         >
-          <span>11 · Rapid Drill</span>
+          <span>12 · Rapid Complexity Drill</span>
           <span aria-hidden="true">→</span>
         </button>
       </li>
     </ul>
   </article>
 
-  <!-- 2. Why Count Steps Instead of Seconds? -->
+  <!-- 2. Why Count Steps -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      2 · 1 min read
+      2 · Foundations (Beginner)
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       Why Count Steps Instead of Seconds?
@@ -157,28 +165,28 @@ let p = 0;
         <ul class="mt-2.5 space-y-1.5 text-sm text-[var(--text)]">
           <li>• Done on paper <strong>before</strong> running code.</li>
           <li>• Same answer on every computer.</li>
-          <li>• Shows growth shape as <span class="inline-code">n</span> becomes huge.</li>
+          <li>• Shows growth shape as <span class="inline-code">n</span> gets huge.</li>
         </ul>
       </div>
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
         <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Time Seconds After Running</p>
         <ul class="mt-2.5 space-y-1.5 text-sm text-[var(--text-muted)]">
-          <li>• Starts a stopwatch after running code.</li>
+          <li>• Uses a stopwatch after running code.</li>
           <li>• Changes with CPU, RAM, and open apps.</li>
-          <li>• Useful for hardware tuning, not comparing ideas.</li>
+          <li>• Good for tuning hardware, not comparing algorithms.</li>
         </ul>
       </div>
     </div>
 
     <blockquote class="rounded-2xl border border-[var(--border)] border-l-4 border-l-[var(--accent)] bg-[var(--bg)] p-4 text-sm text-[var(--text)]">
-      <strong>Remember:</strong> Time complexity answers one simple question: <em>"If I give my code 10× more data, how many times more work does it do?"</em>
+      <strong>Remember:</strong> Complexity answers one question: <em>"If I give my code 10× more data, how many times more work does it do?"</em>
     </blockquote>
   </article>
 
-  <!-- 2.1 The 3 Simple Rules -->
+  <!-- 2.1 The 3 Rules & ~10^8 Guide -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      2.1 · 2 min read
+      2.1 · Foundations
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       The 3 Simple Rules &amp; <span class="font-mono">~10⁸ steps/sec</span>
@@ -188,17 +196,17 @@ let p = 0;
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
         <span class="font-mono text-[11px] font-bold text-[var(--accent)]">RULE 1</span>
         <h4 class="mt-1 font-display text-base font-bold text-[var(--text)]">Worst Case First</h4>
-        <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">Always check the unluckiest input (like a target sitting at the very end).</p>
+        <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">Plan for the unluckiest input (target missing or at the very end).</p>
       </div>
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
         <span class="font-mono text-[11px] font-bold text-[var(--accent)]">RULE 2</span>
         <h4 class="mt-1 font-display text-base font-bold text-[var(--text)]">Drop Constants</h4>
-        <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]"><span class="inline-code">2n</span> and <span class="inline-code">10n</span> both double when <span class="inline-code">n</span> doubles → write <span class="inline-code">O(n)</span>.</p>
+        <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]"><span class="inline-code">2n</span> and <span class="inline-code">10n</span> both double when <span class="inline-code">n</span> doubles → <span class="inline-code">O(n)</span>.</p>
       </div>
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
         <span class="font-mono text-[11px] font-bold text-[var(--accent)]">RULE 3</span>
         <h4 class="mt-1 font-display text-base font-bold text-[var(--text)]">Keep Biggest Term</h4>
-        <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">In <span class="inline-code">n² + 5n</span>, <span class="inline-code">n²</span> is way bigger at large <span class="inline-code">n</span> → keep <span class="inline-code">O(n²)</span>.</p>
+        <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">In <span class="inline-code">n² + 5n</span>, <span class="inline-code">n²</span> completely wins for big <span class="inline-code">n</span> → <span class="inline-code">O(n²)</span>.</p>
       </div>
     </div>
 
@@ -213,11 +221,12 @@ let p = 0;
         </thead>
         <tbody class="divide-y divide-[var(--border)]/70">
           <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 12</td><td class="px-4 py-2 font-mono text-[var(--trap)]">O(n!)</td><td class="px-4 py-2 text-[var(--text-muted)]">All permutations</td></tr>
-          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 20</td><td class="px-4 py-2 font-mono text-[var(--trap)]">O(2ⁿ)</td><td class="px-4 py-2 text-[var(--text-muted)]">Subsets / backtracking</td></tr>
-          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 500</td><td class="px-4 py-2 font-mono text-[var(--hint)]">O(n³)</td><td class="px-4 py-2 text-[var(--text-muted)]">3 nested loops</td></tr>
-          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 5,000</td><td class="px-4 py-2 font-mono text-[var(--hint)]">O(n²)</td><td class="px-4 py-2 text-[var(--text-muted)]">Pair checks, 2D DP</td></tr>
-          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 2 × 10⁵</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(n log n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Sorting, Heap, Dijkstra</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 20</td><td class="px-4 py-2 font-mono text-[var(--trap)]">O(2ⁿ)</td><td class="px-4 py-2 text-[var(--text-muted)]">Subsets / bitmask DP</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 500</td><td class="px-4 py-2 font-mono text-[var(--hint)]">O(n³)</td><td class="px-4 py-2 text-[var(--text-muted)]">3 nested loops / Floyd–Warshall</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 5,000</td><td class="px-4 py-2 font-mono text-[var(--hint)]">O(n²)</td><td class="px-4 py-2 text-[var(--text-muted)]">All pairs, 2D DP</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 2 × 10⁵</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(n log n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Sorting, Heap, Merge Sort</td></tr>
           <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 10⁶</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Two Pointers, Sliding Window, Hash</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 10¹²</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(√n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Prime check, divisors</td></tr>
           <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 10¹⁸</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(log n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Binary Search, Fast Pow, Math</td></tr>
         </tbody>
       </table>
@@ -233,84 +242,133 @@ let p = 0;
     />
   </article>
 
-  <!-- 2.2 Big-O, Big-Ω, and Big-Θ -->
+  <!-- 2.2 Big-O, Ω, Θ, o, ω -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      2.2 · 2 min read
+      2.2 · Asymptotic Bounds
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-      Big-O, Big-Ω, and Big-Θ
+      Big-O, Ω, Θ, little-o &amp; little-ω
     </h3>
 
-    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
         <p class="font-mono text-xl font-bold text-[var(--trap)]">O(f(n))</p>
-        <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Ceiling (At Most ≤)</p>
-        <p class="mt-1.5 text-xs text-[var(--text-muted)]">Will never grow faster than this upper limit.</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Ceiling (≤)</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Grows no faster than c · f(n) for all n ≥ n₀.</p>
       </div>
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
         <p class="font-mono text-xl font-bold text-[var(--accent)]">Ω(f(n))</p>
-        <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Floor (At Least ≥)</p>
-        <p class="mt-1.5 text-xs text-[var(--text-muted)]">Will take at least this much work (best case).</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Floor (≥)</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Grows at least as fast as c · f(n) for all n ≥ n₀.</p>
       </div>
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
         <p class="font-mono text-xl font-bold text-[var(--hint)]">Θ(f(n))</p>
         <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Exact Match (=)</p>
-        <p class="mt-1.5 text-xs text-[var(--text-muted)]">Ceiling and floor have the exact same shape.</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Matches both ceiling and floor (tight bound).</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-mono text-lg font-bold text-[var(--text)]">o(f(n))</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Strictly Smaller (&lt;)</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">n is o(n²), because n/n² → 0. n² is NOT o(n²).</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-mono text-lg font-bold text-[var(--text)]">ω(f(n))</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Strictly Larger (&gt;)</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">n² is ω(n), because n²/n → ∞. n² is NOT ω(n²).</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/40 p-4">
+        <p class="font-mono text-xs font-bold text-[var(--accent)]">RANKING ORDER</p>
+        <p class="mt-1.5 text-xs leading-relaxed text-[var(--text)]">
+          1 &lt; log log n &lt; log n &lt; √n &lt; n &lt; n log log n &lt; n log n &lt; n² &lt; n³ &lt; 2ⁿ &lt; n!
+        </p>
       </div>
     </div>
 
     <figure class="space-y-2">
       <ComplexityCurvesChart id="book-bigo-chart" />
       <figcaption class="text-center text-xs text-[var(--text-muted)]">
-        Figure 2.2 — Click any complexity pill above and drag <span class="inline-code">n</span> to compare growth.
+        Figure 2.2 — Click any complexity pill above and drag <span class="inline-code">n</span> to watch growth separate.
       </figcaption>
     </figure>
-
-    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--text-muted)]">
-      <strong class="text-[var(--text)]">Quick notes from {asymLogic.title}:</strong> {asymLogic.intuition}
-    </div>
 
     <QuickCheck
       id="qc-bigo"
       storageKey="complexity-ch3"
-      question="Simplify T(n) = 5n² + 1000n + 99999:"
-      options={['O(n)', 'O(n²)', 'O(n³)', 'O(1)']}
+      question="Which statement is TRUE for f(n) = 5n² + 100n?"
+      options={['f(n) = o(n²)', 'f(n) = Θ(n²)', 'f(n) = O(n)', 'f(n) = ω(n³)']}
       answerIndex={1}
-      explanation="Drop constants (5, 1000, 99999) and keep the fastest-growing term: n² wins once n becomes big."
+      explanation="5n² + 100n grows at the exact same rate as n² (within constant factors), so it is Θ(n²), O(n²), and Ω(n²) — NOT o(n²)."
     />
   </article>
 
-  <!-- 2.3 Questions: Asymptotic Notations -->
+  <!-- 2.3 Questions: Basics & Tradeoff -->
   <article class="kindle-page" data-book-page={String(p++)} hidden>
     <BookQuestionList
       topicSlug={topic.slug}
       sectionNum="2.3"
       totalPages={total}
-      heading="Practice: Asymptotic Bounds"
-      subtitle="Click any question to open its full walkthrough, hints, and C++ solution."
+      heading="Practice: Complexity Basics & Tradeoff"
+      subtitle="Master O(n)→O(1) formulas and O(n²)→O(n) space–time tradeoffs. GFG Practice links are shown first."
       questions={asymQs}
     />
   </article>
 
-  <!-- 3. Loop & Pattern Counting -->
+  <!-- 3. Loop & Math Patterns -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      3 · Loop Analysis
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Reading Any Loop Accurately
+    </h3>
+    <p class="text-[var(--text-muted)]">
+      Never count the number of <span class="inline-code">for</span> keywords and guess <span class="inline-code">O(nᵏ)</span>. Always check <strong class="text-[var(--text)]">which variable each loop uses</strong> and <strong class="text-[var(--text)]">how fast it moves</strong>:
+    </p>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+        <p class="font-bold text-[var(--text)]">Sequential Loops (Add)</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Loop over <span class="inline-code">n</span> followed by loop over <span class="inline-code">m</span> = <span class="inline-code">O(n + m)</span>.</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+        <p class="font-bold text-[var(--text)]">Independent Nested (Multiply)</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]"><span class="inline-code">n</span> outer × <span class="inline-code">m</span> inner = <span class="inline-code">O(n × m)</span> — do NOT merge into <span class="inline-code">O(n²)</span>!</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+        <p class="font-bold text-[var(--text)]">Dependent Triangle Loop</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]"><span class="inline-code">j = i..n</span> runs n + (n−1) + … + 1 = n(n+1)/2 = still <span class="inline-code">Θ(n²)</span>.</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/40 p-4 text-sm">
+        <p class="font-bold text-[var(--accent)]">One-Way Inner Pointer</p>
+        <p class="mt-1 text-xs text-[var(--text)]">If inner pointer <span class="inline-code">l</span> never resets to 0, it moves at most n times total → <span class="inline-code">O(n)</span>!</p>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs text-[var(--text-muted)]">
+      <strong class="text-[var(--text)]">Subtle Math Sum — Harmonic vs Sieve:</strong><br />
+      • <span class="inline-code">n/1 + n/2 + n/3 + … + n/n</span> = <span class="inline-code">n × ln(n)</span> → <strong class="text-[var(--text)]">Θ(n log n)</strong>.<br />
+      • Only primes (<span class="inline-code">n/2 + n/3 + n/5 + n/7 + …</span>) = <strong class="text-[var(--text)]">O(n log log n)</strong>.
+    </div>
+  </article>
+
+  <!-- 3.1 Loop Templates + Flow Graph -->
   <article class="kindle-page" data-book-page={String(p++)} hidden>
     <BookSubtopicContent
       topicSlug={topic.slug}
       logic={loopLogic}
-      sectionNum="3"
+      sectionNum="3.1"
       idPrefix="cx-book"
     />
   </article>
 
-  <!-- 3.1 Questions: Loop & Pattern Counting -->
+  <!-- 3.2 Questions: Loops, Math & Sieve -->
   <article class="kindle-page" data-book-page={String(p++)} hidden>
     <BookQuestionList
       topicSlug={topic.slug}
-      sectionNum="3.1"
+      sectionNum="3.2"
       totalPages={total}
-      heading="Practice: Loops & Pattern Counting"
-      subtitle="Test yourself on O(log n), harmonic loops, and sieve complexity. GFG Practice links are shown first."
+      heading="Practice: Loops, √n, Log n & Sieve"
+      subtitle="See O(√n), O(log n), binary exponentiation, and O(n log log n) Sieve in real GFG & LeetCode problems."
       questions={loopQs}
     />
   </article>
@@ -318,40 +376,63 @@ let p = 0;
   <!-- 4. Space Complexity -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      4 · 1 min read
+      4 · Memory Analysis
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-      Space Complexity
+      The 4 Buckets of Space Complexity
     </h3>
     <p class="text-[var(--text-muted)]">
-      Space complexity measures how much RAM your solution needs as <span class="inline-code">n</span> grows. Keep these three buckets separate in your head:
+      Space complexity counts how much RAM your solution needs as <span class="inline-code">n</span> grows. Keep these four buckets separate:
     </p>
-    <div class="space-y-3 text-sm">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
       <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
         <p class="font-bold text-[var(--text)]">1. Input Space</p>
-        <p class="mt-1 text-xs text-[var(--text-muted)]">Memory holding the array or graph handed to your function. Never overwrite the input just to save bytes unless allowed.</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Memory holding the arguments passed into your function.</p>
       </div>
       <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4">
         <p class="font-bold text-[var(--accent)]">2. Extra (Auxiliary) Space</p>
-        <p class="mt-1 text-xs text-[var(--text)]">Any new <span class="inline-code">vector</span>, <span class="inline-code">unordered_map</span>, or DP table you allocate yourself.</p>
+        <p class="mt-1 text-xs text-[var(--text)]">New <span class="inline-code">vector</span>, <span class="inline-code">map</span>, queue, or DP array you allocate.</p>
       </div>
       <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4">
         <p class="font-bold text-[var(--hint)]">3. Call-Stack Space</p>
-        <p class="mt-1 text-xs text-[var(--text)]">Every unfinished recursive call waits in RAM until it returns. Stack space = the <strong>deepest chain</strong> active at one moment!</p>
+        <p class="mt-1 text-xs text-[var(--text)]">Deepest chain of unfinished recursive calls waiting in RAM.</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-bold text-[var(--text)]">4. Output Space</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Memory required just to return the answer (e.g. all subsets = <span class="inline-code">O(n·2ⁿ)</span>).</p>
       </div>
     </div>
+
+    <QuickCheck
+      id="qc-space"
+      storageKey="complexity-ch4-space"
+      question="You sort a vector<int> with C++ std::sort(v.begin(), v.end()). What is the extra stack space?"
+      options={['O(1)', 'O(log n)', 'O(n)', 'O(n log n)']}
+      answerIndex={1}
+      explanation="std::sort uses IntroSort (QuickSort + HeapSort fallback). Its recursion depth uses O(log n) stack space."
+    />
+  </article>
+
+  <!-- 4.1 Space Subtopic Content -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookSubtopicContent
+      topicSlug={topic.slug}
+      logic={spaceLogic}
+      sectionNum="4.1"
+      idPrefix="cx-book"
+    />
   </article>
 
   <!-- 5. Recursion: Time vs Stack Space -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      5 · 2 min read
+      5 · Recursion Analysis
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       Recursion: Time vs Stack Space
     </h3>
     <p class="text-[var(--text-muted)]">
-      Many learners think: <em>"if <span class="inline-code">fib(n)</span> makes <span class="inline-code">O(2ⁿ)</span> calls, it must use <span class="inline-code">O(2ⁿ)</span> memory too."</em> Actually <strong class="text-[var(--text)]">no!</strong> Your computer finishes the entire left branch first and <strong>frees those frames</strong> before starting the right branch — so peak memory is only <span class="inline-code">O(n)</span>.
+      Many learners assume: <em>"if <span class="inline-code">fib(n)</span> makes <span class="inline-code">O(2ⁿ)</span> calls, it uses <span class="inline-code">O(2ⁿ)</span> memory too."</em> Actually <strong class="text-[var(--text)]">no!</strong> Your CPU finishes the entire left branch first and <strong>frees those frames</strong> before starting the right branch — so peak memory is only <span class="inline-code">O(n)</span>.
     </p>
 
     <figure class="space-y-2">
@@ -371,24 +452,24 @@ let p = 0;
     />
   </article>
 
-  <!-- 5.1 5 Steps for Recursion & P vs NP -->
+  <!-- 5.1 5 Steps & Tighter Bounds -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      5.1 · 2 min read
+      5.1 · Tighter Bounds
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-      5 Steps for Recursion &amp; P vs NP
+      5 Steps for Recursion &amp; Exact Branching Bounds
     </h3>
 
-    <ol class="space-y-2.5 text-sm">
+    <ol class="space-y-2 text-sm">
       {[
-        { n: '1', t: 'Find the Base Case', d: 'What is the tiniest input whose answer you already know?' },
-        { n: '2', t: 'Try Small Examples', d: 'Draw n = 1, 2, 3, 4 on paper to see the output growing.' },
-        { n: '3', t: 'Link Big to Small', d: 'Pretend the function already works for n − 1 — build n from it.' },
-        { n: '4', t: 'Write the Pattern', d: 'Say the repeating rule in one short sentence before coding.' },
-        { n: '5', t: 'Code & Check Cost', d: 'Base case on top, recursive call below, then check time & stack height!' },
+        { n: '1', t: 'Find the Base Case', d: 'What tiniest input returns immediately without recursing?' },
+        { n: '2', t: 'Draw Small Trees', d: 'Sketch n = 2, 3, 4 to see how many calls spawn per node.' },
+        { n: '3', t: 'Measure Work per Node', d: 'Remember: O(n) copying inside each node multiplies total time!' },
+        { n: '4', t: 'Count Total Calls', d: 'Sum nodes across levels for Time Complexity.' },
+        { n: '5', t: 'Find Longest Path', d: 'Deepest root-to-leaf chain = Stack Space Complexity.' },
       ].map((s) => (
-        <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+        <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
           <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
             {s.n}
           </span>
@@ -397,28 +478,33 @@ let p = 0;
       ))}
     </ol>
 
-    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm leading-relaxed text-[var(--text-muted)]">
-      <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">P, NP, and NP-Complete</p>
-      <p class="mt-1.5">
-        <strong class="text-[var(--text)]">P</strong> = fast to solve (sorting, shortest path).
-        <strong class="text-[var(--text)]">NP</strong> = fast to <em>check</em> once given an answer (Sudoku).
-        <strong class="text-[var(--text)]">NP-Complete</strong> = hardest problems in NP — no fast formula known yet, so brute force / backtracking is used only for small <span class="inline-code">n ≤ 20</span>.
-      </p>
-    </div>
-
-    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs text-[var(--text-muted)]">
-      <strong class="text-[var(--text)]">Key invariant ({recLogic.timeComplexity}):</strong> {recLogic.keyInvariants[0]}
+    <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+      <table class="w-full min-w-[440px] text-left text-xs">
+        <thead class="border-b border-[var(--border)] bg-[var(--surface-muted)]/60 uppercase tracking-wider text-[var(--text-muted)]">
+          <tr>
+            <th class="px-4 py-2">Classic Problem</th>
+            <th class="px-4 py-2">Tight Time</th>
+            <th class="px-4 py-2">Stack Space</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border)]/70">
+          <tr><td class="px-4 py-2 font-medium">Factorial <span class="inline-code">fact(n)</span></td><td class="px-4 py-2 font-mono">Θ(n)</td><td class="px-4 py-2 font-mono">Θ(n)</td></tr>
+          <tr><td class="px-4 py-2 font-medium">Naive <span class="inline-code">fib(n)</span></td><td class="px-4 py-2 font-mono">Θ(1.618ⁿ) ≤ O(2ⁿ)</td><td class="px-4 py-2 font-mono">Θ(n)</td></tr>
+          <tr><td class="px-4 py-2 font-medium">All Subsets (copy each)</td><td class="px-4 py-2 font-mono">Θ(n · 2ⁿ)</td><td class="px-4 py-2 font-mono">Θ(n) stack</td></tr>
+          <tr><td class="px-4 py-2 font-medium">All Permutations (copy each)</td><td class="px-4 py-2 font-mono">Θ(n · n!)</td><td class="px-4 py-2 font-mono">Θ(n) stack</td></tr>
+        </tbody>
+      </table>
     </div>
   </article>
 
-  <!-- 5.2 Questions: Recursion -->
+  <!-- 5.2 Questions: Recursion & Space -->
   <article class="kindle-page" data-book-page={String(p++)} hidden>
     <BookQuestionList
       topicSlug={topic.slug}
       sectionNum="5.2"
       totalPages={total}
-      heading="Practice: Recursion Complexity"
-      subtitle="See how call-tree work vs call-stack depth plays out in practice."
+      heading="Practice: Recursion Time vs Space"
+      subtitle="See how one problem drops from O(φⁿ) time & O(n) stack straight down to O(n) time & O(1) space."
       questions={recQs}
     />
   </article>
@@ -426,55 +512,83 @@ let p = 0;
   <!-- 6. Solving Recurrences -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      6 · 2 min read
+      6 · Recurrence Solving
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-      Solving Recurrences
+      Substitution / Unrolling Method
     </h3>
     <p class="text-[var(--text-muted)]">
-      When a function calls itself, write its time equation <span class="inline-code">T(n)</span> and keep plugging it back into itself until the pattern pops out cleanly.
+      Write the time equation <span class="inline-code">T(n)</span> and plug it back into itself step by step until a clear sum pops out.
     </p>
 
     <figure class="space-y-2">
       <RecurrenceUnrollVisual id="book-unroll" />
       <figcaption class="text-center text-xs text-[var(--text-muted)]">
-        Figure 6 — Switch between all 4 classic equations and reveal one algebra line at a time.
+        Figure 6 — Switch between classic equations and reveal one line at a time.
       </figcaption>
     </figure>
   </article>
 
-  <!-- 6.1 Master Theorem Notes -->
+  <!-- 6.1 Recursion Trees & Uneven Splits -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      6.1 · Advanced Recurrences
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Recursion Trees &amp; Uneven Splits (Akra–Bazzi Intuition)
+    </h3>
+    <p class="text-[var(--text-muted)]">
+      What if a split is <strong class="text-[var(--text)]">NOT equal halves</strong> — like <span class="inline-code">T(n) = T(n/3) + T(2n/3) + n</span>? Master Theorem does not apply directly, so check the <strong class="text-[var(--text)]">work per level</strong>:
+    </p>
+    <div class="space-y-2.5 text-sm">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5 font-mono text-xs">
+        Level 0: <strong>n</strong><br />
+        Level 1: n/3 + 2n/3 = <strong>n</strong><br />
+        Level 2: n/9 + 2n/9 + 2n/9 + 4n/9 = <strong>n</strong><br />
+        Shortest branch hits 1 at <span class="text-[var(--accent)]">log₃ n</span> · Longest branch hits 1 at <span class="text-[var(--accent)]">log₃/₂ n</span>
+      </div>
+      <p class="text-[var(--text-muted)]">
+        Every full level adds up to <strong class="text-[var(--text)]">n</strong>, and the height is <span class="inline-code">Θ(log n)</span> → total time is <strong class="text-[var(--accent)]">Θ(n log n)</strong>!
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4 text-xs leading-relaxed text-[var(--text)]">
+      <strong>Akra–Bazzi Shortcut (Expert Rule):</strong> For any sum of fractions <span class="inline-code">T(n) = Σ aᵢ · T(bᵢ·n) + f(n)</span>, solve for the exponent <span class="inline-code">p</span> where <span class="inline-code">Σ aᵢ · bᵢᵖ = 1</span>. Compare root work <span class="inline-code">f(n)</span> against <span class="inline-code">nᵖ</span> just like Master Theorem!
+    </div>
+  </article>
+
+  <!-- 6.2 Master Theorem Subtopic -->
   <article class="kindle-page" data-book-page={String(p++)} hidden>
     <BookSubtopicContent
       topicSlug={topic.slug}
       logic={masterLogic}
-      sectionNum="6.1"
+      sectionNum="6.2"
       idPrefix="cx-book"
     />
   </article>
 
-  <!-- 6.2 Questions: Recurrences -->
+  <!-- 6.3 Questions: Divide & Conquer -->
   <article class="kindle-page" data-book-page={String(p++)} hidden>
     <BookQuestionList
       topicSlug={topic.slug}
-      sectionNum="6.2"
+      sectionNum="6.3"
       totalPages={total}
       heading="Practice: Divide & Conquer Recurrences"
-      subtitle="Classic problems solved by halving the search space or counting across merge halves."
+      subtitle="See Merge Sort, Binary Cut Median, and Reverse Pairs solved with tight recurrence bounds."
       questions={masterQs}
     />
   </article>
 
-  <!-- 7. Amortized Cost -->
+  <!-- 7. Amortized Analysis -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      7 · 2 min read
+      7 · Sequence Analysis
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-      Amortized Cost
+      Amortized Cost (Aggregate Method)
     </h3>
     <p class="text-[var(--text-muted)]">
-      Think of saving a little change each day to pay one rare big bill. A single <span class="inline-code">vector</span> resize copies <span class="inline-code">O(n)</span> items. Because capacity doubles (<span class="inline-code">1 → 2 → 4 → 8 → … → n</span>), resizes get rarer and rarer — total copies are <span class="inline-code">&lt; 2n</span>, so the average cost per insert is <strong class="text-[var(--text)]">O(1)</strong>!
+      A single <span class="inline-code">vector::push_back</span> resize copies <span class="inline-code">O(n)</span> items. Because capacity doubles (<span class="inline-code">1 → 2 → 4 → 8 → … → n</span>), resizes get rarer and rarer — total copies are <span class="inline-code">&lt; n</span> across all <span class="inline-code">n</span> pushes!
     </p>
 
     <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 font-mono text-xs">
@@ -487,84 +601,186 @@ let p = 0;
         <strong class="mt-1 block text-base text-[var(--hint)]">O(log n)</strong>
       </div>
       <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-center">
-        <span class="block text-[10px] text-[var(--text-muted)]">TOTAL COPIES</span>
+        <span class="block text-[10px] text-[var(--text-muted)]">TOTAL WORK</span>
         <strong class="mt-1 block text-base text-[var(--text)]">&lt; 2n</strong>
       </div>
       <div class="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-center">
-        <span class="block text-[10px] text-[var(--accent)]">PER INSERT</span>
+        <span class="block text-[10px] text-[var(--accent)]">AMORTIZED</span>
         <strong class="mt-1 block text-base text-[var(--accent)]">O(1)</strong>
       </div>
     </div>
 
-    <CodeTabs
-      id="book-amortized-cpp"
-      title="2-Stack Queue — O(1) Amortized per Push/Pop"
-      cpp={`struct MyQueue {
-    stack<int> in, out;
-    void push(int x) { in.push(x); } // Always O(1)
-    int pop() {
-        // Each item moves from 'in' to 'out' AT MOST ONCE
-        if (out.empty()) {
-            while (!in.empty()) { out.push(in.top()); in.pop(); }
-        }
-        int val = out.top(); out.pop();
-        return val;
-    }
-};`}
-    />
-
-    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs text-[var(--text-muted)]">
-      <strong class="text-[var(--text)]">Watch out:</strong> {amortLogic.pitfalls[0]}
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-xs leading-relaxed text-[var(--text-muted)]">
+      <strong class="text-[var(--text)]">Binary Counter Bonus:</strong> Incrementing a k-bit counter flips bit 0 every step (n times), bit 1 every 2 steps (n/2), bit 2 every 4 steps (n/4)… Total flips ≤ <span class="inline-code">2n</span> → <strong class="text-[var(--accent)]">O(1) amortized</strong> per increment!
     </div>
 
     <QuickCheck
       id="qc-amortized"
       storageKey="complexity-ch7"
-      question="If a vector grows by +1 slot (instead of doubling ×2), what is the average cost per push_back?"
+      question="If a dynamic array grows by +1 slot (instead of ×2), what is the amortized cost per push_back?"
       options={['O(1)', 'O(log n)', 'O(n)', 'O(n²)']}
       answerIndex={2}
-      explanation="You copy 1 + 2 + … + (n−1) ≈ n²/2 items total. Divide by n inserts → O(n) per insert!"
+      explanation="Copies sum to 1 + 2 + … + (n−1) ≈ n²/2. Divide by n pushes → O(n) per push!"
     />
   </article>
 
-  <!-- 7.1 Questions: Amortized Analysis -->
-  <article class="kindle-page" data-book-page={String(p++)} hidden>
-    <BookQuestionList
-      topicSlug={topic.slug}
-      sectionNum="7.1"
-      totalPages={total}
-      heading="Practice: Amortized Analysis"
-      subtitle="Reason about average cost over a sequence of operations."
-      questions={amortQs}
-    />
-  </article>
-
-  <!-- 8. Bit Manipulation -->
+  <!-- 7.1 Accounting & Potential Methods -->
   <article class="kindle-page" data-book-page={String(p++)} hidden>
     <BookSubtopicContent
       topicSlug={topic.slug}
-      logic={bitLogic}
-      sectionNum="8"
+      logic={amortLogic}
+      sectionNum="7.1"
       idPrefix="cx-book"
     />
   </article>
 
-  <!-- 8.1 Questions: Bit Manipulation -->
+  <!-- 7.2 Questions: Amortized -->
   <article class="kindle-page" data-book-page={String(p++)} hidden>
     <BookQuestionList
       topicSlug={topic.slug}
-      sectionNum="8.1"
+      sectionNum="7.2"
       totalPages={total}
-      heading="Practice: Bit Manipulation"
-      subtitle="Fast O(1)-space integer tricks with direct GeeksforGeeks Practice links."
-      questions={bitQs}
+      heading="Practice: Amortized Analysis"
+      subtitle="Prove and implement O(1) amortized operations in real structures."
+      questions={amortQs}
     />
   </article>
 
-  <!-- 9. Concept Map -->
+  <!-- 8. C++ STL Costs & Silent Traps -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      8 · Real-World C++
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Exact Costs of Every C++ STL Container
+    </h3>
+    <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+      <table class="w-full min-w-[500px] text-left text-xs">
+        <thead class="border-b border-[var(--border)] bg-[var(--surface-muted)]/60 uppercase tracking-wider text-[var(--text-muted)]">
+          <tr>
+            <th class="px-3.5 py-2.5">Container</th>
+            <th class="px-3.5 py-2.5">Access / Find</th>
+            <th class="px-3.5 py-2.5">Insert / Erase</th>
+            <th class="px-3.5 py-2.5">Watch Out</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border)]/70 font-mono">
+          <tr><td class="px-3.5 py-2 font-sans font-bold">vector</td><td class="px-3.5 py-2">O(1)</td><td class="px-3.5 py-2">End O(1)* / Mid O(n)</td><td class="px-3.5 py-2 font-sans text-[var(--text-muted)]">Fastest CPU cache</td></tr>
+          <tr><td class="px-3.5 py-2 font-sans font-bold">deque</td><td class="px-3.5 py-2">O(1)</td><td class="px-3.5 py-2">Both ends O(1)*</td><td class="px-3.5 py-2 font-sans text-[var(--text-muted)]">Slightly more overhead</td></tr>
+          <tr><td class="px-3.5 py-2 font-sans font-bold">priority_queue</td><td class="px-3.5 py-2">top O(1)</td><td class="px-3.5 py-2">push/pop O(log n)</td><td class="px-3.5 py-2 font-sans text-[var(--text-muted)]">Build heap = O(n)</td></tr>
+          <tr><td class="px-3.5 py-2 font-sans font-bold">set / map</td><td class="px-3.5 py-2">O(log n)</td><td class="px-3.5 py-2">O(log n)</td><td class="px-3.5 py-2 font-sans text-[var(--text-muted)]">Use s.lower_bound()!</td></tr>
+          <tr><td class="px-3.5 py-2 font-sans font-bold">unordered_map</td><td class="px-3.5 py-2">O(1) avg / O(n) worst</td><td class="px-3.5 py-2">O(1) avg / O(n) worst</td><td class="px-3.5 py-2 font-sans text-[var(--text-muted)]">Hash collision risk</td></tr>
+          <tr><td class="px-3.5 py-2 font-sans font-bold">std::nth_element</td><td class="px-3.5 py-2">—</td><td class="px-3.5 py-2">O(n) avg</td><td class="px-3.5 py-2 font-sans text-[var(--text-muted)]">Faster than sorting!</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-[11px] text-[var(--text-muted)]">*Amortized O(1).</p>
+  </article>
+
+  <!-- 8.1 STL Trap Fixes -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookSubtopicContent
+      topicSlug={topic.slug}
+      logic={advLogic}
+      sectionNum="8.1"
+      idPrefix="cx-book"
+    />
+  </article>
+
+  <!-- 9. Advanced & Expert Complexity -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      9 · Advanced Complexity
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Best, Average, Worst &amp; Expected Time
+    </h3>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-bold text-[var(--text)]">Best Case vs Worst Case</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Linear search finds target at index 0 (<span class="inline-code">Ω(1)</span> best) or misses at the end (<span class="inline-code">O(n)</span> worst).</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4">
+        <p class="font-bold text-[var(--accent)]">Average vs Expected Time</p>
+        <p class="mt-1 text-xs text-[var(--text)]"><strong>Average</strong> assumes random input. <strong>Expected</strong> uses YOUR own random choice (like a random pivot in QuickSort) so bad inputs cannot break you!</p>
+      </div>
+    </div>
+
+    <CodeTabs
+      id="cx-random-pivot"
+      title="Randomized QuickSort Pivot — Defeats Sorted Worst Case"
+      cpp={`// Fixed pivot on sorted array -> O(n^2)!
+// Random pivot -> Expected O(n log n) on EVERY input:
+int pivotIdx = lo + rand() % (hi - lo + 1);
+swap(a[pivotIdx], a[hi]);`}
+    />
+  </article>
+
+  <!-- 9.1 Output-Sensitive, Pseudo-Poly & O(alpha(n)) -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      9.1 · Beyond Simple n
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Output-Sensitive, Pseudo-Polynomial &amp; O(α(n))
+    </h3>
+    <div class="space-y-3 text-sm">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-bold text-[var(--text)]">Output-Sensitive: O(n + k)</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Cost depends on how many answers <span class="inline-code">k</span> you print or return (e.g., finding all matches of a pattern or listing all graph paths).</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4">
+        <p class="font-bold text-[var(--hint)]">Pseudo-Polynomial: O(n · W) (0/1 Knapsack)</p>
+        <p class="mt-1 text-xs text-[var(--text)]">Looks polynomial in the <em>value</em> of <span class="inline-code">W</span>, but writing <span class="inline-code">W</span> takes only <span class="inline-code">log₂ W</span> bits — so if <span class="inline-code">W = 10⁹</span>, DP takes 10⁹ × n and explodes!</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4">
+        <p class="font-bold text-[var(--accent)]">Inverse Ackermann: O(α(n)) (DSU)</p>
+        <p class="mt-1 text-xs text-[var(--text)]">The slowest-growing function used in programming. For every <span class="inline-code">n</span> smaller than the atoms in the observable universe, <span class="inline-code">α(n) ≤ 4</span> — practically constant!</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 9.2 Cache Locality & P vs NP -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      9.2 · Real Hardware &amp; Limits
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Cache Locality, Space–Time Tradeoffs &amp; P vs NP
+    </h3>
+    <div class="space-y-3 text-sm">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-bold text-[var(--text)]">CPU Cache Locality</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Scanning a packed <span class="inline-code">vector</span> is often 10×–30× faster than jumping across random pointers in a <span class="inline-code">list</span> or <span class="inline-code">set</span> — even with the same Big-O!</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-bold text-[var(--text)]">P, NP, NP-Complete &amp; NP-Hard</p>
+        <ul class="mt-1.5 space-y-1 text-xs text-[var(--text-muted)]">
+          <li>• <strong class="text-[var(--text)]">P:</strong> Fast to solve (sorting, shortest path).</li>
+          <li>• <strong class="text-[var(--text)]">NP:</strong> Fast to <em>check</em> once someone hands you an answer (Sudoku).</li>
+          <li>• <strong class="text-[var(--text)]">NP-Complete:</strong> Hardest problems inside NP (3-SAT, Subset Sum) — no known fast exact formula, so expect small <span class="inline-code">n ≤ 20</span>.</li>
+          <li>• <strong class="text-[var(--text)]">NP-Hard:</strong> At least as hard as every problem in NP (may not even be fast to check, e.g. Halting Problem).</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
+  <!-- 9.3 Questions: Expected & O(alpha(n)) -->
+  <article class="kindle-page" data-book-page={String(p++)} hidden>
+    <BookQuestionList
+      topicSlug={topic.slug}
+      sectionNum="9.3"
+      totalPages={total}
+      heading="Practice: Expected Time & O(α(n))"
+      subtitle="Apply randomized pivots and near-constant DSU bounds on real GFG & LeetCode problems."
+      questions={advQs}
+    />
+  </article>
+
+  <!-- 10. Concept Map -->
   <article class="kindle-page mx-auto max-w-4xl space-y-4" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      9 · Learning Path
+      10 · Full Learning Path
     </p>
     <ConceptMapFlow
       title={topic.name}
@@ -576,10 +792,10 @@ let p = 0;
     />
   </article>
 
-  <!-- 10. Worked Example (30s Revision) -->
+  <!-- 11. Worked Example (30s Revision) -->
   <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      10 · Revise in 30 Seconds
+      11 · Revise in 30 Seconds
     </p>
     <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
       {topic.workedExample.title}
@@ -613,18 +829,32 @@ let p = 0;
       </div>
     </div>
 
-    <a
-      href={`${baseUrl}topics/${topic.slug}/revise`}
-      class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
-    >
-      Open Dedicated Revision Page →
-    </a>
+    <ul class="max-w-sm space-y-2 pt-1">
+      <li>
+        <a
+          href={`${baseUrl}topics/${topic.slug}/revise`}
+          class="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+        >
+          <span>Open Dedicated Revision Page</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li>
+        <a
+          href={`${baseUrl}topics/${topic.slug}/questions`}
+          class="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <span>All {topic.questions.length} Questions</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
   </article>
 
-  <!-- 11. Final Rapid Drill -->
+  <!-- 12. Final Rapid Drill -->
   <article class="kindle-page mx-auto max-w-3xl space-y-4" data-book-page={String(p++)} hidden>
     <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-      11 · Final Check
+      12 · Final Mastery Check
     </p>
     <SpotTheComplexityDrill id="book-rapid-drill" />
   </article>
