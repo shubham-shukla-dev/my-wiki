@@ -6,6 +6,7 @@ import ArraysConceptBook from '../../../components/sections/ArraysConceptBook.as
 import StringsConceptBook from '../../../components/sections/StringsConceptBook.astro';
 import SortingConceptBook from '../../../components/sections/SortingConceptBook.astro';
 import StackConceptBook from '../../../components/sections/StackConceptBook.astro';
+import QueueConceptBook from '../../../components/sections/QueueConceptBook.astro';
 import TopicConceptBook from '../../../components/sections/TopicConceptBook.astro';
 import QuestionCard from '../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../data/dsa';
@@ -23,6 +24,7 @@ const isArrays = topic.slug === 'arrays';
 const isStrings = topic.slug === 'strings';
 const isSorting = topic.slug === 'sorting';
 const isStack = topic.slug === 'stack';
+const isQueue = topic.slug === 'queue-and-deque';
 const usedQIds = new Set<string>();
 let logicQuestionPages = 0;
 topic.logics.forEach((l) => {
@@ -41,7 +43,9 @@ const totalBookPages = isComplexity
     ? 3 + topic.logics.length + logicQuestionPages + 7 + (hasExtraQs ? 1 : 0)
     : isStrings || isSorting || isStack
       ? 3 + topic.logics.length + logicQuestionPages + 4 + (hasExtraQs ? 1 : 0)
-      : 3 + topic.logics.length + logicQuestionPages + (hasExtraQs ? 1 : 0);
+      : isQueue
+        ? 3 + topic.logics.length + logicQuestionPages + 3 + (hasExtraQs ? 1 : 0)
+        : 3 + topic.logics.length + logicQuestionPages + (hasExtraQs ? 1 : 0);
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -139,6 +143,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <SortingConceptBook topic={topic} />
     ) : isStack ? (
       <StackConceptBook topic={topic} />
+    ) : isQueue ? (
+      <QueueConceptBook topic={topic} />
     ) : (
       <TopicConceptBook topic={topic} />
     )}

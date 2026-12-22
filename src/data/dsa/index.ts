@@ -3,13 +3,14 @@ import { arraysTopic } from './arrays';
 import { stringsTopic } from './strings';
 import { sortingTopic } from './sorting';
 import { stackTopic } from './stack';
+import { queueTopic } from './queue';
 import { roadmapTopics } from './roadmapTopics';
 import type { DsaTopic, DsaQuestion, LogicPage } from './types';
 
 export * from './types';
 export { DSA_PHASES, WEEKLY_ROUTINE, INTERVIEW_PATTERNS } from './phases';
 
-const ALL_TOPICS: DsaTopic[] = [complexityTopic, arraysTopic, stringsTopic, sortingTopic, stackTopic, ...roadmapTopics].sort(
+const ALL_TOPICS: DsaTopic[] = [complexityTopic, arraysTopic, stringsTopic, sortingTopic, stackTopic, queueTopic, ...roadmapTopics].sort(
   (a, b) => a.order - b.order
 );
 
