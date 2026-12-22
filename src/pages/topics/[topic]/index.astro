@@ -3,6 +3,7 @@ import BaseLayout from '../../../components/layout/BaseLayout.astro';
 import Badge from '../../../components/ui/Badge.astro';
 import ComplexityReadingArticle from '../../../components/sections/ComplexityReadingArticle.astro';
 import ArraysConceptBook from '../../../components/sections/ArraysConceptBook.astro';
+import StringsConceptBook from '../../../components/sections/StringsConceptBook.astro';
 import TopicConceptBook from '../../../components/sections/TopicConceptBook.astro';
 import QuestionCard from '../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../data/dsa';
@@ -17,6 +18,7 @@ export function getStaticPaths() {
 const { topic } = Astro.props;
 const isComplexity = topic.slug === 'time-and-space-complexity';
 const isArrays = topic.slug === 'arrays';
+const isStrings = topic.slug === 'strings';
 const usedQIds = new Set<string>();
 let logicQuestionPages = 0;
 topic.logics.forEach((l) => {
@@ -33,7 +35,9 @@ const totalBookPages = isComplexity
   ? 29
   : isArrays
     ? 3 + topic.logics.length + logicQuestionPages + 7 + (hasExtraQs ? 1 : 0)
-    : 3 + topic.logics.length + logicQuestionPages + (hasExtraQs ? 1 : 0);
+    : isStrings
+      ? 3 + topic.logics.length + logicQuestionPages + 4 + (hasExtraQs ? 1 : 0)
+      : 3 + topic.logics.length + logicQuestionPages + (hasExtraQs ? 1 : 0);
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -125,6 +129,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <ComplexityReadingArticle topic={topic} />
     ) : isArrays ? (
       <ArraysConceptBook topic={topic} />
+    ) : isStrings ? (
+      <StringsConceptBook topic={topic} />
     ) : (
       <TopicConceptBook topic={topic} />
     )}
