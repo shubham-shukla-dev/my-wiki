@@ -6,6 +6,7 @@ import BookQuestionList from '../ui/BookQuestionList.astro';
 import ComplexityCurvesChart from '../visuals/ComplexityCurvesChart.astro';
 import RecursionTreeVisual from '../visuals/RecursionTreeVisual.astro';
 import RecurrenceUnrollVisual from '../visuals/RecurrenceUnrollVisual.astro';
+import LoopShapeDerivations from '../visuals/LoopShapeDerivations.astro';
 import SpotTheComplexityDrill from '../visuals/SpotTheComplexityDrill.astro';
 import ConceptMapFlow from '../visuals/ConceptMapFlow.astro';
 import QuickCheck from '../ui/QuickCheck.astro';
@@ -351,13 +352,15 @@ let p = 0;
     </div>
   </article>
 
-  <!-- 3.1 Loop Templates + Flow Graph -->
-  <article class="kindle-page" data-book-page={String(p++)} hidden>
+  <!-- 3.1 Loop Templates + Interactive Step-by-Step Derivations + Flow Graph -->
+  <article class="kindle-page space-y-7" data-book-page={String(p++)} hidden>
+    <LoopShapeDerivations />
     <BookSubtopicContent
       topicSlug={topic.slug}
       logic={loopLogic}
       sectionNum="3.1"
       idPrefix="cx-book"
+      hideTemplate={true}
     />
   </article>
 

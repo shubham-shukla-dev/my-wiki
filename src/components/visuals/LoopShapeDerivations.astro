@@ -1,0 +1,402 @@
+---
+import Badge from '../ui/Badge.astro';
+import CopyButton from '../ui/CopyButton.astro';
+
+interface TraceRow {
+  iter: string;
+  value: string;
+}
+
+interface LoopShape {
+  id: string;
+  num: string;
+  title: string;
+  complexity: string;
+  code: string;
+  whatItDoes: string;
+  exampleLabel: string;
+  tableHeaders: [string, string];
+  trace: TraceRow[];
+  notice: string;
+  intuitions: string[];
+}
+
+const loops: LoopShape[] = [
+  {
+    id: 'loop-sqrt',
+    num: '1',
+    title: 'Repeated Square Root',
+    complexity: 'O(log log n)',
+    code: `for (long long x = n; x > 2; x = (long long)sqrt(x)) {\n    // O(1) work\n}`,
+    whatItDoes: 'Every turn replaces x with its square root instead of dividing by 2.',
+    exampleLabel: 'Example with n = 65,536',
+    tableHeaders: ['Turn', 'Value of x'],
+    trace: [
+      { iter: '1', value: '65,536' },
+      { iter: '2', value: '256' },
+      { iter: '3', value: '16' },
+      { iter: '4', value: '4' },
+      { iter: '5', value: '2 (loop stops)' },
+    ],
+    notice: 'We are not dividing by 2 — we are cutting the exponent in half every single turn!',
+    intuitions: [
+      'x = x / 2 → O(log n)',
+      'x = sqrt(x) → O(log log n)',
+      'x = x * 2 (from 1 to n) → O(log n)',
+    ],
+  },
+  {
+    id: 'loop-doubling',
+    num: '2',
+    title: 'Doubling / Halving Step',
+    complexity: 'O(log n)',
+    code: `for (int i = 1; i <= n; i *= 2) {\n    // O(1) work\n}`,
+    whatItDoes: 'Every turn doubles i (or halves it with i /= 2).',
+    exampleLabel: 'Example with n = 16',
+    tableHeaders: ['Turn', 'Value of i'],
+    trace: [
+      { iter: '1', value: '1 (2⁰)' },
+      { iter: '2', value: '2 (2¹)' },
+      { iter: '3', value: '4 (2²)' },
+      { iter: '4', value: '8 (2³)' },
+      { iter: '5', value: '16 (2⁴)' },
+      { iter: '6', value: '32 (loop stops)' },
+    ],
+    notice: 'Even when n grows to 1,000,000, this loop only runs about 20 turns!',
+    intuitions: [
+      'Multiplying by 2, 3, or 10 all give O(log n) because log bases differ only by a constant.',
+      'Binary Search works the exact same way in reverse: n → n/2 → n/4 → … → 1.',
+    ],
+  },
+  {
+    id: 'loop-root',
+    num: '3',
+    title: 'Divisor / Prime Check',
+    complexity: 'O(√n)',
+    code: `for (long long i = 2; i * i <= n; i++) {\n    if (n % i == 0) { /* found factor */ }\n}`,
+    whatItDoes: 'Increases i by 1, stopping as soon as i² crosses n.',
+    exampleLabel: 'Example with n = 36',
+    tableHeaders: ['Turn', 'i and i²'],
+    trace: [
+      { iter: '1', value: 'i = 2 (i² = 4)' },
+      { iter: '2', value: 'i = 3 (i² = 9)' },
+      { iter: '3', value: 'i = 4 (i² = 16)' },
+      { iter: '4', value: 'i = 5 (i² = 25)' },
+      { iter: '5', value: 'i = 6 (i² = 36)' },
+      { iter: '6', value: 'i = 7 (i² = 49 > 36, stop)' },
+    ],
+    notice: 'Factors always come in pairs (a × b = n). Both cannot be bigger than √n at the same time.',
+    intuitions: [
+      'At n = 10¹², a normal loop takes 10¹² steps (times out), while √n takes only 10⁶ steps (milliseconds!).',
+      'Always use long long for i * i <= n so i * i never overflows 32-bit int.',
+    ],
+  },
+  {
+    id: 'loop-one-way',
+    num: '4',
+    title: 'Nested Loop with One-Way Pointer',
+    complexity: 'O(n)',
+    code: `int l = 0;\nfor (int r = 0; r < n; r++) {\n    while (l <= r && windowInvalid()) l++;\n}`,
+    whatItDoes: 'Outer loop moves r forward one step per turn; inner while only moves l forward — never back to 0.',
+    exampleLabel: 'Example with n = 6',
+    tableHeaders: ['Counter', 'Max Total Increments'],
+    trace: [
+      { iter: 'r (outer)', value: '0 → 1 → 2 → 3 → 4 → 5 (6 times)' },
+      { iter: 'l (inner)', value: 'At most 0 → 1 → 2 → 3 → 4 → 5 (≤ 6 times TOTAL)' },
+      { iter: 'Combined', value: 'At most 6 + 6 = 12 moves' },
+    ],
+    notice: 'Do NOT multiply n × n just because there is a while loop inside a for loop!',
+    intuitions: [
+      'Count how many times l++ can run across the ENTIRE program, not just one outer turn.',
+      'This exact idea powers Sliding Window and Two Pointers.',
+    ],
+  },
+  {
+    id: 'loop-harmonic',
+    num: '5',
+    title: 'Harmonic Series Loop',
+    complexity: 'O(n log n)',
+    code: `for (int i = 1; i <= n; i++) {\n    for (int j = i; j <= n; j += i) {\n        // O(1) work (marks multiples of i)\n    }\n}`,
+    whatItDoes: 'Inner loop jumps in steps of i, visiting all multiples of i up to n.',
+    exampleLabel: 'Example with n = 8',
+    tableHeaders: ['i (step size)', 'Multiples visited (count)'],
+    trace: [
+      { iter: 'i = 1', value: '1,2,3,4,5,6,7,8 (8)' },
+      { iter: 'i = 2', value: '2,4,6,8 (4)' },
+      { iter: 'i = 3', value: '3,6 (2)' },
+      { iter: 'i = 4', value: '4,8 (2)' },
+      { iter: 'i = 5..8', value: '1 each (4 total) → sum = 20' },
+    ],
+    notice: 'The inner count shrinks fast: n/1, n/2, n/3, n/4, … instead of staying n every time.',
+    intuitions: [
+      'Even at n = 2×10⁵, n ln(n) ≈ 2.4×10⁶ steps — super fast!',
+      'Used to list divisors or build frequency tables for every number 1..n.',
+    ],
+  },
+  {
+    id: 'loop-sieve',
+    num: '6',
+    title: 'Sieve of Eratosthenes',
+    complexity: 'O(n log log n)',
+    code: `vector<bool> isPrime(n + 1, true);\nfor (long long i = 2; i * i <= n; i++) {\n    if (isPrime[i]) {\n        for (long long j = i * i; j <= n; j += i)\n            isPrime[j] = false;\n    }\n}`,
+    whatItDoes: 'Crosses out multiples ONLY for prime numbers i, starting at j = i × i.',
+    exampleLabel: 'Example with n = 30',
+    tableHeaders: ['Prime i', 'Multiples crossed (from i²)'],
+    trace: [
+      { iter: 'i = 2', value: '4, 6, 8, …, 30 (14 marks)' },
+      { iter: 'i = 3', value: '9, 12, 15, …, 30 (8 marks)' },
+      { iter: 'i = 5', value: '25, 30 (2 marks)' },
+      { iter: 'i = 4 (skip)', value: 'Not prime — skipped!' },
+    ],
+    notice: 'Same shape as the harmonic loop, except composite numbers are skipped completely!',
+    intuitions: [
+      'Almost linear in practice: at n = 10⁶, total marks are only ~2.6 million.',
+      'Extra memory is O(n) for the boolean prime table.',
+    ],
+  },
+];
+---
+
+<section class="mx-auto max-w-4xl space-y-4" aria-labelledby="loop-shapes-heading">
+  <div>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Interactive Derivations · Step-by-Step Math
+    </p>
+    <h3 id="loop-shapes-heading" class="mt-1 font-display text-2xl font-bold text-[var(--text)]">
+      Every Classic Loop Shape in C++
+    </h3>
+    <p class="mt-1 text-sm text-[var(--text-muted)]">
+      Click <strong>Show Calculation</strong> under any loop to open its full step-by-step proof.
+    </p>
+  </div>
+
+  <div class="space-y-4">
+    {loops.map((loop) => {
+      const codeId = `${loop.id}-code`;
+      return (
+        <article class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                {loop.num}
+              </span>
+              <h4 class="font-display text-lg font-bold text-[var(--text)]">{loop.title}</h4>
+            </div>
+            <div class="flex items-center gap-2">
+              <Badge variant="accent">{loop.complexity}</Badge>
+              <CopyButton targetId={codeId} label="Copy" />
+            </div>
+          </div>
+
+          <pre tabindex="0" class="dsa-code-block mt-3 rounded-xl border border-[var(--border)]"><code id={codeId}>{loop.code}</code></pre>
+
+          <div class="dsa-accordion mt-3">
+            <details>
+              <summary>Show Calculation → {loop.complexity}</summary>
+              <div class="dsa-accordion-panel space-y-5 text-sm leading-relaxed text-[var(--text)]">
+                <!-- Step 1: Understand + Example Table -->
+                <div class="space-y-2.5">
+                  <p class="font-display text-base font-bold text-[var(--text)]">1. Understand what the loop does</p>
+                  <p class="text-[var(--text-muted)]">{loop.whatItDoes}</p>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">{loop.exampleLabel}</p>
+                  <div class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+                    <table class="w-full min-w-[300px] text-left text-xs">
+                      <thead class="border-b border-[var(--border)] bg-[var(--surface-muted)]/60 uppercase tracking-wider text-[var(--text-muted)]">
+                        <tr>
+                          <th class="px-3.5 py-2">{loop.tableHeaders[0]}</th>
+                          <th class="px-3.5 py-2">{loop.tableHeaders[1]}</th>
+                        </tr>
+                      </thead>
+                      <tbody class="divide-y divide-[var(--border)]/60 font-mono">
+                        {loop.trace.map((row) => (
+                          <tr>
+                            <td class="px-3.5 py-1.5 font-semibold text-[var(--text)]">{row.iter}</td>
+                            <td class="px-3.5 py-1.5 text-[var(--text-muted)]">{row.value}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="rounded-xl border-l-4 border-l-[var(--hint)] bg-[var(--hint-soft)]/45 px-3.5 py-2 text-xs text-[var(--text)]">
+                    <strong>Notice:</strong> {loop.notice}
+                  </p>
+                </div>
+
+                <!-- Step 2: Mathematical Pattern -->
+                {loop.id === 'loop-sqrt' && (
+                  <>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">2. Write the mathematical pattern</p>
+                      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <div class="math-eq"><span>Initially: <em>x</em>₀ = <em>n</em></span></div>
+                        <div class="math-eq"><span>After turn 1: <em>x</em>₁ = <em>n</em><sup>1/2</sup></span></div>
+                        <div class="math-eq"><span>After turn 2: <em>x</em>₂ = (<em>n</em><sup>1/2</sup>)<sup>1/2</sup> = <em>n</em><sup>1/4</sup></span></div>
+                        <div class="math-eq"><span>After turn 3: <em>x</em>₃ = <em>n</em><sup>1/8</sup></span></div>
+                      </div>
+                      <p class="text-xs text-[var(--text-muted)]">After <em>k</em> turns, the exponent has been halved <em>k</em> times:</p>
+                      <div class="math-eq math-eq--result">
+                        <span><em>x</em><sub>k</sub> = <em>n</em><span class="math-exp"><span class="math-frac"><span>1</span><span>2<sup>k</sup></span></span></span></span>
+                      </div>
+                    </div>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">3. Find when the loop stops</p>
+                      <p class="text-xs text-[var(--text-muted)]">The loop runs while <em>x</em> &gt; 2, so it stops when <em>x</em><sub>k</sub> ≤ 2:</p>
+                      <div class="math-eq">
+                        <span><em>n</em><span class="math-exp"><span class="math-frac"><span>1</span><span>2<sup>k</sup></span></span></span> ≤ 2</span>
+                      </div>
+                      <p class="text-xs text-[var(--text-muted)]">Take log₂ on both sides (since log₂(2) = 1):</p>
+                      <div class="math-eq">
+                        <span class="math-frac"><span>1</span><span>2<sup>k</sup></span></span>
+                        <span> · log₂(<em>n</em>) ≤ 1</span>
+                      </div>
+                      <p class="text-xs text-[var(--text-muted)]">Multiply both sides by 2<sup>k</sup>:</p>
+                      <div class="math-eq">
+                        <span>2<sup>k</sup> ≥ log₂(<em>n</em>)</span>
+                      </div>
+                      <p class="text-xs text-[var(--text-muted)]">Take log₂ one more time (since log₂(2<sup>k</sup>) = <em>k</em>):</p>
+                      <div class="math-eq math-eq--result">
+                        <span><em>k</em> ≥ log₂(log₂ <em>n</em>)</span>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {loop.id === 'loop-doubling' && (
+                  <>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">2. Write the mathematical pattern</p>
+                      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        <div class="math-eq"><span>Initially: <em>i</em>₀ = 1 = 2⁰</span></div>
+                        <div class="math-eq"><span>After turn 1: <em>i</em>₁ = 2¹</span></div>
+                        <div class="math-eq"><span>After turn 2: <em>i</em>₂ = 2²</span></div>
+                        <div class="math-eq"><span>After turn 3: <em>i</em>₃ = 2³</span></div>
+                      </div>
+                      <div class="math-eq math-eq--result"><span>After <em>k</em> turns: <em>i</em><sub>k</sub> = 2<sup>k</sup></span></div>
+                    </div>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">3. Find when the loop stops</p>
+                      <p class="text-xs text-[var(--text-muted)]">The loop runs while <em>i</em> ≤ <em>n</em>, so it stops once 2<sup>k</sup> &gt; <em>n</em>:</p>
+                      <div class="math-eq"><span>2<sup>k</sup> &gt; <em>n</em></span></div>
+                      <p class="text-xs text-[var(--text-muted)]">Take log₂ on both sides:</p>
+                      <div class="math-eq math-eq--result"><span><em>k</em> &gt; log₂(<em>n</em>)</span></div>
+                    </div>
+                  </>
+                )}
+
+                {loop.id === 'loop-root' && (
+                  <>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">2. Write the mathematical pattern</p>
+                      <div class="math-eq"><span>After <em>k</em> turns: <em>i</em><sub>k</sub> = 2 + <em>k</em></span></div>
+                    </div>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">3. Find when the loop stops</p>
+                      <p class="text-xs text-[var(--text-muted)]">The loop stops when <em>i</em>² &gt; <em>n</em>:</p>
+                      <div class="math-eq"><span><em>i</em><sub>k</sub>² &gt; <em>n</em> &nbsp;⇒&nbsp; <em>i</em><sub>k</sub> &gt; √<em>n</em></span></div>
+                      <p class="text-xs text-[var(--text-muted)]">Substitute <em>i</em><sub>k</sub> = 2 + <em>k</em>:</p>
+                      <div class="math-eq math-eq--result"><span><em>k</em> ≈ √<em>n</em> − 1</span></div>
+                    </div>
+                  </>
+                )}
+
+                {loop.id === 'loop-one-way' && (
+                  <>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">2. Count total moves separately</p>
+                      <div class="math-eq"><span>Outer moves (<em>r</em>++): exactly <em>n</em> times</span></div>
+                      <div class="math-eq"><span>Inner moves (<em>l</em>++): starts at 0, stops at ≤ <em>n</em>, never goes back</span></div>
+                    </div>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">3. Add both totals</p>
+                      <div class="math-eq"><span>Total work ≤ <em>n</em> (for <em>r</em>) + <em>n</em> (for <em>l</em>) = 2<em>n</em></span></div>
+                      <p class="text-xs text-[var(--text-muted)]">Drop the constant 2:</p>
+                      <div class="math-eq math-eq--result"><span>Total = <em>O</em>(<em>n</em>)</span></div>
+                    </div>
+                  </>
+                )}
+
+                {loop.id === 'loop-harmonic' && (
+                  <>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">2. Write the sum of inner counts</p>
+                      <div class="math-eq">
+                        <span>Total =</span>
+                        <span class="math-frac"><span><em>n</em></span><span>1</span></span>
+                        <span>+</span>
+                        <span class="math-frac"><span><em>n</em></span><span>2</span></span>
+                        <span>+</span>
+                        <span class="math-frac"><span><em>n</em></span><span>3</span></span>
+                        <span>+ … +</span>
+                        <span class="math-frac"><span><em>n</em></span><span><em>n</em></span></span>
+                      </div>
+                      <p class="text-xs text-[var(--text-muted)]">Factor out <em>n</em>:</p>
+                      <div class="math-eq">
+                        <span>Total = <em>n</em> · (1 +</span>
+                        <span class="math-frac"><span>1</span><span>2</span></span>
+                        <span>+</span>
+                        <span class="math-frac"><span>1</span><span>3</span></span>
+                        <span>+ … +</span>
+                        <span class="math-frac"><span>1</span><span><em>n</em></span></span>
+                        <span>) = <em>n</em> · <em>H</em><sub>n</sub></span>
+                      </div>
+                    </div>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">3. Use the harmonic sum bound</p>
+                      <p class="text-xs text-[var(--text-muted)]">The <em>n</em>-th harmonic number <em>H</em><sub>n</sub> grows just like the natural log:</p>
+                      <div class="math-eq"><span><em>H</em><sub>n</sub> ≈ ln(<em>n</em>) + 0.577</span></div>
+                      <div class="math-eq math-eq--result"><span>Total = <em>n</em> · ln(<em>n</em>) = <em>O</em>(<em>n</em> log <em>n</em>)</span></div>
+                    </div>
+                  </>
+                )}
+
+                {loop.id === 'loop-sieve' && (
+                  <>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">2. Write the sum over primes only</p>
+                      <div class="math-eq">
+                        <span>Total =</span>
+                        <span class="math-frac"><span><em>n</em></span><span>2</span></span>
+                        <span>+</span>
+                        <span class="math-frac"><span><em>n</em></span><span>3</span></span>
+                        <span>+</span>
+                        <span class="math-frac"><span><em>n</em></span><span>5</span></span>
+                        <span>+</span>
+                        <span class="math-frac"><span><em>n</em></span><span>7</span></span>
+                        <span>+ … = <em>n</em> · ∑</span>
+                        <span class="math-frac"><span>1</span><span><em>p</em></span></span>
+                      </div>
+                    </div>
+                    <div class="space-y-2">
+                      <p class="font-display text-base font-bold text-[var(--text)]">3. Apply the prime reciprocal bound</p>
+                      <p class="text-xs text-[var(--text-muted)]">Sum of 1/<em>p</em> over all primes <em>p</em> ≤ <em>n</em> grows like a double log (Mertens&apos; theorem):</p>
+                      <div class="math-eq">
+                        <span>∑</span>
+                        <span class="math-frac"><span>1</span><span><em>p</em></span></span>
+                        <span> ≈ ln(ln <em>n</em>)</span>
+                      </div>
+                      <div class="math-eq math-eq--result"><span>Total = <em>O</em>(<em>n</em> log log <em>n</em>)</span></div>
+                    </div>
+                  </>
+                )}
+
+                <!-- Step 4: Final Conclusion -->
+                <div class="rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 p-4">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">4. Final Conclusion</p>
+                  <p class="mt-1 font-display text-2xl font-bold text-[var(--text)]">{loop.complexity}</p>
+                  <ul class="mt-2.5 space-y-1 text-xs text-[var(--text)]">
+                    {loop.intuitions.map((tip) => (
+                      <li class="flex items-start gap-2">
+                        <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                        <span>{tip}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </details>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>

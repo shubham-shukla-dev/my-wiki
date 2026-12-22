@@ -10,9 +10,10 @@ interface Props {
   logic: LogicPage;
   sectionNum: string;
   idPrefix?: string;
+  hideTemplate?: boolean;
 }
 
-const { topicSlug, logic, sectionNum, idPrefix = 'book' } = Astro.props;
+const { topicSlug, logic, sectionNum, idPrefix = 'book', hideTemplate = false } = Astro.props;
 ---
 
 <div class="mx-auto max-w-4xl space-y-5">
@@ -89,7 +90,7 @@ const { topicSlug, logic, sectionNum, idPrefix = 'book' } = Astro.props;
     />
   )}
 
-  {logic.templateCpp && (
+  {!hideTemplate && logic.templateCpp && (
     <CodeTabs
       id={`${idPrefix}-code-${topicSlug}-${logic.slug}`}
       title={logic.templateTitle ?? 'C++ Template'}
