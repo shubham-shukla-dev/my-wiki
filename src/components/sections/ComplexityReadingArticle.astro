@@ -1,390 +1,347 @@
 ---
+import type { DsaTopic } from '../../data/dsa/types';
+import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
+import Badge from '../ui/Badge.astro';
 import ComplexityCurvesChart from '../visuals/ComplexityCurvesChart.astro';
 import RecursionTreeVisual from '../visuals/RecursionTreeVisual.astro';
 import RecurrenceUnrollVisual from '../visuals/RecurrenceUnrollVisual.astro';
 import SpotTheComplexityDrill from '../visuals/SpotTheComplexityDrill.astro';
+import ConceptMapFlow from '../visuals/ConceptMapFlow.astro';
 import QuickCheck from '../ui/QuickCheck.astro';
 import CodeTabs from '../ui/CodeTabs.astro';
 
-const bookPages = [
-  { num: 1, title: 'Why Count Steps Instead of Seconds?', mins: '1 min' },
-  { num: 2, title: 'The 3 Simple Rules & 10⁸ Guide', mins: '2 min' },
-  { num: 3, title: 'Big-O, Big-Ω, and Big-Θ', mins: '2 min' },
-  { num: 4, title: 'Space Complexity', mins: '1 min' },
-  { num: 5, title: 'Recursion: Time vs Stack Space', mins: '2 min' },
-  { num: 6, title: 'Solving Recurrences', mins: '2 min' },
-  { num: 7, title: 'Amortized Cost', mins: '2 min' },
-  { num: 8, title: '5 Steps for Recursion & NP', mins: '2 min' },
-  { num: 9, title: 'Final Check: Rapid Drill', mins: '2 min' },
+interface Props {
+  topic: DsaTopic;
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const chapters: BookChapterMeta[] = [
+  { num: 1, title: 'Introduction & Core Ideas', meta: '1 min' },
+  { num: 2, title: 'Why Count Steps Instead of Seconds?', meta: '1 min' },
+  { num: 3, title: 'The 3 Simple Rules & 10⁸ Guide', meta: '2 min' },
+  { num: 4, title: 'Big-O, Big-Ω, and Big-Θ', meta: '2 min' },
+  { num: 5, title: 'Space Complexity', meta: '1 min' },
+  { num: 6, title: 'Recursion: Time vs Stack Space', meta: '2 min' },
+  { num: 7, title: 'Solving Recurrences', meta: '2 min' },
+  { num: 8, title: 'Amortized Cost', meta: '2 min' },
+  { num: 9, title: '5 Steps for Recursion & NP', meta: '2 min' },
+  { num: 10, title: 'Concept Map (Step 1 → 6)', meta: 'map' },
+  { num: 11, title: `All Subtopics (${topic.logics.length})`, meta: 'index' },
+  { num: 12, title: 'Worked Example (30s Revision)', meta: 'revise' },
+  { num: 13, title: 'Final Check: Rapid Drill', meta: 'drill' },
 ];
+
+const total = chapters.length;
 ---
 
-<section
-  class="kindle-book mt-10 scroll-mt-20 border-t border-[var(--border)] pt-10"
-  data-kindle-book
-  data-book-id="time-and-space-complexity"
-  aria-labelledby="book-heading"
+<InteractiveBook
+  id="time-and-space-complexity"
+  sectionId="reading-guide"
+  eyebrow={`Interactive Book · ${total} Pages`}
+  title={topic.name}
+  chapters={chapters}
 >
-  <div class="kindle-inner mx-auto max-w-4xl">
-    <!-- Subtle Book Cover Header -->
-    <div class="kindle-cover-header mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-          Interactive Book · 9 Pages
-        </p>
-        <h2 id="book-heading" class="mt-1 font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-          Time &amp; Space Complexity
-        </h2>
-      </div>
-      <p class="text-xs text-[var(--text-muted)]">
-        Use <span class="inline-code">←</span> <span class="inline-code">→</span> keys or buttons below to turn pages
-      </p>
+  <!-- PAGE 1: Introduction & Core Ideas -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="0">
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 1 of {total} · Introduction &amp; Core Ideas
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      What is {topic.name}?
+    </h3>
+    <p class="text-[var(--text-muted)]">{topic.summary}</p>
+
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+      <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Key Concepts in This Book</p>
+      <ul class="mt-3 space-y-2.5 text-sm text-[var(--text)]">
+        {topic.coreIdeas.map((idea) => (
+          <li class="flex items-start gap-2.5">
+            <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+            <span>{idea}</span>
+          </li>
+        ))}
+      </ul>
     </div>
 
-    <!-- Kindle Reader Frame -->
-    <div class="kindle-page-frame" style="perspective: 1200px;">
-      <!-- Top Reader Toolbar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-muted)]/55 px-4 py-2.5 sm:px-6">
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            data-book-toc-toggle
-            aria-expanded="false"
-            aria-controls="book-toc-panel"
-            class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
-          >
-            <span>☰</span>
-            <span>Contents</span>
-          </button>
-          <span data-book-running-title class="hidden max-w-[38ch] truncate text-xs font-medium text-[var(--text-muted)] sm:inline lg:max-w-[48ch]">
-            Page 1 · Why Count Steps Instead of Seconds?
-          </span>
-        </div>
+    <div class="flex flex-wrap items-center gap-2 pt-1">
+      <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Before you start:</span>
+      {topic.prerequisites.map((pre) => (
+        <Badge variant="outline">{pre}</Badge>
+      ))}
+    </div>
 
-        <div class="flex items-center gap-1.5">
-          <div role="group" aria-label="Font size" class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface)]">
-            <button
-              type="button"
-              data-book-font="-1"
-              aria-label="Decrease text size"
-              class="min-h-9 px-2.5 text-xs font-bold text-[var(--text)] hover:text-[var(--accent)]"
-            >
-              A−
-            </button>
-            <span class="h-4 w-px bg-[var(--border)]" aria-hidden="true"></span>
-            <button
-              type="button"
-              data-book-font="1"
-              aria-label="Increase text size"
-              class="min-h-9 px-2.5 text-xs font-bold text-[var(--text)] hover:text-[var(--accent)]"
-            >
-              A+
-            </button>
-          </div>
+    <div class="flex flex-wrap gap-2 pt-2">
+      <button
+        type="button"
+        data-book-goto="9"
+        class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      >
+        Concept Map (Step 1 → 6)
+      </button>
+      <button
+        type="button"
+        data-book-goto="12"
+        class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      >
+        Skip to Rapid Drill →
+      </button>
+    </div>
+  </article>
 
-          <button
-            type="button"
-            data-book-bookmark
-            aria-pressed="false"
-            class="inline-flex min-h-9 min-w-[108px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
-          >
-            <span aria-hidden="true">🔖</span>
-            <span data-book-bookmark-label>Bookmark</span>
-          </button>
+  <!-- PAGE 2 -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="1" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 2 of {total} · 1 min read
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Why Count Steps Instead of Seconds?
+    </h3>
+    <p class="text-[var(--text-muted)]">
+      If you run the exact same C++ loop on a brand-new laptop and an old laptop, the old one finishes slower — even though the code is identical. So we never measure speed in seconds. We count <strong class="text-[var(--text)]">how fast the number of steps grows</strong> as the input size <span class="inline-code">n</span> gets bigger.
+    </p>
 
-          <button
-            type="button"
-            data-book-expand
-            aria-pressed="false"
-            aria-label="Expand book to full screen"
-            class="inline-flex min-h-9 min-w-[94px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            <span data-book-expand-icon aria-hidden="true">⤢</span>
-            <span data-book-expand-label>Full View</span>
-          </button>
-        </div>
+    <div class="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
+      <div class="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent-soft)]/45 p-5">
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Count Steps Before Running</p>
+        <ul class="mt-2.5 space-y-1.5 text-sm text-[var(--text)]">
+          <li>• Done on paper <strong>before</strong> running code.</li>
+          <li>• Same answer on every computer.</li>
+          <li>• Shows growth shape as <span class="inline-code">n</span> becomes huge.</li>
+        </ul>
       </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Time Seconds After Running</p>
+        <ul class="mt-2.5 space-y-1.5 text-sm text-[var(--text-muted)]">
+          <li>• Starts a stopwatch after running code.</li>
+          <li>• Changes with CPU, RAM, and open apps.</li>
+          <li>• Useful for hardware tuning, not comparing ideas.</li>
+        </ul>
+      </div>
+    </div>
 
-      <!-- Fixed-Height Book Reading Viewport (TOC overlays inside so frame size stays constant) -->
-      <div class="kindle-viewport-wrap">
-        <!-- Collapsible Table of Contents Overlay -->
-        <div id="book-toc-panel" data-book-toc hidden class="kindle-toc-overlay border-b border-[var(--border)] bg-[var(--bg)]/98 px-4 py-4 backdrop-blur-sm sm:px-6">
-          <div class="flex items-center justify-between gap-2 pb-2">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Table of Contents</p>
-            <span class="font-mono text-[11px] text-[var(--text-muted)]">9 chapters</span>
-          </div>
-          <ol class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {bookPages.map((p, idx) => (
-              <li>
-                <button
-                  type="button"
-                  data-book-jump={idx}
-                  class="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-left text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] aria-[current=page]:border-[var(--accent)] aria-[current=page]:bg-[var(--accent-soft)] aria-[current=page]:text-[var(--accent)]"
-                >
-                  <span class="truncate">
-                    <span class="mr-1.5 font-mono opacity-75">{p.num}.</span>
-                    {p.title}
-                  </span>
-                  <span data-toc-mark={idx} data-toc-mins={p.mins} class="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
-                    {p.mins}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
+    <blockquote class="rounded-2xl border border-[var(--border)] border-l-4 border-l-[var(--accent)] bg-[var(--bg)] p-4 text-sm text-[var(--text)]">
+      <strong>Remember:</strong> Time complexity answers one simple question: <em>"If I give my code 10× more data, how many times more work does it do?"</em>
+    </blockquote>
+  </article>
 
-        <!-- Book Reading Area (constant height, scrolls internally) -->
-        <div data-book-viewport class="kindle-viewport px-5 py-7 sm:px-10 sm:py-9">
-        <!-- PAGE 1 -->
-        <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="0">
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Chapter 1 of 9 · 1 min read
-          </p>
-          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-            Why Count Steps Instead of Seconds?
-          </h3>
-          <p class="text-[var(--text-muted)]">
-            If you run the exact same C++ loop on a brand-new laptop and an old laptop, the old one finishes slower — even though the code is identical. So we never measure speed in seconds. We count <strong class="text-[var(--text)]">how fast the number of steps grows</strong> as the input size <span class="inline-code">n</span> gets bigger.
-          </p>
+  <!-- PAGE 3 -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="2" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 3 of {total} · 2 min read
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      The 3 Simple Rules &amp; <span class="font-mono">~10⁸ steps/sec</span>
+    </h3>
 
-          <div class="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
-            <div class="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent-soft)]/45 p-5">
-              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Count Steps Before Running</p>
-              <ul class="mt-2.5 space-y-1.5 text-sm text-[var(--text)]">
-                <li>• Done on paper <strong>before</strong> running code.</li>
-                <li>• Same answer on every computer.</li>
-                <li>• Shows growth shape as <span class="inline-code">n</span> becomes huge.</li>
-              </ul>
-            </div>
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
-              <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Time Seconds After Running</p>
-              <ul class="mt-2.5 space-y-1.5 text-sm text-[var(--text-muted)]">
-                <li>• Starts a stopwatch after running code.</li>
-                <li>• Changes with CPU, RAM, and open apps.</li>
-                <li>• Useful for hardware tuning, not comparing ideas.</li>
-              </ul>
-            </div>
-          </div>
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <span class="font-mono text-[11px] font-bold text-[var(--accent)]">RULE 1</span>
+        <h4 class="mt-1 font-display text-base font-bold text-[var(--text)]">Worst Case First</h4>
+        <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">Always check the unluckiest input (like a target sitting at the very end).</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <span class="font-mono text-[11px] font-bold text-[var(--accent)]">RULE 2</span>
+        <h4 class="mt-1 font-display text-base font-bold text-[var(--text)]">Drop Constants</h4>
+        <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]"><span class="inline-code">2n</span> and <span class="inline-code">10n</span> both double when <span class="inline-code">n</span> doubles → write <span class="inline-code">O(n)</span>.</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <span class="font-mono text-[11px] font-bold text-[var(--accent)]">RULE 3</span>
+        <h4 class="mt-1 font-display text-base font-bold text-[var(--text)]">Keep Biggest Term</h4>
+        <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">In <span class="inline-code">n² + 5n</span>, <span class="inline-code">n²</span> is way bigger at large <span class="inline-code">n</span> → keep <span class="inline-code">O(n²)</span>.</p>
+      </div>
+    </div>
 
-          <blockquote class="rounded-2xl border border-[var(--border)] border-l-4 border-l-[var(--accent)] bg-[var(--bg)] p-4 text-sm text-[var(--text)]">
-            <strong>Remember:</strong> Time complexity answers one simple question: <em>"If I give my code 10× more data, how many times more work does it do?"</em>
-          </blockquote>
-        </article>
+    <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+      <table class="w-full min-w-[460px] text-left text-xs sm:text-sm">
+        <thead class="border-b border-[var(--border)] bg-[var(--surface-muted)]/60 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+          <tr>
+            <th class="px-4 py-2.5">Max Input (n)</th>
+            <th class="px-4 py-2.5">Safe Limit</th>
+            <th class="px-4 py-2.5">Go-To C++ Idea</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border)]/70">
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 12</td><td class="px-4 py-2 font-mono text-[var(--trap)]">O(n!)</td><td class="px-4 py-2 text-[var(--text-muted)]">All permutations</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 20</td><td class="px-4 py-2 font-mono text-[var(--trap)]">O(2ⁿ)</td><td class="px-4 py-2 text-[var(--text-muted)]">Subsets / backtracking</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 500</td><td class="px-4 py-2 font-mono text-[var(--hint)]">O(n³)</td><td class="px-4 py-2 text-[var(--text-muted)]">3 nested loops</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 5,000</td><td class="px-4 py-2 font-mono text-[var(--hint)]">O(n²)</td><td class="px-4 py-2 text-[var(--text-muted)]">Pair checks, 2D DP</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 2 × 10⁵</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(n log n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Sorting, Heap, Dijkstra</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 10⁶</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Two Pointers, Sliding Window, Hash</td></tr>
+          <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 10¹⁸</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(log n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Binary Search, Fast Pow, Math</td></tr>
+        </tbody>
+      </table>
+    </div>
 
-        <!-- PAGE 2 -->
-        <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="1" hidden>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Chapter 2 of 9 · 2 min read
-          </p>
-          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-            The 3 Simple Rules &amp; <span class="font-mono">~10⁸ steps/sec</span>
-          </h3>
+    <QuickCheck
+      id="qc-rules"
+      storageKey="complexity-ch2"
+      question="If n ≤ 200,000 (2 × 10⁵), which time complexity is SAFE without timing out?"
+      options={['O(n²)', 'O(n³)', 'O(n log n)', 'O(2ⁿ)']}
+      answerIndex={2}
+      explanation="At n = 2×10⁵, n² is 4×10¹⁰ (way above ~10⁸ ops/sec). O(n log n) is ~3.6×10⁶ — finishes in milliseconds!"
+    />
+  </article>
 
-          <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
-              <span class="font-mono text-[11px] font-bold text-[var(--accent)]">RULE 1</span>
-              <h4 class="mt-1 font-display text-base font-bold text-[var(--text)]">Worst Case First</h4>
-              <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">Always check the unluckiest input (like a target sitting at the very end).</p>
-            </div>
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
-              <span class="font-mono text-[11px] font-bold text-[var(--accent)]">RULE 2</span>
-              <h4 class="mt-1 font-display text-base font-bold text-[var(--text)]">Drop Constants</h4>
-              <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]"><span class="inline-code">2n</span> and <span class="inline-code">10n</span> both double when <span class="inline-code">n</span> doubles → write <span class="inline-code">O(n)</span>.</p>
-            </div>
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
-              <span class="font-mono text-[11px] font-bold text-[var(--accent)]">RULE 3</span>
-              <h4 class="mt-1 font-display text-base font-bold text-[var(--text)]">Keep Biggest Term</h4>
-              <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">In <span class="inline-code">n² + 5n</span>, <span class="inline-code">n²</span> is way bigger at large <span class="inline-code">n</span> → keep <span class="inline-code">O(n²)</span>.</p>
-            </div>
-          </div>
+  <!-- PAGE 4 -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="3" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 4 of {total} · 2 min read
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Big-O, Big-Ω, and Big-Θ
+    </h3>
 
-          <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
-            <table class="w-full min-w-[460px] text-left text-xs sm:text-sm">
-              <thead class="border-b border-[var(--border)] bg-[var(--surface-muted)]/60 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                <tr>
-                  <th class="px-4 py-2.5">Max Input (n)</th>
-                  <th class="px-4 py-2.5">Safe Limit</th>
-                  <th class="px-4 py-2.5">Go-To C++ Idea</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[var(--border)]/70">
-                <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 12</td><td class="px-4 py-2 font-mono text-[var(--trap)]">O(n!)</td><td class="px-4 py-2 text-[var(--text-muted)]">All permutations</td></tr>
-                <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 20</td><td class="px-4 py-2 font-mono text-[var(--trap)]">O(2ⁿ)</td><td class="px-4 py-2 text-[var(--text-muted)]">Subsets / backtracking</td></tr>
-                <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 500</td><td class="px-4 py-2 font-mono text-[var(--hint)]">O(n³)</td><td class="px-4 py-2 text-[var(--text-muted)]">3 nested loops</td></tr>
-                <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 5,000</td><td class="px-4 py-2 font-mono text-[var(--hint)]">O(n²)</td><td class="px-4 py-2 text-[var(--text-muted)]">Pair checks, 2D DP</td></tr>
-                <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 2 × 10⁵</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(n log n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Sorting, Heap, Dijkstra</td></tr>
-                <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 10⁶</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Two Pointers, Sliding Window, Hash</td></tr>
-                <tr><td class="px-4 py-2 font-mono font-bold">n ≤ 10¹⁸</td><td class="px-4 py-2 font-mono text-[var(--accent)]">O(log n)</td><td class="px-4 py-2 text-[var(--text-muted)]">Binary Search, Fast Pow, Math</td></tr>
-              </tbody>
-            </table>
-          </div>
+    <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-mono text-xl font-bold text-[var(--trap)]">O(f(n))</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Ceiling (At Most ≤)</p>
+        <p class="mt-1.5 text-xs text-[var(--text-muted)]">Will never grow faster than this upper limit.</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-mono text-xl font-bold text-[var(--accent)]">Ω(f(n))</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Floor (At Least ≥)</p>
+        <p class="mt-1.5 text-xs text-[var(--text-muted)]">Will take at least this much work (best case).</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-mono text-xl font-bold text-[var(--hint)]">Θ(f(n))</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Exact Match (=)</p>
+        <p class="mt-1.5 text-xs text-[var(--text-muted)]">Ceiling and floor have the exact same shape.</p>
+      </div>
+    </div>
 
-          <QuickCheck
-            id="qc-rules"
-            storageKey="complexity-ch2"
-            question="If n ≤ 200,000 (2 × 10⁵), which time complexity is SAFE without timing out?"
-            options={['O(n²)', 'O(n³)', 'O(n log n)', 'O(2ⁿ)']}
-            answerIndex={2}
-            explanation="At n = 2×10⁵, n² is 4×10¹⁰ (way above ~10⁸ ops/sec). O(n log n) is ~3.6×10⁶ — finishes in milliseconds!"
-          />
-        </article>
+    <figure class="space-y-2">
+      <ComplexityCurvesChart id="book-bigo-chart" />
+      <figcaption class="text-center text-xs text-[var(--text-muted)]">
+        Figure 4.1 — Click any complexity pill above and drag <span class="inline-code">n</span> to compare growth.
+      </figcaption>
+    </figure>
 
-        <!-- PAGE 3 -->
-        <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="2" hidden>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Chapter 3 of 9 · 2 min read
-          </p>
-          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-            Big-O, Big-Ω, and Big-Θ
-          </h3>
+    <QuickCheck
+      id="qc-bigo"
+      storageKey="complexity-ch3"
+      question="Simplify T(n) = 5n² + 1000n + 99999:"
+      options={['O(n)', 'O(n²)', 'O(n³)', 'O(1)']}
+      answerIndex={1}
+      explanation="Drop constants (5, 1000, 99999) and keep the fastest-growing term: n² wins once n becomes big."
+    />
+  </article>
 
-          <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
-              <p class="font-mono text-xl font-bold text-[var(--trap)]">O(f(n))</p>
-              <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Ceiling (At Most ≤)</p>
-              <p class="mt-1.5 text-xs text-[var(--text-muted)]">Will never grow faster than this upper limit.</p>
-            </div>
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
-              <p class="font-mono text-xl font-bold text-[var(--accent)]">Ω(f(n))</p>
-              <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Floor (At Least ≥)</p>
-              <p class="mt-1.5 text-xs text-[var(--text-muted)]">Will take at least this much work (best case).</p>
-            </div>
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
-              <p class="font-mono text-xl font-bold text-[var(--hint)]">Θ(f(n))</p>
-              <p class="mt-0.5 text-[11px] font-bold uppercase text-[var(--text)]">Exact Match (=)</p>
-              <p class="mt-1.5 text-xs text-[var(--text-muted)]">Ceiling and floor have the exact same shape.</p>
-            </div>
-          </div>
+  <!-- PAGE 5 -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="4" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 5 of {total} · 1 min read
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Space Complexity
+    </h3>
+    <p class="text-[var(--text-muted)]">
+      Space complexity measures how much RAM your solution needs as <span class="inline-code">n</span> grows. Keep these three buckets separate in your head:
+    </p>
+    <div class="space-y-3 text-sm">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+        <p class="font-bold text-[var(--text)]">1. Input Space</p>
+        <p class="mt-1 text-xs text-[var(--text-muted)]">Memory holding the array or graph handed to your function. Never overwrite the input just to save bytes unless allowed.</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4">
+        <p class="font-bold text-[var(--accent)]">2. Extra (Auxiliary) Space</p>
+        <p class="mt-1 text-xs text-[var(--text)]">Any new <span class="inline-code">vector</span>, <span class="inline-code">unordered_map</span>, or DP table you allocate yourself.</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4">
+        <p class="font-bold text-[var(--hint)]">3. Call-Stack Space</p>
+        <p class="mt-1 text-xs text-[var(--text)]">Every unfinished recursive call waits in RAM until it returns. Stack space = the <strong>deepest chain</strong> active at one moment!</p>
+      </div>
+    </div>
+  </article>
 
-          <figure class="space-y-2">
-            <ComplexityCurvesChart id="book-bigo-chart" />
-            <figcaption class="text-center text-xs text-[var(--text-muted)]">
-              Figure 3.1 — Click any complexity pill above and drag <span class="inline-code">n</span> to compare growth.
-            </figcaption>
-          </figure>
+  <!-- PAGE 6 -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="5" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 6 of {total} · 2 min read
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Recursion: Time vs Stack Space
+    </h3>
+    <p class="text-[var(--text-muted)]">
+      Many learners think: <em>"if <span class="inline-code">fib(n)</span> makes <span class="inline-code">O(2ⁿ)</span> calls, it must use <span class="inline-code">O(2ⁿ)</span> memory too."</em> Actually <strong class="text-[var(--text)]">no!</strong> Your computer finishes the entire left branch first and <strong>frees those frames</strong> before starting the right branch — so peak memory is only <span class="inline-code">O(n)</span>.
+    </p>
 
-          <QuickCheck
-            id="qc-bigo"
-            storageKey="complexity-ch3"
-            question="Simplify T(n) = 5n² + 1000n + 99999:"
-            options={['O(n)', 'O(n²)', 'O(n³)', 'O(1)']}
-            answerIndex={1}
-            explanation="Drop constants (5, 1000, 99999) and keep the fastest-growing term: n² wins once n becomes big."
-          />
-        </article>
+    <figure class="space-y-2">
+      <RecursionTreeVisual id="book-rec-tree" />
+      <figcaption class="text-center text-xs text-[var(--text-muted)]">
+        Figure 6.1 — Press <strong>Trace Stack</strong> and compare <span class="inline-code">fib(4)</span> against <span class="inline-code">fact(4)</span>.
+      </figcaption>
+    </figure>
 
-        <!-- PAGE 4 -->
-        <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="3" hidden>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Chapter 4 of 9 · 1 min read
-          </p>
-          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-            Space Complexity
-          </h3>
-          <p class="text-[var(--text-muted)]">
-            Space complexity measures how much RAM your solution needs as <span class="inline-code">n</span> grows. Keep these three buckets separate in your head:
-          </p>
-          <div class="space-y-3 text-sm">
-            <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
-              <p class="font-bold text-[var(--text)]">1. Input Space</p>
-              <p class="mt-1 text-xs text-[var(--text-muted)]">Memory holding the array or graph handed to your function. Never overwrite the input just to save bytes unless allowed.</p>
-            </div>
-            <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4">
-              <p class="font-bold text-[var(--accent)]">2. Extra (Auxiliary) Space</p>
-              <p class="mt-1 text-xs text-[var(--text)]">Any new <span class="inline-code">vector</span>, <span class="inline-code">unordered_map</span>, or DP table you allocate yourself.</p>
-            </div>
-            <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4">
-              <p class="font-bold text-[var(--hint)]">3. Call-Stack Space</p>
-              <p class="mt-1 text-xs text-[var(--text)]">Every unfinished recursive call waits in RAM until it returns. Stack space = the <strong>deepest chain</strong> active at one moment!</p>
-            </div>
-          </div>
-        </article>
+    <QuickCheck
+      id="qc-fib"
+      storageKey="complexity-ch5"
+      question="How much MEMORY (stack space) does naive fib(n) use?"
+      options={['O(1)', 'O(log n)', 'O(n)', 'O(2ⁿ)']}
+      answerIndex={2}
+      explanation="Left branch frames are freed before the right branch begins — max stack depth is only n, NOT 2ⁿ!"
+    />
+  </article>
 
-        <!-- PAGE 5 -->
-        <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="4" hidden>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Chapter 5 of 9 · 2 min read
-          </p>
-          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-            Recursion: Time vs Stack Space
-          </h3>
-          <p class="text-[var(--text-muted)]">
-            Many learners think: <em>"if <span class="inline-code">fib(n)</span> makes <span class="inline-code">O(2ⁿ)</span> calls, it must use <span class="inline-code">O(2ⁿ)</span> memory too."</em> Actually <strong class="text-[var(--text)]">no!</strong> Your computer finishes the entire left branch first and <strong>frees those frames</strong> before starting the right branch — so peak memory is only <span class="inline-code">O(n)</span>.
-          </p>
+  <!-- PAGE 7 -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="6" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 7 of {total} · 2 min read
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Solving Recurrences
+    </h3>
+    <p class="text-[var(--text-muted)]">
+      When a function calls itself, write its time equation <span class="inline-code">T(n)</span> and keep plugging it back into itself until the pattern pops out cleanly.
+    </p>
 
-          <figure class="space-y-2">
-            <RecursionTreeVisual id="book-rec-tree" />
-            <figcaption class="text-center text-xs text-[var(--text-muted)]">
-              Figure 5.1 — Press <strong>Trace Stack</strong> and compare <span class="inline-code">fib(4)</span> against <span class="inline-code">fact(4)</span>.
-            </figcaption>
-          </figure>
+    <figure class="space-y-2">
+      <RecurrenceUnrollVisual id="book-unroll" />
+      <figcaption class="text-center text-xs text-[var(--text-muted)]">
+        Figure 7.1 — Switch between all 4 classic equations and reveal one algebra line at a time.
+      </figcaption>
+    </figure>
+  </article>
 
-          <QuickCheck
-            id="qc-fib"
-            storageKey="complexity-ch5"
-            question="How much MEMORY (stack space) does naive fib(n) use?"
-            options={['O(1)', 'O(log n)', 'O(n)', 'O(2ⁿ)']}
-            answerIndex={2}
-            explanation="Left branch frames are freed before the right branch begins — max stack depth is only n, NOT 2ⁿ!"
-          />
-        </article>
+  <!-- PAGE 8 -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="7" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 8 of {total} · 2 min read
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      Amortized Cost
+    </h3>
+    <p class="text-[var(--text-muted)]">
+      Think of saving a little change each day to pay one rare big bill. A single <span class="inline-code">vector</span> resize copies <span class="inline-code">O(n)</span> items. Because capacity doubles (<span class="inline-code">1 → 2 → 4 → 8 → … → n</span>), resizes get rarer and rarer — total copies are <span class="inline-code">&lt; 2n</span>, so the average cost per insert is <strong class="text-[var(--text)]">O(1)</strong>!
+    </p>
 
-        <!-- PAGE 6 -->
-        <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="5" hidden>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Chapter 6 of 9 · 2 min read
-          </p>
-          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-            Solving Recurrences
-          </h3>
-          <p class="text-[var(--text-muted)]">
-            When a function calls itself, write its time equation <span class="inline-code">T(n)</span> and keep plugging it back into itself until the pattern pops out cleanly.
-          </p>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 font-mono text-xs">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-center">
+        <span class="block text-[10px] text-[var(--text-muted)]">ONE RESIZE</span>
+        <strong class="mt-1 block text-base text-[var(--trap)]">O(n)</strong>
+      </div>
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-center">
+        <span class="block text-[10px] text-[var(--text-muted)]">HOW OFTEN</span>
+        <strong class="mt-1 block text-base text-[var(--hint)]">O(log n)</strong>
+      </div>
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-center">
+        <span class="block text-[10px] text-[var(--text-muted)]">TOTAL COPIES</span>
+        <strong class="mt-1 block text-base text-[var(--text)]">&lt; 2n</strong>
+      </div>
+      <div class="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-center">
+        <span class="block text-[10px] text-[var(--accent)]">PER INSERT</span>
+        <strong class="mt-1 block text-base text-[var(--accent)]">O(1)</strong>
+      </div>
+    </div>
 
-          <figure class="space-y-2">
-            <RecurrenceUnrollVisual id="book-unroll" />
-            <figcaption class="text-center text-xs text-[var(--text-muted)]">
-              Figure 6.1 — Switch between all 4 classic equations and reveal one algebra line at a time.
-            </figcaption>
-          </figure>
-        </article>
-
-        <!-- PAGE 7 -->
-        <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="6" hidden>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Chapter 7 of 9 · 2 min read
-          </p>
-          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-            Amortized Cost
-          </h3>
-          <p class="text-[var(--text-muted)]">
-            Think of saving a little change each day to pay one rare big bill. A single <span class="inline-code">vector</span> resize copies <span class="inline-code">O(n)</span> items. Because capacity doubles (<span class="inline-code">1 → 2 → 4 → 8 → … → n</span>), resizes get rarer and rarer — total copies are <span class="inline-code">&lt; 2n</span>, so the average cost per insert is <strong class="text-[var(--text)]">O(1)</strong>!
-          </p>
-
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 font-mono text-xs">
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-center">
-              <span class="block text-[10px] text-[var(--text-muted)]">ONE RESIZE</span>
-              <strong class="mt-1 block text-base text-[var(--trap)]">O(n)</strong>
-            </div>
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-center">
-              <span class="block text-[10px] text-[var(--text-muted)]">HOW OFTEN</span>
-              <strong class="mt-1 block text-base text-[var(--hint)]">O(log n)</strong>
-            </div>
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-center">
-              <span class="block text-[10px] text-[var(--text-muted)]">TOTAL COPIES</span>
-              <strong class="mt-1 block text-base text-[var(--text)]">&lt; 2n</strong>
-            </div>
-            <div class="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 text-center">
-              <span class="block text-[10px] text-[var(--accent)]">PER INSERT</span>
-              <strong class="mt-1 block text-base text-[var(--accent)]">O(1)</strong>
-            </div>
-          </div>
-
-          <CodeTabs
-            id="book-amortized-cpp"
-            title="2-Stack Queue — O(1) Amortized per Push/Pop"
-            cpp={`struct MyQueue {
+    <CodeTabs
+      id="book-amortized-cpp"
+      title="2-Stack Queue — O(1) Amortized per Push/Pop"
+      cpp={`struct MyQueue {
     stack<int> in, out;
     void push(int x) { in.push(x); } // Always O(1)
     int pop() {
@@ -396,271 +353,157 @@ const bookPages = [
         return val;
     }
 };`}
-          />
+    />
 
-          <QuickCheck
-            id="qc-amortized"
-            storageKey="complexity-ch7"
-            question="If a vector grows by +1 slot (instead of doubling ×2), what is the average cost per push_back?"
-            options={['O(1)', 'O(log n)', 'O(n)', 'O(n²)']}
-            answerIndex={2}
-            explanation="You copy 1 + 2 + … + (n−1) ≈ n²/2 items total. Divide by n inserts → O(n) per insert!"
-          />
-        </article>
+    <QuickCheck
+      id="qc-amortized"
+      storageKey="complexity-ch7"
+      question="If a vector grows by +1 slot (instead of doubling ×2), what is the average cost per push_back?"
+      options={['O(1)', 'O(log n)', 'O(n)', 'O(n²)']}
+      answerIndex={2}
+      explanation="You copy 1 + 2 + … + (n−1) ≈ n²/2 items total. Divide by n inserts → O(n) per insert!"
+    />
+  </article>
 
-        <!-- PAGE 8 -->
-        <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="7" hidden>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Chapter 8 of 9 · 2 min read
-          </p>
-          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
-            5 Steps for Recursion &amp; P vs NP
-          </h3>
+  <!-- PAGE 9 -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="8" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 9 of {total} · 2 min read
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      5 Steps for Recursion &amp; P vs NP
+    </h3>
 
-          <ol class="space-y-2.5 text-sm">
-            {[
-              { n: '1', t: 'Find the Base Case', d: 'What is the tiniest input whose answer you already know?' },
-              { n: '2', t: 'Try Small Examples', d: 'Draw n = 1, 2, 3, 4 on paper to see the output growing.' },
-              { n: '3', t: 'Link Big to Small', d: 'Pretend the function already works for n − 1 — build n from it.' },
-              { n: '4', t: 'Write the Pattern', d: 'Say the repeating rule in one short sentence before coding.' },
-              { n: '5', t: 'Code & Check Cost', d: 'Base case on top, recursive call below, then check time & stack height!' },
-            ].map((s) => (
-              <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
-                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
-                  {s.n}
-                </span>
-                <span><strong class="text-[var(--text)]">{s.t}:</strong> <span class="text-[var(--text-muted)]">{s.d}</span></span>
-              </li>
-            ))}
-          </ol>
+    <ol class="space-y-2.5 text-sm">
+      {[
+        { n: '1', t: 'Find the Base Case', d: 'What is the tiniest input whose answer you already know?' },
+        { n: '2', t: 'Try Small Examples', d: 'Draw n = 1, 2, 3, 4 on paper to see the output growing.' },
+        { n: '3', t: 'Link Big to Small', d: 'Pretend the function already works for n − 1 — build n from it.' },
+        { n: '4', t: 'Write the Pattern', d: 'Say the repeating rule in one short sentence before coding.' },
+        { n: '5', t: 'Code & Check Cost', d: 'Base case on top, recursive call below, then check time & stack height!' },
+      ].map((s) => (
+        <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+          <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+            {s.n}
+          </span>
+          <span><strong class="text-[var(--text)]">{s.t}:</strong> <span class="text-[var(--text-muted)]">{s.d}</span></span>
+        </li>
+      ))}
+    </ol>
 
-          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm leading-relaxed text-[var(--text-muted)]">
-            <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">P, NP, and NP-Complete</p>
-            <p class="mt-1.5">
-              <strong class="text-[var(--text)]">P</strong> = fast to solve (sorting, shortest path).
-              <strong class="text-[var(--text)]">NP</strong> = fast to <em>check</em> once given an answer (Sudoku).
-              <strong class="text-[var(--text)]">NP-Complete</strong> = hardest problems in NP — no fast formula known yet, so brute force / backtracking is used only for small <span class="inline-code">n ≤ 20</span>.
-            </p>
-          </div>
-        </article>
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm leading-relaxed text-[var(--text-muted)]">
+      <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">P, NP, and NP-Complete</p>
+      <p class="mt-1.5">
+        <strong class="text-[var(--text)]">P</strong> = fast to solve (sorting, shortest path).
+        <strong class="text-[var(--text)]">NP</strong> = fast to <em>check</em> once given an answer (Sudoku).
+        <strong class="text-[var(--text)]">NP-Complete</strong> = hardest problems in NP — no fast formula known yet, so brute force / backtracking is used only for small <span class="inline-code">n ≤ 20</span>.
+      </p>
+    </div>
+  </article>
 
-        <!-- PAGE 9: Final Rapid Drill -->
-        <article class="kindle-page mx-auto max-w-3xl space-y-4" data-book-page="8" hidden>
-          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Chapter 9 of 9 · Final Check
-          </p>
-          <SpotTheComplexityDrill id="book-rapid-drill" />
-        </article>
-        </div>
+  <!-- PAGE 10: Concept Map (inside the same book) -->
+  <article class="kindle-page mx-auto max-w-4xl space-y-4" data-book-page="9" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 10 of {total} · Learning Path
+    </p>
+    <ConceptMapFlow
+      title={topic.name}
+      topicSlug={topic.slug}
+      overview={topic.conceptMap.overview}
+      nodes={topic.conceptMap.nodes}
+      edges={topic.conceptMap.edges}
+    />
+  </article>
+
+  <!-- PAGE 11: All Subtopics Overview -->
+  <article class="kindle-page mx-auto max-w-4xl space-y-5" data-book-page="10" hidden>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+          Page 11 of {total} · Subtopics Index
+        </p>
+        <h3 class="mt-1 font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+          All Subtopics ({topic.logics.length})
+        </h3>
       </div>
+      <a
+        href={`${baseUrl}topics/${topic.slug}/logic`}
+        class="inline-flex min-h-9 items-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+      >
+        Open Subtopics Page →
+      </a>
+    </div>
 
-      <!-- Bottom Kindle Page-Turn Bar + Progress Hairline -->
-      <div class="border-t border-[var(--border)] bg-[var(--surface-muted)]/45">
-        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <button
-            type="button"
-            data-book-prev
-            class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40"
-          >
-            ← Previous Page
-          </button>
-
-          <div class="flex items-center gap-3 text-xs font-mono text-[var(--text-muted)]">
-            <span data-book-loc class="font-bold text-[var(--text)]">Page 1 of 9 · 11%</span>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {topic.logics.map((logic, idx) => (
+        <a
+          href={`${baseUrl}topics/${topic.slug}/logic/${logic.slug}`}
+          class="group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 transition-colors hover:border-[var(--accent)]"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <Badge variant="outline">Subtopic {String(idx + 1).padStart(2, '0')}</Badge>
+            <span class="font-mono text-[11px] text-[var(--text-muted)]">{logic.timeComplexity}</span>
           </div>
+          <h4 class="mt-2.5 font-display text-lg font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
+            {logic.title}
+          </h4>
+          <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{logic.summary}</p>
+          <span class="mt-auto pt-3 text-xs font-semibold text-[var(--accent)]">Open Subtopic Book →</span>
+        </a>
+      ))}
+    </div>
+  </article>
 
-          <button
-            type="button"
-            data-book-next
-            class="inline-flex min-h-10 min-w-[126px] items-center justify-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90 disabled:opacity-40"
-          >
-            Next Page →
-          </button>
-        </div>
+  <!-- PAGE 12: Worked Example (30-Second Revision) -->
+  <article class="kindle-page kindle-prose mx-auto space-y-5" data-book-page="11" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 12 of {total} · Revise in 30 Seconds
+    </p>
+    <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+      {topic.workedExample.title}
+    </h3>
+    <p class="text-[var(--text-muted)]">{topic.workedExample.analogy}</p>
 
-        <!-- Kindle-style bottom hairline progress bar -->
-        <div class="h-1 w-full bg-[var(--border)]/50">
-          <div data-book-progress-bar class="h-full bg-[var(--accent)] transition-all duration-300" style="width: 11%;"></div>
-        </div>
+    <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+      <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+      <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.input}</p>
+    </div>
+
+    <ol class="space-y-2.5 text-sm">
+      {topic.workedExample.steps.map((step, sIdx) => (
+        <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+          <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+            {sIdx + 1}
+          </span>
+          <span class="text-[var(--text)]">{step}</span>
+        </li>
+      ))}
+    </ol>
+
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4 text-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Output</p>
+        <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.output}</p>
+      </div>
+      <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4 text-sm">
+        <p class="text-xs font-bold uppercase tracking-wider text-[var(--hint)]">Key Takeaway</p>
+        <p class="mt-1 text-[var(--text)]">{topic.workedExample.whyItClicks}</p>
       </div>
     </div>
-  </div>
-</section>
 
-<script>
-  document.querySelectorAll<HTMLElement>('[data-kindle-book]').forEach((root) => {
-    const bookId = root.dataset.bookId ?? 'book';
-    const PAGE_KEY = `dsa-book-page:${bookId}`;
-    const MARK_KEY = `dsa-book-mark:${bookId}`;
-    const FONT_KEY = 'dsa-book-font-idx';
+    <a
+      href={`${baseUrl}topics/${topic.slug}/revise`}
+      class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+    >
+      Open Dedicated Revision Page →
+    </a>
+  </article>
 
-    const pages = Array.from(root.querySelectorAll<HTMLElement>('[data-book-page]'));
-    const viewport = root.querySelector<HTMLElement>('[data-book-viewport]');
-    const tocPanel = root.querySelector<HTMLElement>('[data-book-toc]');
-    const tocToggle = root.querySelector<HTMLButtonElement>('[data-book-toc-toggle]');
-    const tocBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-book-jump]'));
-    const runningTitle = root.querySelector<HTMLElement>('[data-book-running-title]');
-    const prevBtn = root.querySelector<HTMLButtonElement>('[data-book-prev]');
-    const nextBtn = root.querySelector<HTMLButtonElement>('[data-book-next]');
-    const locEl = root.querySelector<HTMLElement>('[data-book-loc]');
-    const barEl = root.querySelector<HTMLElement>('[data-book-progress-bar]');
-    const bookmarkBtn = root.querySelector<HTMLButtonElement>('[data-book-bookmark]');
-    const bookmarkLbl = root.querySelector<HTMLElement>('[data-book-bookmark-label]');
-    const expandBtn = root.querySelector<HTMLButtonElement>('[data-book-expand]');
-    const expandIcon = root.querySelector<HTMLElement>('[data-book-expand-icon]');
-    const expandLbl = root.querySelector<HTMLElement>('[data-book-expand-label]');
-    const fontBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-book-font]'));
-
-    const FONT_SIZES = ['0.94rem', '1.03rem', '1.13rem', '1.24rem'];
-    let fontIdx = 1;
-    try {
-      const savedF = Number(localStorage.getItem(FONT_KEY));
-      if (Number.isInteger(savedF) && savedF >= 0 && savedF < FONT_SIZES.length) fontIdx = savedF;
-    } catch {}
-    const applyFont = () => {
-      root.style.setProperty('--book-font-size', FONT_SIZES[fontIdx]);
-      try { localStorage.setItem(FONT_KEY, String(fontIdx)); } catch {}
-    };
-    applyFont();
-
-    const getBookmark = (): number | null => {
-      try {
-        const raw = localStorage.getItem(MARK_KEY);
-        return raw === null ? null : Number(raw);
-      } catch {
-        return null;
-      }
-    };
-
-    let current = 0;
-    try {
-      const saved = Number(localStorage.getItem(PAGE_KEY));
-      if (Number.isInteger(saved) && saved >= 0 && saved < pages.length) current = saved;
-    } catch {}
-
-    const syncPage = (dir: 'next' | 'prev' | 'none' = 'none') => {
-      const total = pages.length;
-      const pct = Math.round(((current + 1) / total) * 100);
-      const bm = getBookmark();
-
-      pages.forEach((p, idx) => {
-        p.hidden = idx !== current;
-        p.classList.remove('turn-next', 'turn-prev');
-        if (idx === current && dir !== 'none') {
-          void p.offsetWidth;
-          p.classList.add(dir === 'next' ? 'turn-next' : 'turn-prev');
-        }
-      });
-
-      const activeTitle = pages[current]?.querySelector('h3')?.textContent?.trim() ?? `Page ${current + 1}`;
-      if (runningTitle) runningTitle.textContent = `Page ${current + 1} · ${activeTitle}`;
-      if (locEl) locEl.textContent = `Page ${current + 1} of ${total} · ${pct}%`;
-      if (barEl) barEl.style.width = `${pct}%`;
-      if (prevBtn) prevBtn.disabled = current === 0;
-      if (nextBtn) {
-        nextBtn.disabled = current === total - 1;
-        nextBtn.textContent = current === total - 1 ? 'Book Complete' : 'Next Page →';
-      }
-
-      const isMarked = bm === current;
-      if (bookmarkBtn) bookmarkBtn.setAttribute('aria-pressed', String(isMarked));
-      if (bookmarkLbl) bookmarkLbl.textContent = isMarked ? 'Bookmarked' : 'Bookmark';
-
-      tocBtns.forEach((b, idx) => {
-        b.setAttribute('aria-current', idx === current ? 'page' : 'false');
-        const mark = b.querySelector<HTMLElement>(`[data-toc-mark="${idx}"]`);
-        if (mark) {
-          mark.textContent = bm === idx ? '🔖' : (mark.dataset.tocMins ?? '');
-        }
-      });
-
-      try { localStorage.setItem(PAGE_KEY, String(current)); } catch {}
-    };
-
-    const goTo = (idx: number) => {
-      const clamped = Math.max(0, Math.min(pages.length - 1, idx));
-      if (clamped === current) return;
-      const dir = clamped > current ? 'next' : 'prev';
-      current = clamped;
-      syncPage(dir);
-      if (viewport) viewport.scrollTop = 0;
-    };
-
-    const setExpanded = (expanded: boolean) => {
-      root.classList.toggle('is-expanded', expanded);
-      document.body.classList.toggle('kindle-focus-mode', expanded);
-      if (expandBtn) {
-        expandBtn.setAttribute('aria-pressed', String(expanded));
-        expandBtn.setAttribute(
-          'aria-label',
-          expanded ? 'Exit full screen reading' : 'Expand book to full screen'
-        );
-      }
-      if (expandIcon) expandIcon.textContent = expanded ? '⤡' : '⤢';
-      if (expandLbl) expandLbl.textContent = expanded ? 'Exit' : 'Full View';
-      if (viewport) viewport.scrollTop = 0;
-    };
-
-    prevBtn?.addEventListener('click', () => goTo(current - 1));
-    nextBtn?.addEventListener('click', () => goTo(current + 1));
-    expandBtn?.addEventListener('click', () => setExpanded(!root.classList.contains('is-expanded')));
-
-    bookmarkBtn?.addEventListener('click', () => {
-      const bm = getBookmark();
-      try {
-        if (bm === current) localStorage.removeItem(MARK_KEY);
-        else localStorage.setItem(MARK_KEY, String(current));
-      } catch {}
-      syncPage('none');
-    });
-
-    tocToggle?.addEventListener('click', () => {
-      if (!tocPanel) return;
-      const open = tocPanel.hidden;
-      tocPanel.hidden = !open;
-      tocToggle.setAttribute('aria-expanded', String(open));
-    });
-
-    tocBtns.forEach((btn, idx) => {
-      btn.addEventListener('click', () => {
-        if (tocPanel && tocToggle) {
-          tocPanel.hidden = true;
-          tocToggle.setAttribute('aria-expanded', 'false');
-        }
-        goTo(idx);
-      });
-    });
-
-    fontBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const delta = Number(btn.dataset.bookFont ?? '0');
-        fontIdx = Math.max(0, Math.min(FONT_SIZES.length - 1, fontIdx + delta));
-        applyFont();
-      });
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (tocPanel && !tocPanel.hidden && tocToggle) {
-          tocPanel.hidden = true;
-          tocToggle.setAttribute('aria-expanded', 'false');
-          return;
-        }
-        if (root.classList.contains('is-expanded')) {
-          setExpanded(false);
-          return;
-        }
-      }
-      const tag = (e.target instanceof Element ? e.target.tagName : '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (e.target instanceof Element && e.target.closest('[data-drill], pre')) return;
-      const rect = root.getBoundingClientRect();
-      const inView = root.classList.contains('is-expanded') || (rect.top < window.innerHeight && rect.bottom > 0);
-      if (!inView) return;
-      if (e.key === 'ArrowRight' && current < pages.length - 1) goTo(current + 1);
-      if (e.key === 'ArrowLeft' && current > 0) goTo(current - 1);
-    });
-
-    syncPage('none');
-  });
-</script>
+  <!-- PAGE 13: Final Rapid Drill -->
+  <article class="kindle-page mx-auto max-w-3xl space-y-4" data-book-page="12" hidden>
+    <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+      Page 13 of {total} · Final Check
+    </p>
+    <SpotTheComplexityDrill id="book-rapid-drill" />
+  </article>
+</InteractiveBook>

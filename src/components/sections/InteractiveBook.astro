@@ -1,0 +1,334 @@
+---
+export interface BookChapterMeta {
+  num: number;
+  title: string;
+  meta?: string;
+}
+
+interface Props {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  chapters: BookChapterMeta[];
+  sectionId?: string;
+  maxWidthClass?: string;
+}
+
+const {
+  id,
+  eyebrow = `Interactive Book · ${Astro.props.chapters.length} Pages`,
+  title,
+  chapters,
+  sectionId,
+  maxWidthClass = 'max-w-5xl',
+} = Astro.props;
+
+const tocId = `book-toc-${id}`;
+const headingId = `book-heading-${id}`;
+const firstTitle = chapters[0]?.title ?? 'Page 1';
+const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100) : 100;
+---
+
+<section
+  id={sectionId}
+  class="kindle-book mt-10 scroll-mt-20 border-t border-[var(--border)] pt-10"
+  data-kindle-book
+  data-book-id={id}
+  aria-labelledby={headingId}
+>
+  <div class={`kindle-inner mx-auto ${maxWidthClass}`}>
+    <!-- Subtle Book Cover Header -->
+    <div class="kindle-cover-header mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+          {eyebrow}
+        </p>
+        <h2 id={headingId} class="mt-1 font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+          {title}
+        </h2>
+      </div>
+      <p class="text-xs text-[var(--text-muted)]">
+        Use <span class="inline-code">←</span> <span class="inline-code">→</span> keys or click <strong class="text-[var(--text)]">Full View</strong> to read distraction-free
+      </p>
+    </div>
+
+    <!-- Kindle Reader Frame -->
+    <div class="kindle-page-frame" style="perspective: 1200px;">
+      <!-- Top Reader Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-muted)]/55 px-4 py-2.5 sm:px-6">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            data-book-toc-toggle
+            aria-expanded="false"
+            aria-controls={tocId}
+            class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
+          >
+            <span aria-hidden="true">☰</span>
+            <span>Contents</span>
+          </button>
+          <span data-book-running-title class="hidden max-w-[36ch] truncate text-xs font-medium text-[var(--text-muted)] sm:inline lg:max-w-[50ch]">
+            Page 1 · {firstTitle}
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <div role="group" aria-label="Font size" class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface)]">
+            <button
+              type="button"
+              data-book-font="-1"
+              aria-label="Decrease text size"
+              class="min-h-9 px-2.5 text-xs font-bold text-[var(--text)] hover:text-[var(--accent)]"
+            >
+              A−
+            </button>
+            <span class="h-4 w-px bg-[var(--border)]" aria-hidden="true"></span>
+            <button
+              type="button"
+              data-book-font="1"
+              aria-label="Increase text size"
+              class="min-h-9 px-2.5 text-xs font-bold text-[var(--text)] hover:text-[var(--accent)]"
+            >
+              A+
+            </button>
+          </div>
+
+          <button
+            type="button"
+            data-book-expand
+            aria-pressed="false"
+            aria-label="Expand book to full screen"
+            class="inline-flex min-h-9 min-w-[94px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            <span data-book-expand-icon aria-hidden="true">⤢</span>
+            <span data-book-expand-label>Full View</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fixed-Height Book Reading Viewport (TOC overlays inside so frame size stays constant) -->
+      <div class="kindle-viewport-wrap">
+        <div id={tocId} data-book-toc hidden class="kindle-toc-overlay border-b border-[var(--border)] bg-[var(--bg)]/98 px-4 py-4 backdrop-blur-sm sm:px-6">
+          <div class="flex items-center justify-between gap-2 pb-2">
+            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Table of Contents</p>
+            <span class="font-mono text-[11px] text-[var(--text-muted)]">{chapters.length} {chapters.length === 1 ? 'page' : 'pages'}</span>
+          </div>
+          <ol class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            {chapters.map((ch, idx) => (
+              <li>
+                <button
+                  type="button"
+                  data-book-jump={idx}
+                  data-book-title={ch.title}
+                  class="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-left text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] aria-[current=page]:border-[var(--accent)] aria-[current=page]:bg-[var(--accent-soft)] aria-[current=page]:text-[var(--accent)]"
+                >
+                  <span class="truncate">
+                    <span class="mr-1.5 font-mono opacity-75">{ch.num}.</span>
+                    {ch.title}
+                  </span>
+                  <span class="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
+                    {ch.meta ?? `${ch.num}`}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div data-book-viewport class="kindle-viewport px-5 py-7 sm:px-10 sm:py-9">
+          <slot />
+        </div>
+      </div>
+
+      <!-- Bottom Kindle Page-Turn Bar + Progress Hairline -->
+      <div class="border-t border-[var(--border)] bg-[var(--surface-muted)]/45">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            data-book-prev
+            class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40"
+          >
+            ← Previous Page
+          </button>
+
+          <div class="flex items-center gap-3 text-xs font-mono text-[var(--text-muted)]">
+            <span data-book-loc class="font-bold text-[var(--text)]">Page 1 of {chapters.length} · {initialPct}%</span>
+          </div>
+
+          <button
+            type="button"
+            data-book-next
+            class="inline-flex min-h-10 min-w-[126px] items-center justify-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90 disabled:opacity-40"
+          >
+            {chapters.length <= 1 ? 'Book Complete' : 'Next Page →'}
+          </button>
+        </div>
+
+        <div class="h-1 w-full bg-[var(--border)]/50">
+          <div data-book-progress-bar class="h-full bg-[var(--accent)] transition-all duration-300" style={`width: ${initialPct}%;`}></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-kindle-book]').forEach((root) => {
+    const bookId = root.dataset.bookId ?? 'book';
+    const PAGE_KEY = `dsa-book-page:${bookId}`;
+    const FONT_KEY = 'dsa-book-font-idx';
+
+    const pages = Array.from(root.querySelectorAll<HTMLElement>('[data-book-page]'));
+    if (pages.length === 0) return;
+
+    const viewport = root.querySelector<HTMLElement>('[data-book-viewport]');
+    const tocPanel = root.querySelector<HTMLElement>('[data-book-toc]');
+    const tocToggle = root.querySelector<HTMLButtonElement>('[data-book-toc-toggle]');
+    const tocBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-book-jump]'));
+    const runningTitle = root.querySelector<HTMLElement>('[data-book-running-title]');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-book-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-book-next]');
+    const locEl = root.querySelector<HTMLElement>('[data-book-loc]');
+    const barEl = root.querySelector<HTMLElement>('[data-book-progress-bar]');
+    const expandBtn = root.querySelector<HTMLButtonElement>('[data-book-expand]');
+    const expandIcon = root.querySelector<HTMLElement>('[data-book-expand-icon]');
+    const expandLbl = root.querySelector<HTMLElement>('[data-book-expand-label]');
+    const fontBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-book-font]'));
+
+    const FONT_SIZES = ['0.94rem', '1.03rem', '1.13rem', '1.24rem'];
+    let fontIdx = 1;
+    try {
+      const savedF = Number(localStorage.getItem(FONT_KEY));
+      if (Number.isInteger(savedF) && savedF >= 0 && savedF < FONT_SIZES.length) fontIdx = savedF;
+    } catch {}
+    const applyFont = () => {
+      root.style.setProperty('--book-font-size', FONT_SIZES[fontIdx]);
+      try { localStorage.setItem(FONT_KEY, String(fontIdx)); } catch {}
+    };
+    applyFont();
+
+    let current = 0;
+    try {
+      const saved = Number(localStorage.getItem(PAGE_KEY));
+      if (Number.isInteger(saved) && saved >= 0 && saved < pages.length) current = saved;
+    } catch {}
+
+    const syncPage = (dir: 'next' | 'prev' | 'none' = 'none') => {
+      const total = pages.length;
+      const pct = Math.round(((current + 1) / total) * 100);
+
+      pages.forEach((p, idx) => {
+        p.hidden = idx !== current;
+        p.classList.remove('turn-next', 'turn-prev');
+        if (idx === current && dir !== 'none') {
+          void p.offsetWidth;
+          p.classList.add(dir === 'next' ? 'turn-next' : 'turn-prev');
+        }
+      });
+
+      const tocTitle = tocBtns[current]?.dataset.bookTitle;
+      const activeTitle = tocTitle ?? pages[current]?.querySelector('h3')?.textContent?.trim() ?? `Page ${current + 1}`;
+      if (runningTitle) runningTitle.textContent = `Page ${current + 1} · ${activeTitle}`;
+      if (locEl) locEl.textContent = `Page ${current + 1} of ${total} · ${pct}%`;
+      if (barEl) barEl.style.width = `${pct}%`;
+      if (prevBtn) prevBtn.disabled = current === 0;
+      if (nextBtn) {
+        nextBtn.disabled = current === total - 1;
+        nextBtn.textContent = current === total - 1 ? 'Book Complete' : 'Next Page →';
+      }
+
+      tocBtns.forEach((b, idx) => {
+        b.setAttribute('aria-current', idx === current ? 'page' : 'false');
+      });
+
+      try { localStorage.setItem(PAGE_KEY, String(current)); } catch {}
+    };
+
+    const goTo = (idx: number) => {
+      const clamped = Math.max(0, Math.min(pages.length - 1, idx));
+      if (clamped === current) return;
+      const dir = clamped > current ? 'next' : 'prev';
+      current = clamped;
+      syncPage(dir);
+      if (viewport) viewport.scrollTop = 0;
+    };
+
+    const setExpanded = (expanded: boolean) => {
+      root.classList.toggle('is-expanded', expanded);
+      document.body.classList.toggle('kindle-focus-mode', expanded);
+      if (expandBtn) {
+        expandBtn.setAttribute('aria-pressed', String(expanded));
+        expandBtn.setAttribute(
+          'aria-label',
+          expanded ? 'Exit full screen reading' : 'Expand book to full screen'
+        );
+      }
+      if (expandIcon) expandIcon.textContent = expanded ? '⤡' : '⤢';
+      if (expandLbl) expandLbl.textContent = expanded ? 'Exit' : 'Full View';
+      if (viewport) viewport.scrollTop = 0;
+    };
+
+    prevBtn?.addEventListener('click', () => goTo(current - 1));
+    nextBtn?.addEventListener('click', () => goTo(current + 1));
+    expandBtn?.addEventListener('click', () => setExpanded(!root.classList.contains('is-expanded')));
+
+    tocToggle?.addEventListener('click', () => {
+      if (!tocPanel) return;
+      const open = tocPanel.hidden;
+      tocPanel.hidden = !open;
+      tocToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    tocBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        if (tocPanel && tocToggle) {
+          tocPanel.hidden = true;
+          tocToggle.setAttribute('aria-expanded', 'false');
+        }
+        goTo(idx);
+      });
+    });
+
+    // Allow in-book buttons/links to jump directly to a page inside this book
+    root.querySelectorAll<HTMLElement>('[data-book-goto]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const idx = Number(el.dataset.bookGoto ?? '-1');
+        if (Number.isInteger(idx) && idx >= 0 && idx < pages.length) {
+          goTo(idx);
+        }
+      });
+    });
+
+    fontBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const delta = Number(btn.dataset.bookFont ?? '0');
+        fontIdx = Math.max(0, Math.min(FONT_SIZES.length - 1, fontIdx + delta));
+        applyFont();
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (tocPanel && !tocPanel.hidden && tocToggle) {
+          tocPanel.hidden = true;
+          tocToggle.setAttribute('aria-expanded', 'false');
+          return;
+        }
+        if (root.classList.contains('is-expanded')) {
+          setExpanded(false);
+          return;
+        }
+      }
+      const tag = (e.target instanceof Element ? e.target.tagName : '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.target instanceof Element && e.target.closest('[data-drill], pre')) return;
+      const rect = root.getBoundingClientRect();
+      const inView = root.classList.contains('is-expanded') || (rect.top < window.innerHeight && rect.bottom > 0);
+      if (!inView) return;
+      if (e.key === 'ArrowRight' && current < pages.length - 1) goTo(current + 1);
+      if (e.key === 'ArrowLeft' && current > 0) goTo(current - 1);
+    });
+
+    syncPage('none');
+  });
+</script>

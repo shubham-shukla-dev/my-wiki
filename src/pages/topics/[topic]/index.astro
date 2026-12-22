@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../../components/layout/BaseLayout.astro';
 import Badge from '../../../components/ui/Badge.astro';
-import ConceptMapFlow from '../../../components/visuals/ConceptMapFlow.astro';
 import ComplexityReadingArticle from '../../../components/sections/ComplexityReadingArticle.astro';
+import TopicConceptBook from '../../../components/sections/TopicConceptBook.astro';
 import QuestionCard from '../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../data/dsa';
 
@@ -15,29 +15,11 @@ export function getStaticPaths() {
 
 const { topic } = Astro.props;
 const isComplexity = topic.slug === 'time-and-space-complexity';
+const totalBookPages = isComplexity ? 13 : topic.logics.length + 3;
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
-
-const pageStructure = isComplexity
-  ? [
-      { num: '1', label: 'Introduction', href: '#introduction' },
-      { num: '2', label: 'Core Ideas', href: '#core-ideas' },
-      { num: '3', label: 'Interactive Book (9 Pages)', href: '#reading-guide' },
-      { num: '4', label: 'Concept Map (Step 1 → 6)', href: '#concept-map' },
-      { num: '5', label: `Explore Subtopics (${topic.logics.length})`, href: `${baseUrl}topics/${topic.slug}/logic`, externalStyle: true },
-      { num: '6', label: `Practice Questions (${topic.questions.length})`, href: `${baseUrl}topics/${topic.slug}/questions`, externalStyle: true },
-      { num: '7', label: 'Revise in 30 Seconds', href: `${baseUrl}topics/${topic.slug}/revise`, externalStyle: true },
-    ]
-  : [
-      { num: '1', label: 'Introduction', href: '#introduction' },
-      { num: '2', label: 'Core Ideas', href: '#core-ideas' },
-      { num: '3', label: `Concept Map (Step 1 → ${topic.conceptMap.nodes.length})`, href: '#concept-map' },
-      { num: '4', label: `Explore Subtopics (${topic.logics.length})`, href: `${baseUrl}topics/${topic.slug}/logic`, externalStyle: true },
-      { num: '5', label: `Practice Questions (${topic.questions.length})`, href: `${baseUrl}topics/${topic.slug}/questions`, externalStyle: true },
-      { num: '6', label: 'Revise in 30 Seconds', href: `${baseUrl}topics/${topic.slug}/revise`, externalStyle: true },
-    ];
 ---
 
 <BaseLayout
@@ -54,13 +36,13 @@ const pageStructure = isComplexity
       <span class="font-medium text-[var(--text)]">{topic.name}</span>
     </nav>
 
-    <!-- Topic Hero: Clean Title + Numbered Page Structure -->
-    <header class="mt-6 grid grid-cols-1 items-start gap-8 border-b border-[var(--border)] pb-10 lg:grid-cols-12">
+    <!-- Compact Topic Header -->
+    <header class="mt-6 grid grid-cols-1 items-start gap-8 border-b border-[var(--border)] pb-8 lg:grid-cols-12">
       <div class="lg:col-span-7">
         <div class="flex flex-wrap items-center gap-2">
           <Badge variant="accent">{topic.phaseLabel}</Badge>
           <Badge>{topic.days}</Badge>
-          <Badge variant="outline">Target ~{topic.targetProblems} Problems</Badge>
+          <Badge variant="outline">Interactive Book · {totalBookPages} Pages</Badge>
         </div>
 
         <h1 class="fluid-hero-title mt-4 font-display font-semibold text-[var(--text)]">
@@ -71,32 +53,32 @@ const pageStructure = isComplexity
           {topic.heroTagline}
         </p>
 
-        <!-- Direct Numbered Structure List -->
-        <nav aria-label="Topic page structure" class="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-          <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-            On This Topic
-          </p>
-          <ol class="mt-3 space-y-2">
-            {pageStructure.map((item) => (
-              <li>
-                <a
-                  href={item.href}
-                  class={`flex min-h-10 items-center justify-between gap-3 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors ${
-                    item.externalStyle
-                      ? 'border-[var(--accent)]/35 bg-[var(--accent-soft)]/55 text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]'
-                      : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
-                  }`}
-                >
-                  <span class="flex items-center gap-2.5">
-                    <span class="font-mono text-xs opacity-80">{item.num}.</span>
-                    <span>{item.label}</span>
-                  </span>
-                  <span aria-hidden="true" class="text-xs">{item.externalStyle ? '→' : '↓'}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <div class="mt-5 flex flex-wrap gap-2.5">
+          <a
+            href="#reading-guide"
+            class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+          >
+            Read Interactive Book ({totalBookPages} Pages) ↓
+          </a>
+          <a
+            href={`${baseUrl}topics/${topic.slug}/logic`}
+            class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            Subtopics ({topic.logics.length}) →
+          </a>
+          <a
+            href={`${baseUrl}topics/${topic.slug}/questions`}
+            class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            Questions ({topic.questions.length}) →
+          </a>
+          <a
+            href={`${baseUrl}topics/${topic.slug}/revise`}
+            class="inline-flex min-h-10 items-center rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/50 px-4 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
+          >
+            Revise in 30s →
+          </a>
+        </div>
       </div>
 
       <!-- Progress & Prerequisites Panel -->
@@ -130,91 +112,12 @@ const pageStructure = isComplexity
       </aside>
     </header>
 
-    <!-- 1. Introduction -->
-    <section id="introduction" class="mt-10 scroll-mt-24 max-w-4xl">
-      <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">1. Introduction</p>
-      <h2 class="mt-1 font-display text-2xl font-bold text-[var(--text)]">
-        What is {topic.name}?
-      </h2>
-      <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
-        {topic.summary}
-      </p>
-    </section>
-
-    <!-- 2. Core Ideas -->
-    <section id="core-ideas" class="mt-10 scroll-mt-24 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-      <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">2. Core Ideas</p>
-      <h2 class="mt-1 font-display text-2xl font-bold text-[var(--text)]">Key Concepts</h2>
-      <ul class="mt-4 grid grid-cols-1 gap-3 text-sm text-[var(--text)] md:grid-cols-2">
-        {topic.coreIdeas.map((idea) => (
-          <li class="flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
-            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-            <span>{idea}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <!-- Core Reading Guide first (on Time & Space Complexity), then ordered Concept Map right before Subtopics -->
-    {isComplexity && (
-      <div id="reading-guide" class="scroll-mt-24">
-        <ComplexityReadingArticle />
-      </div>
+    <!-- ALL Concepts of this Topic inside ONE Unified Interactive Book -->
+    {isComplexity ? (
+      <ComplexityReadingArticle topic={topic} />
+    ) : (
+      <TopicConceptBook topic={topic} />
     )}
-
-    <!-- Ordered Concept Map / Learning Path -->
-    <div id="concept-map" class="mt-12 scroll-mt-24 border-t border-[var(--border)] pt-10">
-      <ConceptMapFlow
-        title={topic.name}
-        topicSlug={topic.slug}
-        overview={topic.conceptMap.overview}
-        nodes={topic.conceptMap.nodes}
-        edges={topic.conceptMap.edges}
-      />
-    </div>
-
-    <!-- Subtopics Preview -->
-    <section class="mt-14 border-t border-[var(--border)] pt-10">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Subtopics
-          </p>
-          <h2 class="mt-1 font-display text-2xl font-semibold text-[var(--text)] sm:text-3xl">
-            Explore Subtopics ({topic.logics.length})
-          </h2>
-        </div>
-        <a
-          href={`${baseUrl}topics/${topic.slug}/logic`}
-          class="inline-flex min-h-10 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-        >
-          Open All Subtopics →
-        </a>
-      </div>
-
-      <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {topic.logics.map((logic, idx) => (
-          <a
-            href={`${baseUrl}topics/${topic.slug}/logic/${logic.slug}`}
-            data-sheen
-            class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <Badge variant="outline">Subtopic {String(idx + 1).padStart(2, '0')}</Badge>
-              <span class="font-mono text-[11px] text-[var(--text-muted)]">{logic.timeComplexity}</span>
-            </div>
-            <h3 class="mt-3 font-display text-xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
-              {logic.title}
-            </h3>
-            <p class="mt-1 text-xs font-medium text-[var(--accent)]">{logic.subtitle}</p>
-            <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">{logic.summary}</p>
-            <span class="mt-auto pt-4 text-xs font-semibold text-[var(--accent)]">
-              Open Subtopic →
-            </span>
-          </a>
-        ))}
-      </div>
-    </section>
 
     <!-- Practice Questions Preview -->
     <section class="mt-14 border-t border-[var(--border)] pt-10">
