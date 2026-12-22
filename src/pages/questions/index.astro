@@ -27,28 +27,14 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         All Practice Questions
       </h1>
       <p class="mt-4 max-w-2xl text-base text-[var(--text-muted)] sm:text-lg">
-        Filter across all topics by difficulty, topic, status (Solved / Unsolved / Needs Revision), or search by title &amp; pattern.
+        Filter across all topics by difficulty, topic, or search by title &amp; pattern.
       </p>
-
-      <div
-        data-topic-progress="__all__"
-        data-total={allQuestions.length}
-        class="mt-6 max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
-      >
-        <div class="flex items-center justify-between text-xs font-medium text-[var(--text-muted)]">
-          <span><strong class="text-[var(--text)]" data-progress-count>0</strong> / {allQuestions.length} solved</span>
-          <span class="font-semibold text-[var(--accent)]" data-progress-pct>0%</span>
-        </div>
-        <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
-          <div data-progress-bar class="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style="width: 0%;"></div>
-        </div>
-      </div>
     </div>
   </section>
 
   <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6" data-qbank>
     <!-- Controls -->
-    <div class="mb-8 grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 md:grid-cols-4">
+    <div class="mb-8 grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 md:grid-cols-3">
       <input
         type="search"
         data-q-search
@@ -77,16 +63,6 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         <option value="Hard">Hard</option>
         <option value="Theory">Theory</option>
       </select>
-      <select
-        data-q-status
-        aria-label="Filter by status"
-        class="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-      >
-        <option value="all">All Statuses</option>
-        <option value="unsolved">Unsolved</option>
-        <option value="solved">Solved ✓</option>
-        <option value="revisit">Needs Revision</option>
-      </select>
     </div>
 
     <p class="mb-4 text-xs font-medium text-[var(--text-muted)]">
@@ -107,7 +83,6 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     const searchEl = root.querySelector<HTMLInputElement>('[data-q-search]');
     const topicEl = root.querySelector<HTMLSelectElement>('[data-q-topic]');
     const diffEl = root.querySelector<HTMLSelectElement>('[data-q-diff]');
-    const statusEl = root.querySelector<HTMLSelectElement>('[data-q-status]');
     const countEl = root.querySelector<HTMLElement>('[data-q-count]');
     const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-question-item]'));
 
@@ -115,7 +90,6 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       const term = (searchEl?.value || '').trim().toLowerCase();
       const topic = topicEl?.value || 'all';
       const diff = diffEl?.value || 'all';
-      const status = statusEl?.value || 'all';
       let visible = 0;
 
       for (const card of cards) {
@@ -124,15 +98,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         const matchSearch = !term || title.includes(term) || pattern.includes(term);
         const matchTopic = topic === 'all' || card.dataset.topic === topic;
         const matchDiff = diff === 'all' || card.dataset.difficulty === diff;
-        const isSolved = card.dataset.solved === 'true';
-        const isRev = card.dataset.revisit === 'true';
-        const matchStatus =
-          status === 'all' ||
-          (status === 'solved' && isSolved) ||
-          (status === 'unsolved' && !isSolved) ||
-          (status === 'revisit' && isRev);
 
-        const show = matchSearch && matchTopic && matchDiff && matchStatus;
+        const show = matchSearch && matchTopic && matchDiff;
         card.hidden = !show;
         if (show) visible++;
       }
@@ -142,11 +109,5 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     searchEl?.addEventListener('input', applyFilters);
     topicEl?.addEventListener('change', applyFilters);
     diffEl?.addEventListener('change', applyFilters);
-    statusEl?.addEventListener('change', applyFilters);
-    document.addEventListener('click', (e) => {
-      if (e.target instanceof Element && (e.target.closest('[data-toggle-solved]') || e.target.closest('[data-toggle-revisit]'))) {
-        requestAnimationFrame(applyFilters);
-      }
-    });
   }
 </script>

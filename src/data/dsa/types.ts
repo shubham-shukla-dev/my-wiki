@@ -88,6 +88,7 @@ export interface DsaQuestion {
   id: string;
   title: string;
   lcNumber?: number;
+  gfgUrl?: string;
   leetcodeUrl?: string;
   difficulty: Difficulty;
   pattern: string;

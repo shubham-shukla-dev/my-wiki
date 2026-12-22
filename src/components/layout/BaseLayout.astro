@@ -3,7 +3,6 @@ import '../../styles/global.css';
 import Navbar from './Navbar.astro';
 import Footer from './Footer.astro';
 import AmbientBackground from './AmbientBackground.astro';
-import ProgressSyncScript from '../sections/ProgressSyncScript.astro';
 
 interface Props {
   title?: string;
@@ -294,6 +293,5 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       }, true);
     </script>
 
-    <ProgressSyncScript />
   </body>
 </html>

@@ -720,16 +720,6 @@ nav {
     stroke-dashoffset: 0;
   }
 
-  /* Calm checkmark ripple on Solved toggle */
-  @keyframes solved-pop {
-    0% { transform: scale(1); }
-    45% { transform: scale(1.06); }
-    100% { transform: scale(1); }
-  }
-  .status-toggle[data-just-toggled="true"] {
-    animation: solved-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
   /* Animated swap bounce on Array Visualizer cells */
   @keyframes cell-swap-lift {
     0% { transform: translateY(0) scale(1); }
@@ -932,12 +922,6 @@ nav {
   color: var(--accent-contrast);
 }
 
-.status-toggle[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--accent-contrast);
-}
-
 /* =========================================================
    KINDLE BOOK READER — Calm Page-Turn & Reading Comfort
    ========================================================= */
@@ -962,47 +946,120 @@ nav {
   max-width: 72ch;
 }
 
-.kindle-viewport-wrap {
+.kindle-shell {
   position: relative;
+  display: flex;
+  flex-direction: row;
+  height: clamp(480px, 68vh, 660px);
+  height: clamp(480px, 68svh, 660px);
+  overflow: hidden;
+}
+
+.kindle-toc-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: color-mix(in oklab, var(--bg) 92%, var(--surface-muted));
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--text-muted) 35%, transparent) transparent;
+}
+
+.kindle-toc-sidebar::-webkit-scrollbar,
+.kindle-viewport::-webkit-scrollbar {
+  width: 7px;
+}
+
+.kindle-toc-sidebar::-webkit-scrollbar-track,
+.kindle-viewport::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.kindle-toc-sidebar::-webkit-scrollbar-thumb,
+.kindle-viewport::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--text-muted) 32%, transparent);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.kindle-toc-sidebar::-webkit-scrollbar-thumb:hover,
+.kindle-viewport::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+.kindle-toc-backdrop {
+  display: none;
+}
+
+/* Collapsed sidebar on desktop */
+.kindle-book[data-toc-desktop="closed"] .kindle-toc-sidebar {
+  display: none;
+}
+
+/* Mobile / tablet: left-side slide-over drawer inside the fixed-height shell */
+@media (max-width: 1023px) {
+  .kindle-toc-sidebar {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    z-index: 30;
+    width: min(304px, 86%);
+    box-shadow: 18px 0 38px -22px rgb(0 0 0 / 0.35);
+    transform: translateX(-102%);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .kindle-book[data-toc-desktop="closed"] .kindle-toc-sidebar {
+    display: block;
+  }
+
+  .kindle-book[data-toc-mobile="open"] .kindle-toc-sidebar {
+    transform: translateX(0);
+  }
+
+  .kindle-book[data-toc-mobile="open"] .kindle-toc-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    background: rgb(0 0 0 / 0.28);
+    backdrop-filter: blur(1px);
+  }
+}
+
+.kindle-toc-children {
+  margin-left: 0.95rem;
+  padding-left: 0.65rem;
+  border-left: 1.5px solid color-mix(in oklab, var(--border) 90%, transparent);
+}
+
+.kindle-toc-children[hidden] {
+  display: none;
+}
+
+.kindle-toc-group[data-active-branch="true"] > .kindle-toc-parent-row > button[data-book-jump] {
+  color: var(--accent);
+}
+
+.kindle-toc-chevron {
+  transition: transform 180ms ease;
+}
+
+.kindle-toc-group[data-expanded="false"] .kindle-toc-chevron {
+  transform: rotate(-90deg);
 }
 
 .kindle-viewport {
-  height: clamp(460px, 68vh, 640px);
-  height: clamp(460px, 68svh, 640px);
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklab, var(--text-muted) 38%, transparent) transparent;
-}
-
-.kindle-viewport::-webkit-scrollbar {
-  width: 8px;
-}
-
-.kindle-viewport::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.kindle-viewport::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background-color: color-mix(in oklab, var(--text-muted) 35%, transparent);
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-
-.kindle-viewport::-webkit-scrollbar-thumb:hover {
-  background-color: color-mix(in oklab, var(--accent) 55%, transparent);
-}
-
-.kindle-toc-overlay {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  z-index: 20;
-  max-height: 100%;
-  overflow-y: auto;
-  box-shadow: 0 18px 36px -22px rgb(0 0 0 / 0.35);
 }
 
 .kindle-page[hidden] {
@@ -1047,9 +1104,10 @@ body.kindle-focus-mode [data-site-shell] {
   box-shadow: none;
 }
 
-.kindle-book.is-expanded .kindle-viewport-wrap {
+.kindle-book.is-expanded .kindle-shell {
   flex: 1 1 0%;
   min-height: 0;
+  height: auto;
 }
 
 .kindle-book.is-expanded .kindle-viewport {
