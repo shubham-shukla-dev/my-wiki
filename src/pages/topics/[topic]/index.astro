@@ -13,6 +13,7 @@ import HeapConceptBook from '../../../components/sections/HeapConceptBook.astro'
 import BinaryTreeConceptBook from '../../../components/sections/BinaryTreeConceptBook.astro';
 import BstConceptBook from '../../../components/sections/BstConceptBook.astro';
 import BinarySearchConceptBook from '../../../components/sections/BinarySearchConceptBook.astro';
+import GraphsConceptBook from '../../../components/sections/GraphsConceptBook.astro';
 import TopicConceptBook from '../../../components/sections/TopicConceptBook.astro';
 import QuestionCard from '../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../data/dsa';
@@ -37,6 +38,7 @@ const isHeap = topic.slug === 'heap-and-priority-queue';
 const isBinaryTree = topic.slug === 'binary-tree';
 const isBst = topic.slug === 'binary-search-tree';
 const isBinarySearch = topic.slug === 'binary-search';
+const isGraphs = topic.slug === 'graphs';
 const usedQIds = new Set<string>();
 let logicQuestionPages = 0;
 topic.logics.forEach((l) => {
@@ -59,7 +61,9 @@ const totalBookPages = isComplexity
         ? 3 + topic.logics.length + logicQuestionPages + 3 + (hasExtraQs ? 1 : 0)
         : isHashing
           ? 3 + topic.logics.length + logicQuestionPages + 2 + (hasExtraQs ? 1 : 0)
-          : 3 + topic.logics.length + logicQuestionPages + (hasExtraQs ? 1 : 0);
+          : isGraphs
+            ? 3 + topic.logics.length + logicQuestionPages + 5 + (hasExtraQs ? 1 : 0)
+            : 3 + topic.logics.length + logicQuestionPages + (hasExtraQs ? 1 : 0);
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -171,6 +175,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <BstConceptBook topic={topic} />
     ) : isBinarySearch ? (
       <BinarySearchConceptBook topic={topic} />
+    ) : isGraphs ? (
+      <GraphsConceptBook topic={topic} />
     ) : (
       <TopicConceptBook topic={topic} />
     )}

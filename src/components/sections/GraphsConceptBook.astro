@@ -1,0 +1,533 @@
+---
+import type { DsaTopic, DsaQuestion, LogicPage } from '../../data/dsa/types';
+import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
+import BookSubtopicContent from '../ui/BookSubtopicContent.astro';
+import BookQuestionList from '../ui/BookQuestionList.astro';
+import ConceptMapFlow from '../visuals/ConceptMapFlow.astro';
+
+interface Props {
+  topic: DsaTopic;
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const getLogic = (slug: string): LogicPage =>
+  topic.logics.find((l) => l.slug === slug)!;
+
+const usedQ = new Set<string>();
+const takeQs = (slug: string): DsaQuestion[] => {
+  const logic = topic.logics.find((l) => l.slug === slug);
+  const res = topic.questions.filter(
+    (q) => !usedQ.has(q.id) && (q.logicSlug === slug || logic?.relatedQuestionIds?.includes(q.id))
+  );
+  res.forEach((q) => usedQ.add(q.id));
+  return res;
+};
+
+const orderedSlugs: { slug: string; title: string; proofId?: string; proofTitle?: string }[] = [
+  {
+    slug: 'graph-traversal',
+    title: 'BFS, DFS & Grid Flood Fill',
+    proofId: 'adj-rep',
+    proofTitle: 'Adjacency List vs Matrix (Memory & Speed)',
+  },
+  {
+    slug: 'cycles-and-bipartite',
+    title: 'Cycle Detection & Bipartite',
+    proofId: 'dir-cycle',
+    proofTitle: 'Why Undirected Parent Fails on Directed',
+  },
+  {
+    slug: 'topological-sort',
+    title: "Topological Sort (Kahn's)",
+  },
+  {
+    slug: 'shortest-path',
+    title: 'Shortest Path Algorithms',
+    proofId: 'sp-picker',
+    proofTitle: 'Shortest-Path Algorithm Picker',
+  },
+  {
+    slug: 'mst-and-dsu',
+    title: 'MST & DSU (Union-Find)',
+    proofId: 'dsu-cut',
+    proofTitle: 'Cut Property & DSU O(α(V)) Intuition',
+  },
+  {
+    slug: 'bridges-and-scc',
+    title: 'Tarjan Bridges, APs & Kosaraju SCC',
+    proofId: 'tarjan-proof',
+    proofTitle: 'Tarjan Bridge (>) vs AP (>=) Proof',
+  },
+];
+
+interface Entry {
+  meta: BookChapterMeta;
+  kind: 'intro' | 'map' | 'logic' | 'proof' | 'questions' | 'revise';
+  logic?: LogicPage;
+  questions?: DsaQuestion[];
+  proofId?: string;
+}
+
+const entries: Entry[] = [
+  { kind: 'intro', meta: { num: '1', title: 'Introduction & Algorithm Picker', slug: 'intro', meta: '1 min', isSection: true } },
+  { kind: 'map', meta: { num: '2', title: 'Concept Map (Learning Path)', slug: 'concept-map', meta: 'map', isSection: true } },
+];
+
+let secNum = 3;
+for (const item of orderedSlugs) {
+  const logic = getLogic(item.slug);
+  const qs = takeQs(item.slug);
+  let sub = 1;
+
+  entries.push({
+    kind: 'logic',
+    logic,
+    meta: { num: String(secNum), title: item.title, slug: item.slug, meta: 'concept', isSection: true },
+  });
+
+  if (item.proofId) {
+    entries.push({
+      kind: 'proof',
+      proofId: item.proofId,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: item.proofTitle ?? 'Math Proof',
+        slug: `proof-${item.proofId}`,
+        meta: 'math',
+        indent: true,
+      },
+    });
+  }
+
+  if (qs.length > 0) {
+    entries.push({
+      kind: 'questions',
+      logic,
+      questions: qs,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: `Questions · ${item.title} (${qs.length})`,
+        slug: `q-${item.slug}`,
+        meta: 'practice',
+        indent: true,
+      },
+    });
+  }
+  secNum++;
+}
+
+const leftover = topic.questions.filter((q) => !usedQ.has(q.id));
+if (leftover.length > 0) {
+  entries.push({
+    kind: 'questions',
+    questions: leftover,
+    meta: { num: String(secNum++), title: `More Practice Questions (${leftover.length})`, slug: 'q-more', meta: 'practice', isSection: true },
+  });
+}
+
+const reviseNum = String(secNum);
+entries.push({
+  kind: 'revise',
+  meta: { num: reviseNum, title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
+});
+
+const chapters = entries.map((e) => e.meta);
+const totalPages = chapters.length;
+---
+
+<InteractiveBook
+  id="topic-graphs"
+  sectionId="reading-guide"
+  eyebrow={`Interactive Book · ${totalPages} Pages · Beginner to Advanced`}
+  title={topic.name}
+  chapters={chapters}
+>
+  {entries.map((entry, idx) => (
+    <article class="kindle-page" data-book-page={String(idx)} hidden={idx !== 0}>
+      {entry.kind === 'intro' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            1 · Complete Graphs Guide
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            Traversals, Cycles, Topo Sort, Shortest Paths, MST &amp; SCC
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.summary}</p>
+
+          <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+            <table class="w-full min-w-[560px] border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th class="px-3.5 py-2.5 font-semibold">Algorithm</th>
+                  <th class="px-3 py-2.5 font-semibold">When to Pick</th>
+                  <th class="px-3.5 py-2.5 font-semibold">Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">BFS</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Unweighted shortest path, level layers, bipartite</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--accent)]">O(V + E)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">DFS</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Components, flood fill, cycles, backtracking paths</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--accent)]">O(V + E)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Kahn's Topo Sort</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">DAG dependency order &amp; directed cycle check</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--accent)]">O(V + E)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Dijkstra (Min-Heap)</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Single-source shortest path, all weights ≥ 0</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--accent)]">O((V+E) log V)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Bellman-Ford</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Negative edge weights &amp; negative-cycle check</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--accent)]">O(V · E)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Floyd-Warshall</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">All-pairs shortest paths (small dense, V ≤ 400)</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--accent)]">O(V³)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Kruskal + DSU</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">MST on sparse graphs &amp; dynamic component merge</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--accent)]">O(E log E)</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Tarjan / Kosaraju</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Bridges, articulation points, directed SCCs</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--accent)]">O(V + E)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Core Patterns You Will Master</p>
+            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+              {topic.coreIdeas.map((idea) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{idea}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <button
+                type="button"
+                data-book-goto="concept-map"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>2 · See Concept Map</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-book-goto="revise-preview"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>{reviseNum} · Worked Example</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {entry.kind === 'map' && (
+        <div class="mx-auto max-w-4xl space-y-4">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            2 · Learning Path
+          </p>
+          <ConceptMapFlow
+            title={topic.name}
+            topicSlug={topic.slug}
+            overview={topic.conceptMap.overview}
+            nodes={topic.conceptMap.nodes}
+            edges={topic.conceptMap.edges}
+            inBook={true}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'logic' && entry.logic && (
+        <BookSubtopicContent
+          topicSlug={topic.slug}
+          logic={entry.logic}
+          sectionNum={entry.meta.num}
+          idPrefix="grp-book"
+        />
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'adj-rep' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Representation Trade-Off
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Adjacency List vs Adjacency Matrix
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Comparison → Memory, Edge Lookup &amp; Iteration</summary>
+              <div class="dsa-accordion-panel space-y-4 text-sm">
+                <p>For a graph with <span class="inline-code">V = 100,000</span> nodes and <span class="inline-code">E = 200,000</span> edges, a V×V matrix needs <strong>10 billion ints (~40 GB)</strong> and instantly blows up memory!</p>
+                <div class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+                  <table class="w-full min-w-[460px] border-collapse text-left text-xs">
+                    <thead>
+                      <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <th class="px-3 py-2 font-semibold">Metric</th>
+                        <th class="px-3 py-2 font-semibold">Adjacency List</th>
+                        <th class="px-3 py-2 font-semibold">Adjacency Matrix</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="border-b border-[var(--border)]/60">
+                        <td class="px-3 py-2 font-semibold text-[var(--text)]">Space</td>
+                        <td class="px-3 py-2 font-mono text-[var(--accent)]">O(V + E)</td>
+                        <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(V²)</td>
+                      </tr>
+                      <tr class="border-b border-[var(--border)]/60">
+                        <td class="px-3 py-2 font-semibold text-[var(--text)]">Check edge (u, v)</td>
+                        <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(deg(u))</td>
+                        <td class="px-3 py-2 font-mono text-[var(--accent)]">O(1)</td>
+                      </tr>
+                      <tr>
+                        <td class="px-3 py-2 font-semibold text-[var(--text)]">Walk all neighbors</td>
+                        <td class="px-3 py-2 font-mono text-[var(--accent)]">O(deg(u))</td>
+                        <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(V)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="math-eq math-eq--result"><span>Default choice: vector&lt;vector&lt;int&gt;&gt; adj(V)  (use matrix only when V ≤ 500 &amp; dense!)</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'dir-cycle' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Directed Cycle Trap
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why Undirected Parent Check Fails on Directed Graphs
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Counterexample → The Diamond DAG</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Consider this completely <strong>acyclic</strong> directed graph (no loop at all):</p>
+                <div class="math-eq"><span>0 → 1 → 3    and    0 → 2 → 3</span></div>
+                <p>DFS walks <span class="inline-code">0 → 1 → 3</span>, marks <span class="inline-code">3</span> visited, returns to <span class="inline-code">0</span>, then walks <span class="inline-code">0 → 2 → 3</span>. A naive 2-state check sees <span class="inline-code">3</span> already visited (and not parent <span class="inline-code">0</span>) and falsely shouts <strong>"CYCLE!"</strong>.</p>
+                <div class="math-eq"><span>0 = unvisited  |  1 = active on current DFS stack  |  2 = completely finished</span></div>
+                <div class="math-eq math-eq--result"><span>Directed cycle exists iff edge u → v lands on state[v] == 1!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">When DFS finishes node <span class="inline-code">3</span> along the first branch, its state becomes <span class="inline-code">2</span>. Reaching <span class="inline-code">3</span> later from <span class="inline-code">2</span> sees state <span class="inline-code">2</span> — completely safe!</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'sp-picker' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Decision Matrix
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Shortest-Path Algorithm Picker
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Table → Pick the Fastest Safe Algorithm</summary>
+              <div class="dsa-accordion-panel space-y-4 text-sm">
+                <div class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+                  <table class="w-full min-w-[500px] border-collapse text-left text-xs">
+                    <thead>
+                      <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <th class="px-3 py-2 font-semibold">Graph Weights</th>
+                        <th class="px-3 py-2 font-semibold">Algorithm</th>
+                        <th class="px-3 py-2 font-semibold">Time</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="border-b border-[var(--border)]/60">
+                        <td class="px-3 py-2 font-semibold text-[var(--text)]">All weights = 1</td>
+                        <td class="px-3 py-2 text-[var(--text-muted)]">Queue BFS</td>
+                        <td class="px-3 py-2 font-mono text-[var(--accent)]">O(V + E)</td>
+                      </tr>
+                      <tr class="border-b border-[var(--border)]/60">
+                        <td class="px-3 py-2 font-semibold text-[var(--text)]">Weights ∈ &#123;0, 1&#125;</td>
+                        <td class="px-3 py-2 text-[var(--text-muted)]">0-1 BFS (Deque)</td>
+                        <td class="px-3 py-2 font-mono text-[var(--accent)]">O(V + E)</td>
+                      </tr>
+                      <tr class="border-b border-[var(--border)]/60">
+                        <td class="px-3 py-2 font-semibold text-[var(--text)]">Any DAG (even neg!)</td>
+                        <td class="px-3 py-2 text-[var(--text-muted)]">Topo Sort + Relax</td>
+                        <td class="px-3 py-2 font-mono text-[var(--accent)]">O(V + E)</td>
+                      </tr>
+                      <tr class="border-b border-[var(--border)]/60">
+                        <td class="px-3 py-2 font-semibold text-[var(--text)]">Non-negative (w ≥ 0)</td>
+                        <td class="px-3 py-2 text-[var(--text-muted)]">Lazy Dijkstra (PQ)</td>
+                        <td class="px-3 py-2 font-mono text-[var(--accent)]">O((V+E) log V)</td>
+                      </tr>
+                      <tr class="border-b border-[var(--border)]/60">
+                        <td class="px-3 py-2 font-semibold text-[var(--text)]">Negative edges / cycle</td>
+                        <td class="px-3 py-2 text-[var(--text-muted)]">Bellman-Ford (V−1 passes)</td>
+                        <td class="px-3 py-2 font-mono text-[var(--accent)]">O(V · E)</td>
+                      </tr>
+                      <tr>
+                        <td class="px-3 py-2 font-semibold text-[var(--text)]">All-pairs (V ≤ 400)</td>
+                        <td class="px-3 py-2 text-[var(--text-muted)]">Floyd-Warshall (k outer)</td>
+                        <td class="px-3 py-2 font-mono text-[var(--accent)]">O(V³)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="math-eq math-eq--result"><span>Why Dijkstra fails on negative edges: a later negative edge can shrink an already-popped "final" node!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'dsu-cut' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · MST &amp; DSU Proof
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Cut Property Intuition &amp; Why DSU Runs in O(α(V))
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Proof → Why Lightest Crossing Edge Always Belongs in an MST</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p><strong>Cut Property:</strong> Split vertices into any two non-empty groups <span class="inline-code">S</span> and <span class="inline-code">V \ S</span>. Let <span class="inline-code">e</span> be the lightest edge crossing between them.</p>
+                <div class="math-eq"><span>Suppose an MST T skips e. Adding e creates a cycle that crosses the cut again via some heavier edge e′.</span></div>
+                <div class="math-eq math-eq--result"><span>Swap e′ out for e  ⇒  weight(T − e′ + e) ≤ weight(T)   (still spanning &amp; connected!)</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  <strong>DSU Speed:</strong> Union by Size alone caps tree height at <span class="inline-code">log₂(V)</span>. Adding Path Compression (<span class="inline-code">par[x] = find(par[x])</span>) flattens every queried chain directly to the root — reducing amortized time to the inverse Ackermann function <span class="inline-code">O(α(V)) ≤ 4</span> for all realistic inputs!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'tarjan-proof' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Low-Link Proof
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Tarjan: Bridge (&gt;) vs Articulation Point (&gt;=)
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Proof → Why One Strict Sign Changes Everything</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Define <span class="inline-code">tin[u]</span> as when DFS first discovers <span class="inline-code">u</span>, and <span class="inline-code">low[u]</span> as the earliest <span class="inline-code">tin</span> reachable from <span class="inline-code">u</span>'s subtree (using at most one back-edge).</p>
+                <div class="math-eq"><span>Bridge (remove edge u–v):  low[v] &gt; tin[u]   (v cannot even reach u!)</span></div>
+                <div class="math-eq"><span>Articulation Point (remove node u):  low[v] &gt;= tin[u]   (reaching u fails once u is gone!)</span></div>
+                <div class="math-eq math-eq--result"><span>Special case: DFS root is an AP iff it has ≥ 2 independent DFS children!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  Think of a triangle <span class="inline-code">0–1–2–0</span> rooted at <span class="inline-code">0</span>: child <span class="inline-code">1</span> reaches back to <span class="inline-code">0</span> so <span class="inline-code">low[1] = 0 = tin[0]</span>. Deleting edge <span class="inline-code">0–1</span> leaves the graph connected (not a bridge), and because <span class="inline-code">0</span> has only 1 DFS child it is not an AP either!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'questions' && entry.questions && (
+        <BookQuestionList
+          topicSlug={topic.slug}
+          sectionNum={entry.meta.num}
+          totalPages={totalPages}
+          heading={entry.logic ? `Practice · ${entry.logic.title}` : 'More Practice Questions'}
+          subtitle="Click any question to open Brute → Optimal C++ solutions, hints, and takeaways. GFG Practice link is preferred when available."
+          questions={entry.questions}
+        />
+      )}
+
+      {entry.kind === 'revise' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Revise in 30 Seconds
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {topic.workedExample.title}
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.workedExample.analogy}</p>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+            <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.input}</p>
+          </div>
+
+          <ol class="space-y-2.5 text-sm">
+            {topic.workedExample.steps.map((step, sIdx) => (
+              <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                  {sIdx + 1}
+                </span>
+                <span class="text-[var(--text)]">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Output</p>
+              <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.output}</p>
+            </div>
+            <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--hint)]">Key Takeaway</p>
+              <p class="mt-1 text-[var(--text)]">{topic.workedExample.whyItClicks}</p>
+            </div>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/revise`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>Open Dedicated Revision Page</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/questions`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>All {topic.questions.length} Questions</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </article>
+  ))}
+</InteractiveBook>
