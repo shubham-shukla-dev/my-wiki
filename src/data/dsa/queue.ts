@@ -5,10 +5,10 @@ export const queueTopic: DsaTopic = {
   name: 'Queue & Deque',
   shortName: 'Queue / Deque',
   phase: 2,
-  phaseLabel: 'Phase 2 · Core Data Structures',
+  phaseLabel: 'Phase 2 · Core Linear DS',
   days: '2 Days',
   targetProblems: 19,
-  order: 6,
+  order: 9,
   summary:
     'FIFO queues (array, circular buffer, linked list, two-stack amortized O(1)), circular deque, stream/window queues, Monotonic Deque (Sliding Window Max, negative-sum subarrays, DP speedup), and Multi-Source BFS.',
   heroTagline: 'Pop dominated elements from the back, expired indices from the front.',

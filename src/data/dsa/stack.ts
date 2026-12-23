@@ -662,10 +662,10 @@ export const stackTopic: DsaTopic = {
   name: 'Stack',
   shortName: 'Stack',
   phase: 2,
-  phaseLabel: 'Phase 2 · Core Data Structures',
+  phaseLabel: 'Phase 2 · Core Linear DS',
   days: '3 Days',
   targetProblems: 25,
-  order: 5,
+  order: 8,
   summary:
     'LIFO design (array, linked list, queue, O(1) Min Stack), bracket matching, expression parsing (Infix/Postfix/Calculator), Monotonic Stack (NGE, NSE, Stock Span), Histogram & Subarray Contributions, Celebrity Problem, and Trapping Rain Water.',
   heroTagline: 'Whenever you wait for the "next greater/smaller" element, think Monotonic Stack.',

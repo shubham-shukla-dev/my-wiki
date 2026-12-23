@@ -5,10 +5,10 @@ export const hashingTopic: DsaTopic = {
   name: 'HashMap & HashSet',
   shortName: 'Hashing',
   phase: 2,
-  phaseLabel: 'Phase 2 · Core Data Structures',
+  phaseLabel: 'Phase 2 · Core Linear DS',
   days: '2 Days',
   targetProblems: 16,
-  order: 8,
+  order: 6,
   summary:
     'Hash table internals (chaining, open addressing, load factor, rehashing), C++ unordered_map vs map, anti-hash custom_hash (splitmix64), streak roots, prefix sum/XOR/mod + HashMap combos, custom grouping keys, and 4Sum II meet-in-the-middle.',
   heroTagline: 'Whenever lookup dominates your runtime, ask: what key unlocks O(1)?',

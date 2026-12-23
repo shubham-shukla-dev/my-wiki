@@ -559,7 +559,7 @@ export const advancedDsTopic: DsaTopic = {
   phase: 8,
   phaseLabel: 'Phase 8 · Advanced Data Structures',
   days: '7–10 Days',
-  targetProblems: 55,
+  targetProblems: 14,
   order: 17,
   summary:
     'Prefix & Bitwise Tries, Disjoint Set Union (path compression + union by size), Fenwick Tree (BIT), Iterative Segment Trees, and Binary Lifting in C++.',

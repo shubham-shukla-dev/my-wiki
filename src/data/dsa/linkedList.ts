@@ -362,7 +362,7 @@ export const linkedListTopic: DsaTopic = {
   name: 'Linked List',
   shortName: 'Linked List',
   phase: 2,
-  phaseLabel: 'Phase 2 · Core Data Structures',
+  phaseLabel: 'Phase 2 · Core Linear DS',
   days: '3 Days',
   targetProblems: 21,
   order: 7,
