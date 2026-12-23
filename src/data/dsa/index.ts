@@ -9,13 +9,14 @@ import { hashingTopic } from './hashing';
 import { heapTopic } from './heap';
 import { binaryTreeTopic } from './binaryTree';
 import { bstTopic } from './bst';
+import { binarySearchTopic } from './binarySearch';
 import { roadmapTopics } from './roadmapTopics';
 import type { DsaTopic, DsaQuestion, LogicPage } from './types';
 
 export * from './types';
 export { DSA_PHASES, WEEKLY_ROUTINE, INTERVIEW_PATTERNS } from './phases';
 
-const ALL_TOPICS: DsaTopic[] = [complexityTopic, arraysTopic, stringsTopic, sortingTopic, stackTopic, queueTopic, linkedListTopic, hashingTopic, heapTopic, binaryTreeTopic, bstTopic, ...roadmapTopics].sort(
+const ALL_TOPICS: DsaTopic[] = [complexityTopic, arraysTopic, stringsTopic, sortingTopic, stackTopic, queueTopic, linkedListTopic, hashingTopic, heapTopic, binaryTreeTopic, bstTopic, binarySearchTopic, ...roadmapTopics].sort(
   (a, b) => a.order - b.order
 );
 
