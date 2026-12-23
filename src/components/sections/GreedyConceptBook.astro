@@ -1,0 +1,425 @@
+---
+import type { DsaTopic, DsaQuestion, LogicPage } from '../../data/dsa/types';
+import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
+import BookSubtopicContent from '../ui/BookSubtopicContent.astro';
+import BookQuestionList from '../ui/BookQuestionList.astro';
+import ConceptMapFlow from '../visuals/ConceptMapFlow.astro';
+
+interface Props {
+  topic: DsaTopic;
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const getLogic = (slug: string): LogicPage =>
+  topic.logics.find((l) => l.slug === slug)!;
+
+const usedQ = new Set<string>();
+const takeQs = (slug: string): DsaQuestion[] => {
+  const logic = topic.logics.find((l) => l.slug === slug);
+  const res = topic.questions.filter(
+    (q) => !usedQ.has(q.id) && (q.logicSlug === slug || logic?.relatedQuestionIds?.includes(q.id))
+  );
+  res.forEach((q) => usedQ.add(q.id));
+  return res;
+};
+
+const orderedSlugs: { slug: string; title: string; proofId?: string; proofTitle?: string }[] = [
+  {
+    slug: 'greedy-basics',
+    title: 'Greedy Basics & Exchange Proofs',
+    proofId: 'exchange-fail',
+    proofTitle: 'Exchange Proof & When Greedy Fails',
+  },
+  {
+    slug: 'interval-scheduling',
+    title: 'Interval Scheduling & Sweep Lines',
+    proofId: 'end-time-proof',
+    proofTitle: 'Why End Time Beats Start Time & Duration',
+  },
+  {
+    slug: 'jobs-and-deadlines',
+    title: 'Job Deadlines, Scheduler & Candy',
+  },
+  {
+    slug: 'jump-and-reach',
+    title: 'Jump Games, Gas Station & Ranges',
+    proofId: 'gas-proof',
+    proofTitle: 'Gas Station Prefix-Reset Proof',
+  },
+  {
+    slug: 'greedy-heap-and-huffman',
+    title: 'Min-Heap Greedy & Huffman Coding',
+    proofId: 'huffman-proof',
+    proofTitle: 'Why Huffman Always Merges Two Lightest',
+  },
+  {
+    slug: 'greedy-matching-and-two-pointer',
+    title: 'Pairing, Partition Labels & Digit Stack',
+  },
+];
+
+interface Entry {
+  meta: BookChapterMeta;
+  kind: 'intro' | 'map' | 'logic' | 'proof' | 'questions' | 'revise';
+  logic?: LogicPage;
+  questions?: DsaQuestion[];
+  proofId?: string;
+}
+
+const entries: Entry[] = [
+  { kind: 'intro', meta: { num: '1', title: 'Introduction & Greedy Picker', slug: 'intro', meta: '1 min', isSection: true } },
+  { kind: 'map', meta: { num: '2', title: 'Concept Map (Learning Path)', slug: 'concept-map', meta: 'map', isSection: true } },
+];
+
+let secNum = 3;
+for (const item of orderedSlugs) {
+  const logic = getLogic(item.slug);
+  const qs = takeQs(item.slug);
+  let sub = 1;
+
+  entries.push({
+    kind: 'logic',
+    logic,
+    meta: { num: String(secNum), title: item.title, slug: item.slug, meta: 'concept', isSection: true },
+  });
+
+  if (item.proofId) {
+    entries.push({
+      kind: 'proof',
+      proofId: item.proofId,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: item.proofTitle ?? 'Math Proof',
+        slug: `proof-${item.proofId}`,
+        meta: 'math',
+        indent: true,
+      },
+    });
+  }
+
+  if (qs.length > 0) {
+    entries.push({
+      kind: 'questions',
+      logic,
+      questions: qs,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: `Questions · ${item.title} (${qs.length})`,
+        slug: `q-${item.slug}`,
+        meta: 'practice',
+        indent: true,
+      },
+    });
+  }
+  secNum++;
+}
+
+const leftover = topic.questions.filter((q) => !usedQ.has(q.id));
+if (leftover.length > 0) {
+  entries.push({
+    kind: 'questions',
+    questions: leftover,
+    meta: { num: String(secNum++), title: `More Practice Questions (${leftover.length})`, slug: 'q-more', meta: 'practice', isSection: true },
+  });
+}
+
+const reviseNum = String(secNum);
+entries.push({
+  kind: 'revise',
+  meta: { num: reviseNum, title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
+});
+
+const chapters = entries.map((e) => e.meta);
+const totalPages = chapters.length;
+---
+
+<InteractiveBook
+  id="topic-greedy"
+  sectionId="reading-guide"
+  eyebrow={`Interactive Book · ${totalPages} Pages · Beginner to Advanced`}
+  title={topic.name}
+  chapters={chapters}
+>
+  {entries.map((entry, idx) => (
+    <article class="kindle-page" data-book-page={String(idx)} hidden={idx !== 0}>
+      {entry.kind === 'intro' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            1 · Complete Greedy Guide
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            Intervals, Resets, Deadlines, Huffman &amp; Two-Pointer Pairing
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.summary}</p>
+
+          <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+            <table class="w-full min-w-[540px] border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th class="px-3.5 py-2.5 font-semibold">Problem Goal</th>
+                  <th class="px-3 py-2.5 font-semibold">Greedy Rule</th>
+                  <th class="px-3 py-2.5 font-semibold">Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Max non-overlapping</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Sort by <strong>end</strong> time ASC</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(n log n)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Merge overlapping</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Sort by <strong>start</strong> time ASC</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(n log n)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Fractional Knapsack</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Sort by <strong>val / wt</strong> DESC</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(n log n)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Jump / Gas Station</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Track horizon / reset doomed prefix</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(n)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Huffman / Min Ropes</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Min-heap: merge lightest two</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(n log n)</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Remove K Digits</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Monotonic stack: drop first peak</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(n)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Core Rules You Will Master</p>
+            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+              {topic.coreIdeas.map((idea) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{idea}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <button
+                type="button"
+                data-book-goto="concept-map"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>2 · See Concept Map</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-book-goto="revise-preview"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>{reviseNum} · Worked Example</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {entry.kind === 'map' && (
+        <div class="mx-auto max-w-4xl space-y-4">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            2 · Learning Path
+          </p>
+          <ConceptMapFlow
+            title={topic.name}
+            topicSlug={topic.slug}
+            overview={topic.conceptMap.overview}
+            nodes={topic.conceptMap.nodes}
+            edges={topic.conceptMap.edges}
+            inBook={true}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'logic' && entry.logic && (
+        <BookSubtopicContent
+          topicSlug={topic.slug}
+          logic={entry.logic}
+          sectionNum={entry.meta.num}
+          idPrefix="grd-book"
+        />
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'exchange-fail' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Proof Check
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Exchange Proof &amp; Why Greedy Fails on <span class="inline-code">[1, 3, 4]</span> Coins
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Check → Greedy Works vs Greedy Fails</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p><strong>Classic Counter-Example:</strong> Coins <span class="inline-code">[1, 3, 4]</span>, target <span class="inline-code">6</span>.</p>
+                <div class="math-eq"><span>Greedy (pick largest):  4 + 1 + 1  =  3 coins (WRONG!)</span></div>
+                <div class="math-eq math-eq--result"><span>Optimal (DP):  3 + 3  =  2 coins!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  To trust a greedy rule, run the <strong>Exchange Test</strong>: take any optimal solution that did NOT pick the greedy choice first, swap in the greedy choice, and prove the answer stays valid and at least as good. If one tiny counter-example breaks it, switch to DP!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'end-time-proof' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Exchange Argument
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why Sorting by End Time Beats Start Time &amp; Duration
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Counter-Examples &amp; Swap Proof</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <div class="math-eq"><span>Start time fails:  [0..10], [1..2], [3..4]  → picking [0..10] gives 1 instead of 2!</span></div>
+                <div class="math-eq"><span>Shortest fails:    [0..5], [4..6], [5..10]  → picking [4..6] gives 1 instead of 2!</span></div>
+                <div class="math-eq math-eq--result"><span>End time wins: replace opt[0] with earliest-ending g[0] → g[0].end ≤ opt[0].end, so zero new overlaps!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'gas-proof' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Prefix Elimination
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Gas Station Prefix-Reset Proof
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Proof → Why Skipping [start .. i] Is 100% Safe</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Suppose starting at <span class="inline-code">start</span> we stayed <span class="inline-code">&gt;= 0</span> through every middle station <span class="inline-code">m ∈ (start, i]</span>, and first hit <span class="inline-code">tank &lt; 0</span> at <span class="inline-code">i</span>.</p>
+                <div class="math-eq"><span>Starting fresh at m begins with tank = 0, which is ≤ whatever surplus (&gt;= 0) we carried from start!</span></div>
+                <div class="math-eq math-eq--result"><span>So every m ∈ [start..i] ALSO fails by station i → jump straight to i + 1!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'huffman-proof' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Tree Optimality
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why Huffman Always Merges the Two Lightest Nodes
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Proof → Deepest Sibling Swap</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Every symbol's total cost equals <span class="inline-code">freq × depth</span>. In an optimal binary tree, suppose a heavier symbol <span class="inline-code">h</span> sits deeper than a lighter symbol <span class="inline-code">l</span> (<span class="inline-code">freq[h] &gt; freq[l]</span>, <span class="inline-code">depth[h] &gt; depth[l]</span>).</p>
+                <div class="math-eq"><span>Swap change  =  (freq[h] − freq[l]) × (depth[l] − depth[h])  &lt;  0!</span></div>
+                <div class="math-eq math-eq--result"><span>Putting the two smallest frequencies deepest strictly lowers total cost!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'questions' && entry.questions && (
+        <BookQuestionList
+          topicSlug={topic.slug}
+          sectionNum={entry.meta.num}
+          totalPages={totalPages}
+          heading={entry.logic ? `Practice · ${entry.logic.title}` : 'More Practice Questions'}
+          subtitle="Click any question to open Brute → Optimal C++ solutions, hints, and takeaways. GFG Practice link is preferred when available."
+          questions={entry.questions}
+        />
+      )}
+
+      {entry.kind === 'revise' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Revise in 30 Seconds
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {topic.workedExample.title}
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.workedExample.analogy}</p>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+            <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.input}</p>
+          </div>
+
+          <ol class="space-y-2.5 text-sm">
+            {topic.workedExample.steps.map((step, sIdx) => (
+              <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                  {sIdx + 1}
+                </span>
+                <span class="text-[var(--text)]">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Output</p>
+              <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.output}</p>
+            </div>
+            <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--hint)]">Key Takeaway</p>
+              <p class="mt-1 text-[var(--text)]">{topic.workedExample.whyItClicks}</p>
+            </div>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/revise`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>Open Dedicated Revision Page</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/questions`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>All {topic.questions.length} Questions</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </article>
+  ))}
+</InteractiveBook>
