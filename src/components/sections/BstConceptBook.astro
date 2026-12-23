@@ -1,0 +1,389 @@
+---
+import type { DsaTopic, DsaQuestion, LogicPage } from '../../data/dsa/types';
+import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
+import BookSubtopicContent from '../ui/BookSubtopicContent.astro';
+import BookQuestionList from '../ui/BookQuestionList.astro';
+import ConceptMapFlow from '../visuals/ConceptMapFlow.astro';
+
+interface Props {
+  topic: DsaTopic;
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const getLogic = (slug: string): LogicPage =>
+  topic.logics.find((l) => l.slug === slug)!;
+
+const usedQ = new Set<string>();
+const takeQs = (slug: string): DsaQuestion[] => {
+  const logic = topic.logics.find((l) => l.slug === slug);
+  const res = topic.questions.filter(
+    (q) => !usedQ.has(q.id) && (q.logicSlug === slug || logic?.relatedQuestionIds?.includes(q.id))
+  );
+  res.forEach((q) => usedQ.add(q.id));
+  return res;
+};
+
+const orderedSlugs: { slug: string; title: string; proofId?: string; proofTitle?: string }[] = [
+  {
+    slug: 'bst-basics',
+    title: 'Search, Insert, Delete & Ceil/Floor',
+    proofId: 'delete-3-cases',
+    proofTitle: '3-Case Deletion & Inorder Successor Proof',
+  },
+  {
+    slug: 'bst-invariant',
+    title: 'Range Bounds (lo, hi), LCA & Building',
+    proofId: 'why-bounds',
+    proofTitle: 'Why Parent-Child Checks Fail BST Validation',
+  },
+  {
+    slug: 'bst-inorder',
+    title: 'Sorted Inorder, Kth Smallest & Recovery',
+    proofId: 'recover-dips',
+    proofTitle: '1 Inversion vs 2 Inversions (Recover BST)',
+  },
+  {
+    slug: 'bst-iterators',
+    title: 'Lazy BST Iterators (O(h) Space)',
+  },
+  {
+    slug: 'bst-bottom-up',
+    title: 'Bottom-Up Summary (Largest BST)',
+  },
+];
+
+interface Entry {
+  meta: BookChapterMeta;
+  kind: 'intro' | 'map' | 'logic' | 'proof' | 'questions' | 'revise';
+  logic?: LogicPage;
+  questions?: DsaQuestion[];
+  proofId?: string;
+}
+
+const entries: Entry[] = [
+  { kind: 'intro', meta: { num: '1', title: 'Introduction & BST Complexity Table', slug: 'intro', meta: '1 min', isSection: true } },
+  { kind: 'map', meta: { num: '2', title: 'Concept Map (Learning Path)', slug: 'concept-map', meta: 'map', isSection: true } },
+];
+
+let secNum = 3;
+for (const item of orderedSlugs) {
+  const logic = getLogic(item.slug);
+  const qs = takeQs(item.slug);
+  let sub = 1;
+
+  entries.push({
+    kind: 'logic',
+    logic,
+    meta: { num: String(secNum), title: item.title, slug: item.slug, meta: 'concept', isSection: true },
+  });
+
+  if (item.proofId) {
+    entries.push({
+      kind: 'proof',
+      proofId: item.proofId,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: item.proofTitle ?? 'Math Proof',
+        slug: `proof-${item.proofId}`,
+        meta: 'math',
+        indent: true,
+      },
+    });
+  }
+
+  if (qs.length > 0) {
+    entries.push({
+      kind: 'questions',
+      logic,
+      questions: qs,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: `Questions · ${item.title} (${qs.length})`,
+        slug: `q-${item.slug}`,
+        meta: 'practice',
+        indent: true,
+      },
+    });
+  }
+  secNum++;
+}
+
+const leftover = topic.questions.filter((q) => !usedQ.has(q.id));
+if (leftover.length > 0) {
+  entries.push({
+    kind: 'questions',
+    questions: leftover,
+    meta: { num: String(secNum++), title: `More Practice Questions (${leftover.length})`, slug: 'q-more', meta: 'practice', isSection: true },
+  });
+}
+
+const reviseNum = String(secNum);
+entries.push({
+  kind: 'revise',
+  meta: { num: reviseNum, title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
+});
+
+const chapters = entries.map((e) => e.meta);
+const totalPages = chapters.length;
+---
+
+<InteractiveBook
+  id="topic-bst"
+  sectionId="reading-guide"
+  eyebrow={`Interactive Book · ${totalPages} Pages · Beginner to Advanced`}
+  title={topic.name}
+  chapters={chapters}
+>
+  {entries.map((entry, idx) => (
+    <article class="kindle-page" data-book-page={String(idx)} hidden={idx !== 0}>
+      {entry.kind === 'intro' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            1 · Complete BST Guide
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            Binary Search Tree — Ordering, Inorder &amp; Recovery
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.summary}</p>
+
+          <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+            <table class="w-full min-w-[480px] border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th class="px-3.5 py-2.5 font-semibold">Operation</th>
+                  <th class="px-3 py-2.5 font-semibold">Balanced BST</th>
+                  <th class="px-3.5 py-2.5 font-semibold">Skewed BST (Worst)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Search / Insert / Delete</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(log n)</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--text-muted)]">O(n)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Ceil / Floor / Pred / Succ / LCA</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(log n)</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--text-muted)]">O(n)</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Validate / Recover / Largest BST</td>
+                  <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(n)</td>
+                  <td class="px-3.5 py-2 font-mono text-[var(--text-muted)]">O(n)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Core Patterns You Will Master</p>
+            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+              {topic.coreIdeas.map((idea) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{idea}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <button
+                type="button"
+                data-book-goto="concept-map"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>2 · See Concept Map</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-book-goto="revise-preview"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>{reviseNum} · Worked Example</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {entry.kind === 'map' && (
+        <div class="mx-auto max-w-4xl space-y-4">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            2 · Learning Path
+          </p>
+          <ConceptMapFlow
+            title={topic.name}
+            topicSlug={topic.slug}
+            overview={topic.conceptMap.overview}
+            nodes={topic.conceptMap.nodes}
+            edges={topic.conceptMap.edges}
+            inBook={true}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'logic' && entry.logic && (
+        <BookSubtopicContent
+          topicSlug={topic.slug}
+          logic={entry.logic}
+          sectionNum={entry.meta.num}
+          idPrefix="bst-book"
+        />
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'delete-3-cases' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Deletion Cases
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            3-Case Deletion &amp; Inorder Successor Proof
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Cases → Why Successor Preserves BST Order</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <ul class="space-y-1.5 text-xs text-[var(--text)]">
+                  <li><strong>Case 1 (Leaf):</strong> Simply delete and return <span class="inline-code">nullptr</span>.</li>
+                  <li><strong>Case 2 (1 Child):</strong> Replace node directly with its single child.</li>
+                  <li><strong>Case 3 (2 Children):</strong> Copy the smallest value from the right subtree (<strong>inorder successor</strong>) into <span class="inline-code">node-&gt;val</span>, then delete that successor from the right subtree!</li>
+                </ul>
+                <div class="math-eq math-eq--result"><span>max(left) &lt; succ &lt; min(rest of right)  ⇒  BST stays 100% valid!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  Because the successor has <strong>no left child</strong>, deleting it is guaranteed to fall into Case 1 or Case 2!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'why-bounds' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Validation Proof
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why Parent-Child Checks Fail BST Validation
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Counterexample → [5, 1, 4, null, null, 3, 6]</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Look at node <strong>3</strong> sitting as the left child of <strong>4</strong> under root <strong>5</strong>'s right side:</p>
+                <div class="math-eq"><span>Local check: 3 &lt; 4 &lt; 6 ✓ (looks fine!)</span></div>
+                <div class="math-eq math-eq--result"><span>Global check: 3 &gt; 5? FALSE! Violates ancestor root 5!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  Always start with <span class="inline-code">(LLONG_MIN, LLONG_MAX)</span> and narrow to <span class="inline-code">(lo, val)</span> on left and <span class="inline-code">(val, hi)</span> on right!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'recover-dips' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Recovery Proof
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            1 Inversion vs 2 Inversions (Recover BST)
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Examples → Both Swap Patterns</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Start with sorted inorder <span class="inline-code">[1, 2, 3, 4, 5]</span>:</p>
+                <div class="math-eq"><span>Distant swap (2 ↔ 5): [1, <strong>5, 3</strong>, <strong>4, 2</strong>] → 2 dips! Swap (first=5, last=2).</span></div>
+                <div class="math-eq math-eq--result"><span>Adjacent swap (2 ↔ 3): [1, <strong>3, 2</strong>, 4, 5] → 1 dip! Swap (first=3, mid=2).</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'questions' && entry.questions && (
+        <BookQuestionList
+          topicSlug={topic.slug}
+          sectionNum={entry.meta.num}
+          totalPages={totalPages}
+          heading={entry.logic ? `Practice · ${entry.logic.title}` : 'More Practice Questions'}
+          subtitle="Click any question to open Brute → Optimal C++ solutions, hints, and takeaways. GFG Practice link is preferred when available."
+          questions={entry.questions}
+        />
+      )}
+
+      {entry.kind === 'revise' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Revise in 30 Seconds
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {topic.workedExample.title}
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.workedExample.analogy}</p>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+            <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.input}</p>
+          </div>
+
+          <ol class="space-y-2.5 text-sm">
+            {topic.workedExample.steps.map((step, sIdx) => (
+              <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                  {sIdx + 1}
+                </span>
+                <span class="text-[var(--text)]">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Output</p>
+              <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.output}</p>
+            </div>
+            <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--hint)]">Key Takeaway</p>
+              <p class="mt-1 text-[var(--text)]">{topic.workedExample.whyItClicks}</p>
+            </div>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/revise`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>Open Dedicated Revision Page</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/questions`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>All {topic.questions.length} Questions</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </article>
+  ))}
+</InteractiveBook>
