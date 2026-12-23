@@ -1,0 +1,499 @@
+---
+import type { DsaTopic, DsaQuestion, LogicPage } from '../../data/dsa/types';
+import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
+import BookSubtopicContent from '../ui/BookSubtopicContent.astro';
+import BookQuestionList from '../ui/BookQuestionList.astro';
+import ConceptMapFlow from '../visuals/ConceptMapFlow.astro';
+
+interface Props {
+  topic: DsaTopic;
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const getLogic = (slug: string): LogicPage =>
+  topic.logics.find((l) => l.slug === slug)!;
+
+const usedQ = new Set<string>();
+const takeQs = (slug: string): DsaQuestion[] => {
+  const logic = topic.logics.find((l) => l.slug === slug);
+  const res = topic.questions.filter(
+    (q) => !usedQ.has(q.id) && (q.logicSlug === slug || logic?.relatedQuestionIds?.includes(q.id))
+  );
+  res.forEach((q) => usedQ.add(q.id));
+  return res;
+};
+
+const orderedSlugs: { slug: string; title: string; proofId?: string; proofTitle?: string }[] = [
+  {
+    slug: 'dp-basics',
+    title: '1D DP Ladder (Recursion → Space Opt)',
+    proofId: 'overlap-proof',
+    proofTitle: 'Why Caching Drops O(2ⁿ) to O(n)',
+  },
+  {
+    slug: 'grid-dp',
+    title: '2D Grid, Paths & Triangle DP',
+    proofId: 'rolling-row',
+    proofTitle: 'Rolling Row Compression Proof',
+  },
+  {
+    slug: 'knapsack-dp',
+    title: '0/1 Knapsack & Subset Partition',
+    proofId: 'loop-dir',
+    proofTitle: 'Backward (0/1) vs Forward (Unbounded) Loop',
+  },
+  {
+    slug: 'unbounded-knapsack',
+    title: 'Unbounded Knapsack, Coins & Rods',
+  },
+  {
+    slug: 'string-dp',
+    title: 'String DP (LCS, LPS, Edit Distance)',
+    proofId: 'lcs-padding',
+    proofTitle: '1-Indexed Padding & LCS Reconstruct',
+  },
+  {
+    slug: 'lis-dp',
+    title: 'Longest Increasing Subsequence (LIS)',
+    proofId: 'patience-tails',
+    proofTitle: 'Why Patience Sorting Tails Stay Exact',
+  },
+  {
+    slug: 'stock-dp',
+    title: 'Stock Buy & Sell State Machines',
+  },
+  {
+    slug: 'interval-and-tree-dp',
+    title: 'Interval DP (MCM, Balloons) & Tree DP',
+    proofId: 'last-balloon',
+    proofTitle: 'Gap Order & Last-Action Trick',
+  },
+];
+
+interface Entry {
+  meta: BookChapterMeta;
+  kind: 'intro' | 'map' | 'logic' | 'proof' | 'questions' | 'revise';
+  logic?: LogicPage;
+  questions?: DsaQuestion[];
+  proofId?: string;
+}
+
+const entries: Entry[] = [
+  { kind: 'intro', meta: { num: '1', title: 'Introduction & DP Family Picker', slug: 'intro', meta: '1 min', isSection: true } },
+  { kind: 'map', meta: { num: '2', title: 'Concept Map (Learning Path)', slug: 'concept-map', meta: 'map', isSection: true } },
+];
+
+let secNum = 3;
+for (const item of orderedSlugs) {
+  const logic = getLogic(item.slug);
+  const qs = takeQs(item.slug);
+  let sub = 1;
+
+  entries.push({
+    kind: 'logic',
+    logic,
+    meta: { num: String(secNum), title: item.title, slug: item.slug, meta: 'concept', isSection: true },
+  });
+
+  if (item.proofId) {
+    entries.push({
+      kind: 'proof',
+      proofId: item.proofId,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: item.proofTitle ?? 'Math Proof',
+        slug: `proof-${item.proofId}`,
+        meta: 'math',
+        indent: true,
+      },
+    });
+  }
+
+  if (qs.length > 0) {
+    entries.push({
+      kind: 'questions',
+      logic,
+      questions: qs,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: `Questions · ${item.title} (${qs.length})`,
+        slug: `q-${item.slug}`,
+        meta: 'practice',
+        indent: true,
+      },
+    });
+  }
+  secNum++;
+}
+
+const leftover = topic.questions.filter((q) => !usedQ.has(q.id));
+if (leftover.length > 0) {
+  entries.push({
+    kind: 'questions',
+    questions: leftover,
+    meta: { num: String(secNum++), title: `More Practice Questions (${leftover.length})`, slug: 'q-more', meta: 'practice', isSection: true },
+  });
+}
+
+const reviseNum = String(secNum);
+entries.push({
+  kind: 'revise',
+  meta: { num: reviseNum, title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
+});
+
+const chapters = entries.map((e) => e.meta);
+const totalPages = chapters.length;
+---
+
+<InteractiveBook
+  id="topic-dp"
+  sectionId="reading-guide"
+  eyebrow={`Interactive Book · ${totalPages} Pages · Beginner to Advanced`}
+  title={topic.name}
+  chapters={chapters}
+>
+  {entries.map((entry, idx) => (
+    <article class="kindle-page" data-book-page={String(idx)} hidden={idx !== 0}>
+      {entry.kind === 'intro' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            1 · Complete Dynamic Programming Guide
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            1D, Grids, Knapsack, Strings, LIS, Stocks, Interval &amp; Tree DP
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.summary}</p>
+
+          <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+            <table class="w-full min-w-[560px] border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th class="px-3.5 py-2.5 font-semibold">DP Family</th>
+                  <th class="px-3 py-2.5 font-semibold">Cue in Problem</th>
+                  <th class="px-3 py-2.5 font-semibold">Typical Space</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">1D Rolling DP</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Step 1/2, skip adjacent, circular street</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(1)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Grid / Triangle DP</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Move right/down, count or min path cost</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(n)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">0/1 Knapsack</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Pick once, target sum / equal partition</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(W) backward</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Unbounded Knapsack</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Reuse freely: coins, rod cutting</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(A) forward</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">2-String DP</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">LCS, palindrome subseq, edit distance</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(m) / O(nm)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">LIS / Bitonic</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Increasing order, nesting envelopes</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(n log n)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Stock State Machine</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Hold/sold/rest, cap of 2 or k trades</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(1) / O(k)</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Interval &amp; Tree DP</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Split k in [l..r], MCM, Burst Balloons, Rob III</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(n²) / O(h)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Core Rules You Will Master</p>
+            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+              {topic.coreIdeas.map((idea) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{idea}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <button
+                type="button"
+                data-book-goto="concept-map"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>2 · See Concept Map</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-book-goto="revise-preview"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>{reviseNum} · Worked Example</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {entry.kind === 'map' && (
+        <div class="mx-auto max-w-4xl space-y-4">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            2 · Learning Path
+          </p>
+          <ConceptMapFlow
+            title={topic.name}
+            topicSlug={topic.slug}
+            overview={topic.conceptMap.overview}
+            nodes={topic.conceptMap.nodes}
+            edges={topic.conceptMap.edges}
+            inBook={true}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'logic' && entry.logic && (
+        <BookSubtopicContent
+          topicSlug={topic.slug}
+          logic={entry.logic}
+          sectionNum={entry.meta.num}
+          idPrefix="dp-book"
+        />
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'overlap-proof' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Why DP Works
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why Caching Drops <span class="inline-code">O(2ⁿ)</span> to <span class="inline-code">O(n)</span>
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Proof → Counting Unique States vs Repeated Calls</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Naive <span class="inline-code">fib(n) = fib(n−1) + fib(n−2)</span> branches twice per call — recomputing <span class="inline-code">fib(2)</span> millions of times!</p>
+                <div class="math-eq"><span>Brute calls:  ≈ 2<span class="math-exp">n</span>   (for n = 40 → &gt; 10<span class="math-exp">8</span> calls)</span></div>
+                <div class="math-eq math-eq--result"><span>DP time  =  (Unique States) × (Work per State)  =  n × O(1)  =  O(n)!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  The 4-step ladder always works: <strong>Recursion</strong> (correctness) → <strong>Memoization</strong> (cache states) → <strong>Tabulation</strong> (remove recursion stack) → <strong>Space Optimization</strong> (keep only needed prior row/vars).
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'rolling-row' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Memory Trick
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Rolling Row Compression (<span class="inline-code">O(m·n)</span> → <span class="inline-code">O(n)</span>)
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Invariant → Why In-Place Left-to-Right Never Corrupts Values</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>At cell <span class="inline-code">(r, c)</span>, you only read two neighbors: <span class="inline-code">up = (r−1, c)</span> and <span class="inline-code">left = (r, c−1)</span>.</p>
+                <div class="math-eq"><span>Before updating dp[c]:   dp[c] STILL holds row r−1 (up)!</span></div>
+                <div class="math-eq"><span>When reading dp[c−1]:   dp[c−1] ALREADY holds row r (left)!</span></div>
+                <div class="math-eq math-eq--result"><span>dp[c] = dp[c] + dp[c−1]   →   exact 2D result in ONE 1D row!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'loop-dir' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Most Common DP Bug
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Backward Loop (0/1) vs Forward Loop (Unbounded)
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Trace → Same Item Wt = 2, Capacity = 4</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Suppose item 1 has <span class="inline-code">wt = 2</span> and only <span class="inline-code">dp[0] = true</span> before processing it:</p>
+                <div class="math-eq"><span>Forward (w = 2 → 4):  dp[2] turns true  →  then dp[4] reads dp[2]  ⇒  item used TWICE! (Unbounded)</span></div>
+                <div class="math-eq math-eq--result"><span>Backward (w = 4 → 2):  dp[4] reads OLD dp[2] (false)  →  then dp[2] turns true  ⇒  used ONCE! (0/1)</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  One reversed loop (<span class="inline-code">for (w = W; w &gt;= wt; w--)</span> vs <span class="inline-code">for (w = wt; w &lt;= W; w++)</span>) changes the entire problem type!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'lcs-padding' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · String DP Pattern
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            1-Indexed Padding &amp; Reconstructing the LCS String
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Walkthrough → Backtracking Through the Table</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Store table size <span class="inline-code">(n+1) × (m+1)</span> where <span class="inline-code">dp[i][j]</span> means prefixes <span class="inline-code">a[0..i−1]</span> and <span class="inline-code">b[0..j−1]</span>. Row 0 and Col 0 automatically represent empty strings (value 0).</p>
+                <div class="math-eq"><span>Start at (n, m):  if a[i−1] == b[j−1] → push char &amp; move (i−1, j−1)</span></div>
+                <div class="math-eq math-eq--result"><span>Else step to whichever of dp[i−1][j] or dp[i][j−1] is larger, then reverse!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'patience-tails' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · O(n log n) LIS Proof
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why Patience Sorting <span class="inline-code">tails[]</span> Keeps Exact Length
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Proof → Replacing a Tail Only Helps Future Elements</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Invariant: <span class="inline-code">tails[k]</span> always holds the <strong>smallest possible ending value</strong> of any strictly increasing subsequence of length <span class="inline-code">k + 1</span> seen so far.</p>
+                <div class="math-eq"><span>Since tails is strictly sorted, lower_bound(x) finds the first tail &gt;= x in O(log n).</span></div>
+                <div class="math-eq math-eq--result"><span>Replacing that tail with x lowers its ending value without losing length k + 1!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  Warning: <span class="inline-code">tails.size()</span> is always exact, but <span class="inline-code">tails</span> itself may mix earlier and later elements — e.g., on <span class="inline-code">[2, 5, 1]</span>, <span class="inline-code">tails</span> becomes <span class="inline-code">[1, 5]</span> (length 2 is right, even though <span class="inline-code">[1, 5]</span> is not in input order!).
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'last-balloon' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Interval DP Trick
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Gap-Order Tabulation &amp; the "Last Action" Trick
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Why → Why "Burst First" Fails &amp; "Burst Last" Works</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>If you choose balloon <span class="inline-code">k</span> to burst <strong>first</strong>, the left side and right side suddenly become adjacent — breaking subproblem independence!</p>
+                <div class="math-eq"><span>Choose k to burst LAST inside open interval (l, r):</span></div>
+                <div class="math-eq math-eq--result"><span>All balloons in (l, k) and (k, r) are already gone → k&apos;s neighbors MUST be a[l] and a[r]!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  Always fill by increasing length <span class="inline-code">len = 2 .. n + 1</span> so <span class="inline-code">dp[l][k]</span> and <span class="inline-code">dp[k][r]</span> are already solved!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'questions' && entry.questions && (
+        <BookQuestionList
+          topicSlug={topic.slug}
+          sectionNum={entry.meta.num}
+          totalPages={totalPages}
+          heading={entry.logic ? `Practice · ${entry.logic.title}` : 'More Practice Questions'}
+          subtitle="Click any question to open Brute → Optimal C++ solutions, hints, and takeaways. GFG Practice link is preferred when available."
+          questions={entry.questions}
+        />
+      )}
+
+      {entry.kind === 'revise' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Revise in 30 Seconds
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {topic.workedExample.title}
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.workedExample.analogy}</p>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+            <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.input}</p>
+          </div>
+
+          <ol class="space-y-2.5 text-sm">
+            {topic.workedExample.steps.map((step, sIdx) => (
+              <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                  {sIdx + 1}
+                </span>
+                <span class="text-[var(--text)]">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Output</p>
+              <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.output}</p>
+            </div>
+            <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--hint)]">Key Takeaway</p>
+              <p class="mt-1 text-[var(--text)]">{topic.workedExample.whyItClicks}</p>
+            </div>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/revise`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>Open Dedicated Revision Page</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/questions`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>All {topic.questions.length} Questions</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </article>
+  ))}
+</InteractiveBook>

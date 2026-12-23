@@ -15,6 +15,7 @@ import BstConceptBook from '../../../components/sections/BstConceptBook.astro';
 import BinarySearchConceptBook from '../../../components/sections/BinarySearchConceptBook.astro';
 import GraphsConceptBook from '../../../components/sections/GraphsConceptBook.astro';
 import BacktrackingConceptBook from '../../../components/sections/BacktrackingConceptBook.astro';
+import DpConceptBook from '../../../components/sections/DpConceptBook.astro';
 import TopicConceptBook from '../../../components/sections/TopicConceptBook.astro';
 import QuestionCard from '../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../data/dsa';
@@ -41,6 +42,7 @@ const isBst = topic.slug === 'binary-search-tree';
 const isBinarySearch = topic.slug === 'binary-search';
 const isGraphs = topic.slug === 'graphs';
 const isBacktracking = topic.slug === 'recursion-and-backtracking';
+const isDp = topic.slug === 'dynamic-programming';
 const usedQIds = new Set<string>();
 let logicQuestionPages = 0;
 topic.logics.forEach((l) => {
@@ -65,7 +67,9 @@ const totalBookPages = isComplexity
           ? 3 + topic.logics.length + logicQuestionPages + 2 + (hasExtraQs ? 1 : 0)
           : isGraphs || isBacktracking
             ? 3 + topic.logics.length + logicQuestionPages + 5 + (hasExtraQs ? 1 : 0)
-            : 3 + topic.logics.length + logicQuestionPages + (hasExtraQs ? 1 : 0);
+            : isDp
+              ? 3 + topic.logics.length + logicQuestionPages + 6 + (hasExtraQs ? 1 : 0)
+              : 3 + topic.logics.length + logicQuestionPages + (hasExtraQs ? 1 : 0);
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -181,6 +185,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <GraphsConceptBook topic={topic} />
     ) : isBacktracking ? (
       <BacktrackingConceptBook topic={topic} />
+    ) : isDp ? (
+      <DpConceptBook topic={topic} />
     ) : (
       <TopicConceptBook topic={topic} />
     )}
