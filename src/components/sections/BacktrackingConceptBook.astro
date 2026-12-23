@@ -1,0 +1,457 @@
+---
+import type { DsaTopic, DsaQuestion, LogicPage } from '../../data/dsa/types';
+import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
+import BookSubtopicContent from '../ui/BookSubtopicContent.astro';
+import BookQuestionList from '../ui/BookQuestionList.astro';
+import ConceptMapFlow from '../visuals/ConceptMapFlow.astro';
+
+interface Props {
+  topic: DsaTopic;
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const getLogic = (slug: string): LogicPage =>
+  topic.logics.find((l) => l.slug === slug)!;
+
+const usedQ = new Set<string>();
+const takeQs = (slug: string): DsaQuestion[] => {
+  const logic = topic.logics.find((l) => l.slug === slug);
+  const res = topic.questions.filter(
+    (q) => !usedQ.has(q.id) && (q.logicSlug === slug || logic?.relatedQuestionIds?.includes(q.id))
+  );
+  res.forEach((q) => usedQ.add(q.id));
+  return res;
+};
+
+const orderedSlugs: { slug: string; title: string; proofId?: string; proofTitle?: string }[] = [
+  {
+    slug: 'recursion-fundamentals',
+    title: 'Recursion Fundamentals & Call Stack',
+    proofId: 'stack-tree',
+    proofTitle: 'Call Stack Depth vs Total Tree Work',
+  },
+  {
+    slug: 'decision-tree-backtracking',
+    title: 'Subsets & Pick / Not-Pick Trees',
+    proofId: 'pick-vs-loop',
+    proofTitle: 'Pick/Not-Pick vs Loop Backtracking',
+  },
+  {
+    slug: 'combinations-and-sum',
+    title: 'Combinations, Reuse & Pruning',
+    proofId: 'dup-skip',
+    proofTitle: 'Why Sorting + i > start Skips Duplicates',
+  },
+  {
+    slug: 'permutations',
+    title: 'Permutations (Swap, Unique & K-th)',
+    proofId: 'perm-complexity',
+    proofTitle: 'Swap-In-Place vs used[] & n! Growth',
+  },
+  {
+    slug: 'constraint-backtracking',
+    title: 'Grid & Constraint Solvers',
+    proofId: 'nqueens-diag',
+    proofTitle: 'O(1) Diagonal Hashing in N-Queens',
+  },
+  {
+    slug: 'partitioning-and-expressions',
+    title: 'Partitioning & Expression Operators',
+  },
+];
+
+interface Entry {
+  meta: BookChapterMeta;
+  kind: 'intro' | 'map' | 'logic' | 'proof' | 'questions' | 'revise';
+  logic?: LogicPage;
+  questions?: DsaQuestion[];
+  proofId?: string;
+}
+
+const entries: Entry[] = [
+  { kind: 'intro', meta: { num: '1', title: 'Introduction & Pattern Picker', slug: 'intro', meta: '1 min', isSection: true } },
+  { kind: 'map', meta: { num: '2', title: 'Concept Map (Learning Path)', slug: 'concept-map', meta: 'map', isSection: true } },
+];
+
+let secNum = 3;
+for (const item of orderedSlugs) {
+  const logic = getLogic(item.slug);
+  const qs = takeQs(item.slug);
+  let sub = 1;
+
+  entries.push({
+    kind: 'logic',
+    logic,
+    meta: { num: String(secNum), title: item.title, slug: item.slug, meta: 'concept', isSection: true },
+  });
+
+  if (item.proofId) {
+    entries.push({
+      kind: 'proof',
+      proofId: item.proofId,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: item.proofTitle ?? 'Math Proof',
+        slug: `proof-${item.proofId}`,
+        meta: 'math',
+        indent: true,
+      },
+    });
+  }
+
+  if (qs.length > 0) {
+    entries.push({
+      kind: 'questions',
+      logic,
+      questions: qs,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: `Questions · ${item.title} (${qs.length})`,
+        slug: `q-${item.slug}`,
+        meta: 'practice',
+        indent: true,
+      },
+    });
+  }
+  secNum++;
+}
+
+const leftover = topic.questions.filter((q) => !usedQ.has(q.id));
+if (leftover.length > 0) {
+  entries.push({
+    kind: 'questions',
+    questions: leftover,
+    meta: { num: String(secNum++), title: `More Practice Questions (${leftover.length})`, slug: 'q-more', meta: 'practice', isSection: true },
+  });
+}
+
+const reviseNum = String(secNum);
+entries.push({
+  kind: 'revise',
+  meta: { num: reviseNum, title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
+});
+
+const chapters = entries.map((e) => e.meta);
+const totalPages = chapters.length;
+---
+
+<InteractiveBook
+  id="topic-backtracking"
+  sectionId="reading-guide"
+  eyebrow={`Interactive Book · ${totalPages} Pages · Beginner to Advanced`}
+  title={topic.name}
+  chapters={chapters}
+>
+  {entries.map((entry, idx) => (
+    <article class="kindle-page" data-book-page={String(idx)} hidden={idx !== 0}>
+      {entry.kind === 'intro' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            1 · Complete Recursion &amp; Backtracking Guide
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            Call Stack, Subsets, Combinations, Permutations &amp; Solvers
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.summary}</p>
+
+          <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+            <table class="w-full min-w-[560px] border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th class="px-3.5 py-2.5 font-semibold">Pattern</th>
+                  <th class="px-3 py-2.5 font-semibold">Next Call Step</th>
+                  <th class="px-3 py-2.5 font-semibold">Typical Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Subsets (unique / dup)</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">dfs(i + 1)</td>
+                  <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(n · 2ⁿ)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Combination Sum (reuse)</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">dfs(i, target - c[i])</td>
+                  <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(2^(T/min))</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Combination Sum II</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">i &gt; start dedup + dfs(i + 1)</td>
+                  <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(2ⁿ)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Permutations (swap / dup)</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">swap(idx, i) / used[]</td>
+                  <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(n · n!)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">N-Queens / Sudoku / Maze</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">if valid → place → undo</td>
+                  <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(n!) / O(9^m)</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Partition / Cuts</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">if valid(idx..end) → dfs(end + 1)</td>
+                  <td class="px-3 py-2 font-mono text-[var(--text-muted)]">O(n · 2ⁿ)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Core Patterns You Will Master</p>
+            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+              {topic.coreIdeas.map((idea) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{idea}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <button
+                type="button"
+                data-book-goto="concept-map"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>2 · See Concept Map</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-book-goto="revise-preview"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>{reviseNum} · Worked Example</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {entry.kind === 'map' && (
+        <div class="mx-auto max-w-4xl space-y-4">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            2 · Learning Path
+          </p>
+          <ConceptMapFlow
+            title={topic.name}
+            topicSlug={topic.slug}
+            overview={topic.conceptMap.overview}
+            nodes={topic.conceptMap.nodes}
+            edges={topic.conceptMap.edges}
+            inBook={true}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'logic' && entry.logic && (
+        <BookSubtopicContent
+          topicSlug={topic.slug}
+          logic={entry.logic}
+          sectionNum={entry.meta.num}
+          idPrefix="btk-book"
+        />
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'stack-tree' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Time vs Space
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Call Stack Depth vs Total Recursion Tree Work
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Rule → Why 2ⁿ Time Still Uses Only O(n) Stack Space</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>The computer only walks <strong>one root-to-leaf path at a time</strong>. When a branch returns, its stack frame is popped and reused by the next sibling branch!</p>
+                <div class="math-eq"><span>Time complexity  ≈  total nodes in tree  =  O(branches<span class="math-exp">depth</span> × work per node)</span></div>
+                <div class="math-eq math-eq--result"><span>Auxiliary space  =  maximum simultaneous depth  =  O(depth)</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  For Subsets (<span class="inline-code">n = 20</span>): there are <span class="inline-code">2²⁰ ≈ 1,048,576</span> subsets (time), yet the call stack is at most <strong>20 frames deep</strong> (space)!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'pick-vs-loop' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Two Ways to Write Subsets
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Pick / Not-Pick vs For-Loop Backtracking
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Comparison → When to Use Each Shape</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Both generate the exact same <strong>2ⁿ subsets</strong>, just structured differently:</p>
+                <div class="math-eq"><span>Pick / Not-Pick:  2 calls per index (saves at leaf idx == n)  →  best for Subset Sums &amp; DP conversion!</span></div>
+                <div class="math-eq math-eq--result"><span>For-loop (start..n−1):  saves snapshot at EVERY node  →  best for Subsets II, Combination Sum II &amp; Partitioning!</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  If you plan to memoize a problem into DP later, start with Pick / Not-Pick. If you need clean sibling duplicate skipping (<span class="inline-code">i &gt; start</span>), use the For-loop shape!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'dup-skip' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Duplicate Elimination Proof
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why <span class="inline-code">i &gt; start &amp;&amp; nums[i] == nums[i−1]</span> Works
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Trace → Same Level vs Deeper Level on [1, 2, 2]</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>After sorting, identical values sit right next to each other. Suppose <span class="inline-code">nums = [1, 2a, 2b]</span> and <span class="inline-code">start = 1</span>:</p>
+                <div class="math-eq"><span>At level start = 1:  pick 2a  →  descends to start = 2  →  picks 2b (allowed because i == start!)  ⇒  [1, 2, 2]</span></div>
+                <div class="math-eq math-eq--result"><span>Back at level start = 1:  i = 2 &gt; start and nums[2] == nums[1]  ⇒  SKIP 2b! (avoids duplicate [1, 2])</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  In plain logic: <strong>Vertical</strong> reuse of a duplicate copy is allowed (<span class="inline-code">i == start</span>); <strong>Horizontal</strong> sibling reuse at the same depth is skipped (<span class="inline-code">i &gt; start</span>)!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'perm-complexity' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Permutation Growth
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Swap-In-Place vs <span class="inline-code">used[]</span> &amp; Why <span class="inline-code">n!</span> Explodes
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Numbers → Size Limits for Backtracking</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <div class="math-eq"><span>n = 8 → 40,320   |   n = 10 → 3,628,800   |   n = 12 → 479,001,600 (TLE!)</span></div>
+                <div class="math-eq math-eq--result"><span>Rule of thumb:  n ≤ 10 → permutations O(n!)   |   n ≤ 20 → subsets O(2ⁿ)</span></div>
+                <p class="text-xs text-[var(--text-muted)]">
+                  Use <strong>Swap-In-Place</strong> when elements are distinct and order does not need to be sorted (zero extra <span class="inline-code">used[]</span> array). Use <strong>Sort + used[]</strong> whenever duplicates exist or sorted lexicographical output is required!
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'nqueens-diag' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · O(1) Conflict Hashing
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Diagonal Formulas in N-Queens (<span class="inline-code">r + c</span> &amp; <span class="inline-code">n − 1 + c − r</span>)
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Math → Why Every Diagonal Has One Unique Index</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>Instead of scanning left across the whole board in O(n) every step, notice how row and column move together along a diagonal:</p>
+                <div class="math-eq"><span>Lower-left ↙ diagonal (r + 1, c − 1):   (r + 1) + (c − 1) = r + c   (constant in [0 .. 2n−2]!)</span></div>
+                <div class="math-eq"><span>Upper-left ↖ diagonal (r − 1, c − 1):   (c − 1) − (r − 1) = c − r   (shift by n−1 → [0 .. 2n−2]!)</span></div>
+                <div class="math-eq math-eq--result"><span>3 arrays of size ≤ 2n−1 turn every conflict check into strict O(1)!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'questions' && entry.questions && (
+        <BookQuestionList
+          topicSlug={topic.slug}
+          sectionNum={entry.meta.num}
+          totalPages={totalPages}
+          heading={entry.logic ? `Practice · ${entry.logic.title}` : 'More Practice Questions'}
+          subtitle="Click any question to open Brute → Optimal C++ solutions, hints, and takeaways. GFG Practice link is preferred when available."
+          questions={entry.questions}
+        />
+      )}
+
+      {entry.kind === 'revise' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Revise in 30 Seconds
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {topic.workedExample.title}
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.workedExample.analogy}</p>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+            <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.input}</p>
+          </div>
+
+          <ol class="space-y-2.5 text-sm">
+            {topic.workedExample.steps.map((step, sIdx) => (
+              <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                  {sIdx + 1}
+                </span>
+                <span class="text-[var(--text)]">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Output</p>
+              <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.output}</p>
+            </div>
+            <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--hint)]">Key Takeaway</p>
+              <p class="mt-1 text-[var(--text)]">{topic.workedExample.whyItClicks}</p>
+            </div>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/revise`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>Open Dedicated Revision Page</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/questions`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>All {topic.questions.length} Questions</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </article>
+  ))}
+</InteractiveBook>

@@ -11,13 +11,14 @@ import { binaryTreeTopic } from './binaryTree';
 import { bstTopic } from './bst';
 import { binarySearchTopic } from './binarySearch';
 import { graphsTopic } from './graphs';
+import { backtrackingTopic } from './backtracking';
 import { roadmapTopics } from './roadmapTopics';
 import type { DsaTopic, DsaQuestion, LogicPage } from './types';
 
 export * from './types';
 export { DSA_PHASES, WEEKLY_ROUTINE, INTERVIEW_PATTERNS } from './phases';
 
-const ALL_TOPICS: DsaTopic[] = [complexityTopic, arraysTopic, stringsTopic, sortingTopic, stackTopic, queueTopic, linkedListTopic, hashingTopic, heapTopic, binaryTreeTopic, bstTopic, binarySearchTopic, graphsTopic, ...roadmapTopics].sort(
+const ALL_TOPICS: DsaTopic[] = [complexityTopic, arraysTopic, stringsTopic, sortingTopic, stackTopic, queueTopic, linkedListTopic, hashingTopic, heapTopic, binaryTreeTopic, bstTopic, binarySearchTopic, graphsTopic, backtrackingTopic, ...roadmapTopics].sort(
   (a, b) => a.order - b.order
 );
 
