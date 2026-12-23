@@ -17,6 +17,7 @@ import GraphsConceptBook from '../../../components/sections/GraphsConceptBook.as
 import BacktrackingConceptBook from '../../../components/sections/BacktrackingConceptBook.astro';
 import DpConceptBook from '../../../components/sections/DpConceptBook.astro';
 import GreedyConceptBook from '../../../components/sections/GreedyConceptBook.astro';
+import AdvancedDsConceptBook from '../../../components/sections/AdvancedDsConceptBook.astro';
 import TopicConceptBook from '../../../components/sections/TopicConceptBook.astro';
 import QuestionCard from '../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../data/dsa';
@@ -45,6 +46,7 @@ const isGraphs = topic.slug === 'graphs';
 const isBacktracking = topic.slug === 'recursion-and-backtracking';
 const isDp = topic.slug === 'dynamic-programming';
 const isGreedy = topic.slug === 'greedy';
+const isAdvancedDs = topic.slug === 'advanced-ds';
 const usedQIds = new Set<string>();
 let logicQuestionPages = 0;
 topic.logics.forEach((l) => {
@@ -61,7 +63,7 @@ const totalBookPages = isComplexity
   ? 29
   : isArrays
     ? 3 + topic.logics.length + logicQuestionPages + 7 + (hasExtraQs ? 1 : 0)
-    : isStrings || isSorting || isStack || isBinaryTree || isBinarySearch || isGreedy
+    : isStrings || isSorting || isStack || isBinaryTree || isBinarySearch || isGreedy || isAdvancedDs
       ? 3 + topic.logics.length + logicQuestionPages + 4 + (hasExtraQs ? 1 : 0)
       : isQueue || isLinkedList || isHeap || isBst
         ? 3 + topic.logics.length + logicQuestionPages + 3 + (hasExtraQs ? 1 : 0)
@@ -191,6 +193,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       <DpConceptBook topic={topic} />
     ) : isGreedy ? (
       <GreedyConceptBook topic={topic} />
+    ) : isAdvancedDs ? (
+      <AdvancedDsConceptBook topic={topic} />
     ) : (
       <TopicConceptBook topic={topic} />
     )}

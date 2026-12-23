@@ -1,0 +1,414 @@
+---
+import type { DsaTopic, DsaQuestion, LogicPage } from '../../data/dsa/types';
+import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
+import BookSubtopicContent from '../ui/BookSubtopicContent.astro';
+import BookQuestionList from '../ui/BookQuestionList.astro';
+import ConceptMapFlow from '../visuals/ConceptMapFlow.astro';
+
+interface Props {
+  topic: DsaTopic;
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const getLogic = (slug: string): LogicPage =>
+  topic.logics.find((l) => l.slug === slug)!;
+
+const usedQ = new Set<string>();
+const takeQs = (slug: string): DsaQuestion[] => {
+  const logic = topic.logics.find((l) => l.slug === slug);
+  const res = topic.questions.filter(
+    (q) => !usedQ.has(q.id) && (q.logicSlug === slug || logic?.relatedQuestionIds?.includes(q.id))
+  );
+  res.forEach((q) => usedQ.add(q.id));
+  return res;
+};
+
+const orderedSlugs: { slug: string; title: string; proofId?: string; proofTitle?: string }[] = [
+  {
+    slug: 'trie-prefix-tree',
+    title: 'Trie & Bitwise Trie',
+    proofId: 'trie-vs-hash',
+    proofTitle: 'Why Trie Beats HashSet for Prefix & XOR',
+  },
+  {
+    slug: 'dsu-pattern',
+    title: 'Disjoint Set Union (Union-Find)',
+    proofId: 'dsu-alpha',
+    proofTitle: 'Path Compression + Size = O(α(n))',
+  },
+  {
+    slug: 'fenwick-tree',
+    title: 'Fenwick Tree (BIT)',
+    proofId: 'bit-lsb',
+    proofTitle: 'Why i & -i Jumps Exact Ranges',
+  },
+  {
+    slug: 'segment-tree',
+    title: 'Segment Tree & Range Queries',
+    proofId: 'seg-4n',
+    proofTitle: 'Why 4n Space & ≤ 4 log n Nodes',
+  },
+  {
+    slug: 'sparse-table-and-lifting',
+    title: 'Binary Lifting & Sparse Table',
+  },
+];
+
+interface Entry {
+  meta: BookChapterMeta;
+  kind: 'intro' | 'map' | 'logic' | 'proof' | 'questions' | 'revise';
+  logic?: LogicPage;
+  questions?: DsaQuestion[];
+  proofId?: string;
+}
+
+const entries: Entry[] = [
+  { kind: 'intro', meta: { num: '1', title: 'Introduction & Tool Picker', slug: 'intro', meta: '1 min', isSection: true } },
+  { kind: 'map', meta: { num: '2', title: 'Concept Map (Learning Path)', slug: 'concept-map', meta: 'map', isSection: true } },
+];
+
+let secNum = 3;
+for (const item of orderedSlugs) {
+  const logic = getLogic(item.slug);
+  const qs = takeQs(item.slug);
+  let sub = 1;
+
+  entries.push({
+    kind: 'logic',
+    logic,
+    meta: { num: String(secNum), title: item.title, slug: item.slug, meta: 'concept', isSection: true },
+  });
+
+  if (item.proofId) {
+    entries.push({
+      kind: 'proof',
+      proofId: item.proofId,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: item.proofTitle ?? 'Math Proof',
+        slug: `proof-${item.proofId}`,
+        meta: 'math',
+        indent: true,
+      },
+    });
+  }
+
+  if (qs.length > 0) {
+    entries.push({
+      kind: 'questions',
+      logic,
+      questions: qs,
+      meta: {
+        num: `${secNum}.${sub++}`,
+        title: `Questions · ${item.title} (${qs.length})`,
+        slug: `q-${item.slug}`,
+        meta: 'practice',
+        indent: true,
+      },
+    });
+  }
+  secNum++;
+}
+
+const leftover = topic.questions.filter((q) => !usedQ.has(q.id));
+if (leftover.length > 0) {
+  entries.push({
+    kind: 'questions',
+    questions: leftover,
+    meta: { num: String(secNum++), title: `More Practice Questions (${leftover.length})`, slug: 'q-more', meta: 'practice', isSection: true },
+  });
+}
+
+const reviseNum = String(secNum);
+entries.push({
+  kind: 'revise',
+  meta: { num: reviseNum, title: 'Worked Example (30s Revision)', slug: 'revise-preview', meta: 'revise', isSection: true },
+});
+
+const chapters = entries.map((e) => e.meta);
+const totalPages = chapters.length;
+---
+
+<InteractiveBook
+  id="topic-advanced-ds"
+  sectionId="reading-guide"
+  eyebrow={`Interactive Book · ${totalPages} Pages · Beginner to Advanced`}
+  title={topic.name}
+  chapters={chapters}
+>
+  {entries.map((entry, idx) => (
+    <article class="kindle-page" data-book-page={String(idx)} hidden={idx !== 0}>
+      {entry.kind === 'intro' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            1 · Complete Advanced DS Guide
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            Trie, DSU, Fenwick (BIT), Segment Tree &amp; Binary Lifting
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.summary}</p>
+
+          <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+            <table class="w-full min-w-[540px] border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  <th class="px-3.5 py-2.5 font-semibold">Structure</th>
+                  <th class="px-3 py-2.5 font-semibold">Best Problem Fit</th>
+                  <th class="px-3 py-2.5 font-semibold">Query / Update</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Trie / Bitwise Trie</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Prefix search, autocomplete, max XOR</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(L) / O(32)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">DSU (Union-Find)</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Dynamic connectivity, cycles, Kruskal MST</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(α(n))</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Fenwick Tree (BIT)</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Mutable prefix sum / XOR / inversions</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(log n)</td>
+                </tr>
+                <tr class="border-b border-[var(--border)]/60">
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Segment Tree</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">Mutable range min / max / GCD / sum</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(log n)</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2 font-semibold text-[var(--text)]">Binary Lifting</td>
+                  <td class="px-3 py-2 text-[var(--text-muted)]">K-th tree ancestor &amp; fast LCA</td>
+                  <td class="px-3 py-2 font-mono text-[var(--accent)]">O(log n)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Core Patterns You Will Master</p>
+            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+              {topic.coreIdeas.map((idea) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{idea}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <button
+                type="button"
+                data-book-goto="concept-map"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>2 · See Concept Map</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-book-goto="revise-preview"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>{reviseNum} · Worked Example</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {entry.kind === 'map' && (
+        <div class="mx-auto max-w-4xl space-y-4">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            2 · Learning Path
+          </p>
+          <ConceptMapFlow
+            title={topic.name}
+            topicSlug={topic.slug}
+            overview={topic.conceptMap.overview}
+            nodes={topic.conceptMap.nodes}
+            edges={topic.conceptMap.edges}
+            inBook={true}
+          />
+        </div>
+      )}
+
+      {entry.kind === 'logic' && entry.logic && (
+        <BookSubtopicContent
+          topicSlug={topic.slug}
+          logic={entry.logic}
+          sectionNum={entry.meta.num}
+          idPrefix="adv-book"
+        />
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'trie-vs-hash' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Structure Choice
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why Trie Beats HashSet for Prefix &amp; Max-XOR Queries
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Comparison → Exact Lookup vs Prefix / Bitwise Lookup</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>A HashSet only answers exact equality (<span class="inline-code">has("apple")</span>) — it cannot tell you in O(L) whether <em>any</em> stored word starts with <span class="inline-code">"app"</span> without scanning every word!</p>
+                <div class="math-eq"><span>Trie startsWith("app"):  O(L) — independent of 1,000,000 dictionary words!</span></div>
+                <div class="math-eq math-eq--result"><span>Bitwise Trie Max XOR:  walk MSB → LSB preferring opposite bit (bit ^ 1) in O(32) per query!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'dsu-alpha' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Amortized Analysis
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Path Compression + Union by Size = <span class="inline-code">O(α(n))</span>
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Intuition → Why Height Never Grows</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p><strong>Union by Size alone:</strong> a node's depth only increases when its component merges into one at least twice as big — so max depth is ≤ <span class="inline-code">log₂(n)</span>.</p>
+                <div class="math-eq"><span>Add Path Compression:  p[x] = find(p[x]) flattens every touched node directly to the root!</span></div>
+                <div class="math-eq math-eq--result"><span>Amortized cost per operation:  O(α(n)) ≤ 4 even for n = 10<span class="math-exp">80</span>!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'bit-lsb' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Two&apos;s Complement Bit Math
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why <span class="inline-code">i &amp; -i</span> Isolates Exact BIT Ranges
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Binary Example → Index 12 (1100₂) &amp; Index 13 (1101₂)</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>In two's complement, <span class="inline-code">-i = (~i) + 1</span> flips all bits above the lowest set bit while keeping the lowest <span class="inline-code">1</span> intact:</p>
+                <div class="math-eq"><span>i = 12 (1100₂)  →  i &amp; -i = 4 (0100₂)  ⇒  bit[12] stores sum(9..12)!</span></div>
+                <div class="math-eq"><span>Query sum(13):  13 (1101₂) → −1 = 12 (1100₂) → −4 = 8 (1000₂) → −8 = 0</span></div>
+                <div class="math-eq math-eq--result"><span>Total jumps ≤ number of bits in n = O(log n)!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'proof' && entry.proofId === 'seg-4n' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Tree Sizing &amp; Query Bound
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            Why <span class="inline-code">4·n</span> Space Is Safe &amp; Query Visits ≤ <span class="inline-code">4 log n</span> Nodes
+          </h3>
+          <div class="dsa-accordion">
+            <details open>
+              <summary>Show Bound → Next Power of 2 Padding</summary>
+              <div class="dsa-accordion-panel space-y-3 text-sm">
+                <p>A recursive Segment Tree rounds <span class="inline-code">n</span> up to the next power of 2 (<span class="inline-code">P &lt; 2n</span>), giving a complete binary tree with <span class="inline-code">2P − 1 &lt; 4n</span> total array slots.</p>
+                <div class="math-eq"><span>Iterative layout (no wasted gaps):  exact size = 2·n!</span></div>
+                <div class="math-eq math-eq--result"><span>At every tree level, at most 2 left/right boundary nodes split → total query work = O(log n)!</span></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'questions' && entry.questions && (
+        <BookQuestionList
+          topicSlug={topic.slug}
+          sectionNum={entry.meta.num}
+          totalPages={totalPages}
+          heading={entry.logic ? `Practice · ${entry.logic.title}` : 'More Practice Questions'}
+          subtitle="Click any question to open Brute → Optimal C++ solutions, hints, and takeaways. GFG Practice link is preferred when available."
+          questions={entry.questions}
+        />
+      )}
+
+      {entry.kind === 'revise' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Revise in 30 Seconds
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {topic.workedExample.title}
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.workedExample.analogy}</p>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">Example Input</p>
+            <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.input}</p>
+          </div>
+
+          <ol class="space-y-2.5 text-sm">
+            {topic.workedExample.steps.map((step, sIdx) => (
+              <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                  {sIdx + 1}
+                </span>
+                <span class="text-[var(--text)]">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Output</p>
+              <p class="mt-1 font-mono font-semibold text-[var(--text)]">{topic.workedExample.output}</p>
+            </div>
+            <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/50 p-4 text-sm">
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--hint)]">Key Takeaway</p>
+              <p class="mt-1 text-[var(--text)]">{topic.workedExample.whyItClicks}</p>
+            </div>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/revise`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>Open Dedicated Revision Page</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${baseUrl}topics/${topic.slug}/questions`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>All {topic.questions.length} Questions</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </article>
+  ))}
+</InteractiveBook>
