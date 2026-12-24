@@ -57,15 +57,15 @@ export const WIKI_TRACKS: WikiTrack[] = [
       'Synchronization, locks, semaphores & deadlocks',
       'Paging, TLB, page replacement & disk I/O',
     ],
-    accentBadge: 'Live · New',
+    accentBadge: 'Live',
   },
   {
     id: 'dbms',
     title: 'Database Management (DBMS)',
     shortTitle: 'DBMS',
     route: 'dbms',
-    status: 'upcoming',
-    phaseCount: 'Planned Track',
+    status: 'live',
+    phaseCount: '4 Phases · 8 Books',
     summary:
       'ER modeling, normalization (1NF to BCNF), SQL queries, B+ tree indexing, ACID transactions, concurrency control, and recovery logs.',
     highlights: [
@@ -73,7 +73,7 @@ export const WIKI_TRACKS: WikiTrack[] = [
       'SQL joins, window functions & query execution',
       'Locks, MVCC, isolation levels & WAL recovery',
     ],
-    accentBadge: 'Planned',
+    accentBadge: 'Live · New',
   },
   {
     id: 'computer-networks',

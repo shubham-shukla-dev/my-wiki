@@ -7,13 +7,15 @@ import { WIKI_TRACKS } from '../data/wikiTracks';
 import { getTotalStats } from '../data/dsa';
 import { getSdStats } from '../data/systemDesign';
 import { getOsStats } from '../data/os';
+import { getDbmsStats } from '../data/dbms';
 
 const dsaStats = getTotalStats();
 const sdStats = getSdStats();
 const osStats = getOsStats();
+const dbmsStats = getDbmsStats();
 const liveCount = WIKI_TRACKS.filter((t) => t.status === 'live').length;
 const upcomingCount = WIKI_TRACKS.filter((t) => t.status !== 'live').length;
-const totalLiveBooks = dsaStats.topics + sdStats.topics + osStats.topics;
+const totalLiveBooks = dsaStats.topics + sdStats.topics + osStats.topics + dbmsStats.topics;
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -45,7 +47,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </p>
 
         <p class="hero-stagger mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[1.05rem]" style="--stagger: 2;">
-          One calm, book-style desk for core engineering fundamentals. Jump into <span class="font-medium text-[var(--text)]">DSA Atlas</span>, <span class="font-medium text-[var(--text)]">System Design</span>, or <span class="font-medium text-[var(--text)]">Operating Systems</span> today — with DBMS and Computer Networks joining next.
+          One calm, book-style desk for core engineering fundamentals. Jump into <span class="font-medium text-[var(--text)]">DSA Atlas</span>, <span class="font-medium text-[var(--text)]">System Design</span>, <span class="font-medium text-[var(--text)]">Operating Systems</span>, or <span class="font-medium text-[var(--text)]">DBMS</span> today — with Computer Networks joining next.
         </p>
 
         <div class="hero-stagger mt-7 flex flex-wrap items-center gap-3" style="--stagger: 3;">
@@ -53,7 +55,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
             href={`${baseUrl}dsa`}
             class="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--accent-contrast)] shadow-sm transition-opacity hover:opacity-90"
           >
-            Open DSA Atlas →
+            DSA Atlas →
           </a>
           <a
             href={`${baseUrl}system-design`}
@@ -65,7 +67,13 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
             href={`${baseUrl}os`}
             class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
-            Operating Systems →
+            OS →
+          </a>
+          <a
+            href={`${baseUrl}dbms`}
+            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            DBMS →
           </a>
         </div>
       </div>
@@ -96,8 +104,8 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
               <span class="text-[11px] font-medium text-[var(--text-muted)]">DSA Qs</span>
             </div>
             <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{sdStats.subtopics + osStats.subtopics}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">SD &amp; OS</span>
+              <span class="block font-display text-xl font-semibold text-[var(--text)]">{sdStats.subtopics + osStats.subtopics + dbmsStats.subtopics}</span>
+              <span class="text-[11px] font-medium text-[var(--text-muted)]">CS Notes</span>
             </div>
           </div>
         </div>
