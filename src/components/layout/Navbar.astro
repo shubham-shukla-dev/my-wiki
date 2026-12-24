@@ -10,6 +10,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 const pathname = Astro.url.pathname;
 
 const isSystemDesign = pathname.includes('/system-design');
+const isOs = pathname.includes('/os/') || pathname.endsWith('/os');
 const isDsaSection =
   pathname.includes('/dsa') ||
   pathname.includes('/topics') ||
@@ -22,20 +23,29 @@ const navLinks = isSystemDesign
       { key: 'overview', label: 'All Tracks', href: baseUrl, match: '__hub__' },
       { key: 'system', label: 'System Design', href: `${baseUrl}system-design`, match: '/system-design' },
       { key: 'topics', label: 'DSA Atlas', href: `${baseUrl}dsa`, match: '/dsa' },
+      { key: 'logic', label: 'OS', href: `${baseUrl}os`, match: '/os' },
     ] as const)
-  : isDsaSection
+  : isOs
     ? ([
-        { key: 'topics', label: 'DSA Hub', href: `${baseUrl}dsa`, match: '/dsa' },
-        { key: 'logic', label: 'Topics', href: `${baseUrl}topics`, match: '/topics' },
-        { key: 'questions', label: 'Questions', href: `${baseUrl}questions`, match: '/questions' },
-        { key: 'patterns', label: 'Patterns', href: `${baseUrl}patterns`, match: '/patterns' },
-        { key: 'system', label: 'System Design', href: `${baseUrl}system-design`, match: '/system-design' },
-      ] as const)
-    : ([
+        { key: 'overview', label: 'All Tracks', href: baseUrl, match: '__hub__' },
+        { key: 'logic', label: 'OS Books', href: `${baseUrl}os`, match: '/os' },
         { key: 'topics', label: 'DSA Atlas', href: `${baseUrl}dsa`, match: '/dsa' },
         { key: 'system', label: 'System Design', href: `${baseUrl}system-design`, match: '/system-design' },
-        { key: 'roadmap', label: 'All Tracks', href: `${baseUrl}#tracks`, match: '__tracks__' },
-      ] as const);
+      ] as const)
+    : isDsaSection
+      ? ([
+          { key: 'topics', label: 'DSA Hub', href: `${baseUrl}dsa`, match: '/dsa' },
+          { key: 'logic', label: 'Topics', href: `${baseUrl}topics`, match: '/topics' },
+          { key: 'questions', label: 'Questions', href: `${baseUrl}questions`, match: '/questions' },
+          { key: 'patterns', label: 'Patterns', href: `${baseUrl}patterns`, match: '/patterns' },
+          { key: 'system', label: 'System Design', href: `${baseUrl}system-design`, match: '/system-design' },
+        ] as const)
+      : ([
+          { key: 'topics', label: 'DSA Atlas', href: `${baseUrl}dsa`, match: '/dsa' },
+          { key: 'system', label: 'System Design', href: `${baseUrl}system-design`, match: '/system-design' },
+          { key: 'logic', label: 'OS', href: `${baseUrl}os`, match: '/os' },
+          { key: 'roadmap', label: 'All Tracks', href: `${baseUrl}#tracks`, match: '__tracks__' },
+        ] as const);
 
 const modeOptions = [
   { id: 'comfort', label: 'Soft Eye', hint: 'Matte calm' },

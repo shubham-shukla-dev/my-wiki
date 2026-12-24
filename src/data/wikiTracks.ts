@@ -41,15 +41,15 @@ export const WIKI_TRACKS: WikiTrack[] = [
       'Load balancing, caching, SQL vs NoSQL, sharding & CAP',
       'Kafka, rate limiters, TinyURL, News Feed & Chat',
     ],
-    accentBadge: 'Live · New',
+    accentBadge: 'Live',
   },
   {
     id: 'os',
     title: 'Operating Systems',
     shortTitle: 'OS',
     route: 'os',
-    status: 'upcoming',
-    phaseCount: 'Planned Track',
+    status: 'live',
+    phaseCount: '4 Phases · 8 Books',
     summary:
       'Processes vs threads, CPU scheduling, deadlocks, mutexes & semaphores, virtual memory, paging, thrashing, and file systems.',
     highlights: [
@@ -57,7 +57,7 @@ export const WIKI_TRACKS: WikiTrack[] = [
       'Synchronization, locks, semaphores & deadlocks',
       'Paging, TLB, page replacement & disk I/O',
     ],
-    accentBadge: 'Next Up',
+    accentBadge: 'Live · New',
   },
   {
     id: 'dbms',
