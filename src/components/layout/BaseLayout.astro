@@ -10,15 +10,15 @@ interface Props {
 }
 
 const {
-  title = 'DSA Atlas — Understanding & Practice Wiki',
-  description = 'Calm, visual Data Structures & Algorithms study studio: interactive concept maps, animated array/pointer visualizers, Big-O growth curves, logic pages, and curated problems.',
+  title = 'My Wiki — CS & Engineering Study Library',
+  description = 'Calm, book-style Computer Science study studio covering DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks.',
 } = Astro.props;
 
 const tabSubject =
-  title === 'DSA Atlas — Understanding & Practice Wiki'
+  title === 'My Wiki — CS & Engineering Study Library'
     ? ''
-    : title.replace(/\s*—\s*DSA Atlas.*$/, '').trim();
-const initialSsrTitle = tabSubject ? `${tabSubject} · DSA Atlas` : 'DSA Atlas · Study Desk';
+    : title.replace(/\s*—\s*(?:DSA Atlas|My Wiki).*$/, '').trim();
+const initialSsrTitle = tabSubject ? `${tabSubject} · My Wiki` : 'My Wiki · Study Desk';
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL

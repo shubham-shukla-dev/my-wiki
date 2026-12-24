@@ -1,0 +1,333 @@
+---
+import type { SdTopic, SdSubtopic } from '../../data/systemDesign/types';
+import InteractiveBook, { type BookChapterMeta } from './InteractiveBook.astro';
+
+interface Props {
+  topic: SdTopic;
+}
+
+const { topic } = Astro.props;
+
+const baseUrl = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+interface Entry {
+  meta: BookChapterMeta;
+  kind: 'intro' | 'subtopic' | 'detail' | 'interview' | 'revise';
+  subtopic?: SdSubtopic;
+}
+
+const entries: Entry[] = [
+  {
+    kind: 'intro',
+    meta: { num: '1', title: 'Introduction & Quick Map', slug: 'intro', meta: '1 min', isSection: true },
+  },
+];
+
+let secNum = 2;
+for (const sub of topic.subtopics) {
+  entries.push({
+    kind: 'subtopic',
+    subtopic: sub,
+    meta: { num: String(secNum), title: sub.title, slug: sub.slug, meta: 'concept', isSection: true },
+  });
+
+  if (sub.mathSteps && sub.mathSteps.length > 0) {
+    entries.push({
+      kind: 'detail',
+      subtopic: sub,
+      meta: { num: `${secNum}.1`, title: sub.mathTitle ?? 'Capacity Math', slug: `math-${sub.slug}`, meta: 'math', indent: true },
+    });
+  } else if (sub.table) {
+    entries.push({
+      kind: 'detail',
+      subtopic: sub,
+      meta: { num: `${secNum}.1`, title: sub.table.title, slug: `table-${sub.slug}`, meta: 'table', indent: true },
+    });
+  } else if (sub.flow && sub.flow.length > 0) {
+    entries.push({
+      kind: 'detail',
+      subtopic: sub,
+      meta: { num: `${secNum}.1`, title: 'Request / Data Flow', slug: `flow-${sub.slug}`, meta: 'flow', indent: true },
+    });
+  }
+
+  secNum++;
+}
+
+entries.push({
+  kind: 'interview',
+  meta: {
+    num: String(secNum++),
+    title: `Interview Questions (${topic.interviewQuestions.length})`,
+    slug: 'interview-qa',
+    meta: 'q&a',
+    isSection: true,
+  },
+});
+
+const reviseNum = String(secNum);
+entries.push({
+  kind: 'revise',
+  meta: { num: reviseNum, title: 'Revise in 30 Seconds', slug: 'revise-preview', meta: 'revise', isSection: true },
+});
+
+const chapters = entries.map((e) => e.meta);
+const totalPages = chapters.length;
+---
+
+<InteractiveBook
+  id={`sd-${topic.slug}`}
+  sectionId="reading-guide"
+  eyebrow={`System Design Book · ${totalPages} Pages · ${topic.readTime}`}
+  title={topic.name}
+  chapters={chapters}
+>
+  {entries.map((entry, idx) => (
+    <article class="kindle-page" data-book-page={String(idx)} hidden={idx !== 0}>
+      {entry.kind === 'intro' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            1 · {topic.phaseLabel}
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {topic.name}
+          </h3>
+          <p class="text-[var(--text-muted)]">{topic.summary}</p>
+
+          <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+            <table class="w-full min-w-[520px] border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                  {topic.overviewTable.headers.map((h) => (
+                    <th class="px-3.5 py-2.5 font-semibold">{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {topic.overviewTable.rows.map((row, rIdx) => (
+                  <tr class={rIdx < topic.overviewTable.rows.length - 1 ? 'border-b border-[var(--border)]/60' : ''}>
+                    {row.map((cell, cIdx) => (
+                      <td class={cIdx === 0 ? 'px-3.5 py-2 font-semibold text-[var(--text)]' : 'px-3.5 py-2 text-[var(--text-muted)]'}>
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Core Ideas You Will Learn</p>
+            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+              {topic.coreIdeas.map((idea) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{idea}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <button
+                type="button"
+                data-book-goto={topic.subtopics[0]?.slug ?? 'revise-preview'}
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>2 · Start Reading</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-book-goto="interview-qa"
+                class="flex min-h-10 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              >
+                <span>Jump to Interview Q&amp;A</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {entry.kind === 'subtopic' && entry.subtopic && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · {entry.subtopic.subtitle}
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {entry.subtopic.title}
+          </h3>
+          <p class="text-[var(--text-muted)]">{entry.subtopic.summary}</p>
+
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+            <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">Key Takeaways</p>
+            <ul class="mt-3 space-y-2.5 text-sm text-[var(--text)]">
+              {entry.subtopic.keyPoints.map((pt) => (
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {entry.subtopic.pitfalls.length > 0 && (
+            <div class="rounded-2xl border border-[var(--hint)]/35 bg-[var(--hint-soft)]/45 p-5">
+              <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--hint)]">Common Mistakes</p>
+              <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+                {entry.subtopic.pitfalls.map((pit) => (
+                  <li class="flex items-start gap-2.5">
+                    <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--hint)]" aria-hidden="true"></span>
+                    <span>{pit}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
+      {entry.kind === 'detail' && entry.subtopic && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Deep Dive
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)]">
+            {entry.meta.title}
+          </h3>
+
+          {entry.subtopic.mathSteps && (
+            <div class="dsa-accordion">
+              <details open>
+                <summary>Show Step-by-Step Calculation</summary>
+                <div class="dsa-accordion-panel space-y-2.5 text-sm">
+                  {entry.subtopic.mathSteps.map((step) => (
+                    <div class="math-eq"><span>{step}</span></div>
+                  ))}
+                  {entry.subtopic.mathResult && (
+                    <div class="math-eq math-eq--result"><span>{entry.subtopic.mathResult}</span></div>
+                  )}
+                </div>
+              </details>
+            </div>
+          )}
+
+          {entry.subtopic.table && (
+            <div class="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)]">
+              <table class="w-full min-w-[500px] border-collapse text-left text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] bg-[var(--surface)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    {entry.subtopic.table.headers.map((h) => (
+                      <th class="px-3.5 py-2.5 font-semibold">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {entry.subtopic.table.rows.map((row, rIdx) => (
+                    <tr class={rIdx < entry.subtopic!.table!.rows.length - 1 ? 'border-b border-[var(--border)]/60' : ''}>
+                      {row.map((cell, cIdx) => (
+                        <td class={cIdx === 0 ? 'px-3.5 py-2 font-semibold text-[var(--text)]' : 'px-3.5 py-2 text-[var(--text-muted)]'}>
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {entry.subtopic.flow && (
+            <ol class="space-y-3">
+              {entry.subtopic.flow.map((step, sIdx) => (
+                <li class="flex items-start gap-3.5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-4">
+                  <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                    {sIdx + 1}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <p class="text-sm font-semibold text-[var(--text)]">{step.label}</p>
+                      <span class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)]">
+                        {step.actor}
+                      </span>
+                    </div>
+                    <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{step.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+
+      {entry.kind === 'interview' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Interview Check
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            Common Follow-Up Questions
+          </h3>
+          <div class="space-y-4">
+            {topic.interviewQuestions.map((qa, qIdx) => (
+              <div class="rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-5">
+                <p class="text-sm font-semibold text-[var(--text)]">
+                  Q{qIdx + 1}. {qa.question}
+                </p>
+                <p class="mt-2 text-sm text-[var(--accent)]">{qa.shortAnswer}</p>
+                <p class="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">{qa.deepNote}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {entry.kind === 'revise' && (
+        <div class="kindle-prose mx-auto space-y-5">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">
+            {entry.meta.num} · Revise in 30 Seconds
+          </p>
+          <h3 class="font-display text-2xl font-bold text-[var(--text)] sm:text-3xl">
+            {topic.quickRevision.title}
+          </h3>
+          <p class="text-sm text-[var(--text-muted)]">{topic.quickRevision.scenario}</p>
+
+          <ol class="space-y-2.5 text-sm">
+            {topic.quickRevision.steps.map((step, sIdx) => (
+              <li class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3.5">
+                <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-xs font-bold text-[var(--accent-contrast)]">
+                  {sIdx + 1}
+                </span>
+                <span class="text-[var(--text)]">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/45 p-4 text-sm">
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Key Takeaway</p>
+            <p class="mt-1 text-[var(--text)]">{topic.quickRevision.takeaway}</p>
+          </div>
+
+          <ul class="max-w-sm space-y-2 pt-1">
+            <li>
+              <a
+                href={`${baseUrl}system-design`}
+                class="flex min-h-10 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
+              >
+                <span>Back to All System Design Books</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      )}
+    </article>
+  ))}
+</InteractiveBook>

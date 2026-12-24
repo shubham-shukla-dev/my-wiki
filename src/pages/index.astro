@@ -1,120 +1,92 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
-import DsaCrest from '../components/ui/DsaCrest.astro';
 import Badge from '../components/ui/Badge.astro';
+import DsaCrest from '../components/ui/DsaCrest.astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
-import PhaseRoadmap from '../components/visuals/PhaseRoadmap.astro';
-import ComplexityCurvesChart from '../components/visuals/ComplexityCurvesChart.astro';
-import ArrayPointerVisualizer from '../components/visuals/ArrayPointerVisualizer.astro';
-import { getAllTopics, getTotalStats, INTERVIEW_PATTERNS } from '../data/dsa';
+import { WIKI_TRACKS } from '../data/wikiTracks';
+import { getTotalStats } from '../data/dsa';
+import { getSdStats } from '../data/systemDesign';
 
-const topics = getAllTopics();
-const stats = getTotalStats();
-
-const heroDemoTrace = {
-  title: 'Try It Live — Two Pointers Finding Sum = 9',
-  subtitle: 'Step through how calm pointer motion turns O(n²) brute force into O(n) intuition.',
-  frames: [
-    { label: 'Start', values: [2, 7, 11, 15], pointers: { l: 0, r: 3 }, highlight: [0, 3], stateChips: ['sum = 17', 'target = 9'], note: 'Sorted array lets us test extremes first: 2 + 15 = 17 > 9, so move r left.' },
-    { label: 'Step r', values: [2, 7, 11, 15], pointers: { l: 0, r: 2 }, highlight: [0, 2], stateChips: ['sum = 13', 'target = 9'], note: 'Still too large (13 > 9). Discard 11 by shifting r left again.' },
-    { label: 'Match!', values: [2, 7, 11, 15], pointers: { l: 0, r: 1 }, swapped: [0, 1], stateChips: ['sum = 9', 'Found [1, 2]'], note: 'Exact match reached in 3 calm steps — zero extra memory!' },
-  ],
-};
+const dsaStats = getTotalStats();
+const sdStats = getSdStats();
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
-
-const flowSteps = [
-  { step: '01', title: 'DSA Topic', desc: 'Pick Arrays, Graphs, DP, or Complexity', href: `${baseUrl}topics` },
-  { step: '02', title: 'Topic Hero', desc: 'Concept map, prerequisites & progress', href: `${baseUrl}topics/arrays` },
-  { step: '03', title: 'Concept Book', desc: 'Subtopics numbered x.y with visuals & C++ templates', href: `${baseUrl}topics/arrays?page=sliding-window` },
-  { step: '04', title: 'Questions Hub', desc: 'Filter by pattern, difficulty & status', href: `${baseUrl}topics/arrays/questions` },
-  { step: '05', title: 'Question Details', desc: 'Hints, dry-run graph, C++ & GFG practice', href: `${baseUrl}topics/arrays/questions/move-zeroes` },
-];
 ---
 
-<BaseLayout>
-  <!-- Hero Section (Chronicles Editorial DNA) -->
-  <section class="relative overflow-hidden border-b border-[var(--border)] bg-transparent">
-    <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-8 pb-14 sm:px-6 sm:pt-12 sm:pb-16 lg:grid-cols-12 lg:gap-12 lg:pb-20">
+<BaseLayout
+  title="My Wiki — CS & Engineering Knowledge Hub"
+  description="Structured interactive books covering DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks."
+>
+  <!-- Main Hub Hero -->
+  <section class="relative overflow-hidden border-b border-[var(--border)]">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-10 pb-14 sm:px-6 sm:pt-14 sm:pb-16 lg:grid-cols-12 lg:gap-12">
       <div class="lg:col-span-7">
-        <div
-          class="hero-stagger inline-flex flex-wrap items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-muted)]"
-          style="--stagger: 0;"
-        >
+        <div class="hero-stagger inline-flex flex-wrap items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-muted)]" style="--stagger: 0;">
           <span class="LivePulse h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-          <span class="font-semibold text-[var(--text)]">Structured DSA Wiki</span>
+          <span class="font-semibold text-[var(--text)]">My Wiki</span>
           <span aria-hidden="true" class="text-[var(--border)]">|</span>
-          <span>Understanding → Logic → Practice</span>
+          <span>5 Core Computer Science Tracks</span>
         </div>
 
-        <h1
-          class="hero-stagger fluid-hero-title mt-5 flex flex-wrap items-center gap-3.5 font-display font-semibold text-[var(--text)] sm:gap-4"
-          style="--stagger: 1;"
-        >
-          <DsaCrest class="h-12 w-12 shrink-0 drop-shadow-sm sm:h-14 sm:w-14 lg:h-16 lg:w-16" />
-          <span>DSA Atlas</span>
+        <h1 class="hero-stagger fluid-hero-title mt-5 flex flex-wrap items-center gap-3.5 font-display font-semibold text-[var(--text)] sm:gap-4" style="--stagger: 1;">
+          <DsaCrest class="h-12 w-12 shrink-0 drop-shadow-sm sm:h-14 sm:w-14" />
+          <span>My Wiki</span>
         </h1>
 
         <p class="hero-stagger mt-2.5 text-base font-medium text-[var(--accent)] sm:text-lg" style="--stagger: 1;">
-          by Shubham Shukla · Personal Study, Intuition &amp; Interview Practice System
+          by Shubham Shukla · Interactive CS Study Library
         </p>
 
         <p class="hero-stagger mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[1.05rem]" style="--stagger: 2;">
-          A calm, distraction-free learning studio for mastering Data Structures &amp; Algorithms. Drill cleanly from any <span class="font-medium text-[var(--text)]">DSA Topic → Concept Map → Logic Hero → Questions Hub → Split-Pane Question Hero</span> with animated pointer traces, self-drawing Big-O curves, progressive hints, and local revision notes.
+          One calm, book-style desk for core engineering fundamentals. Jump into <span class="font-medium text-[var(--text)]">DSA Atlas</span> or <span class="font-medium text-[var(--text)]">System Design</span> today — with Operating Systems, DBMS, and Computer Networks joining the same reader next.
         </p>
 
         <div class="hero-stagger mt-7 flex flex-wrap items-center gap-3" style="--stagger: 3;">
           <a
-            href={`${baseUrl}topics/arrays`}
+            href={`${baseUrl}dsa`}
             class="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--accent-contrast)] shadow-sm transition-opacity hover:opacity-90"
           >
-            Start with Arrays →
+            Open DSA Atlas →
           </a>
           <a
-            href={`${baseUrl}topics`}
-            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-muted)]"
-          >
-            Browse All {stats.topics} Topics
-          </a>
-          <a
-            href={`${baseUrl}questions`}
+            href={`${baseUrl}system-design`}
             class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--accent)]/45 bg-[var(--accent)]/10 px-5 py-3 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
           >
-            Practice Question Bank
+            Open System Design →
           </a>
         </div>
       </div>
 
-      <!-- Study Library Summary Card -->
+      <!-- Library Snapshot Card -->
       <div class="hero-stagger lg:col-span-5" style="--stagger: 3;">
         <div
           data-sheen
           class="card-sheen rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm"
         >
           <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-            What&apos;s Inside
+            Library Status
           </p>
           <p class="mt-2 font-display text-3xl font-semibold text-[var(--text)]">
-            {stats.topics} Interactive Books
+            2 Live · 3 Planned
           </p>
           <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-            Each topic wraps its introduction, concept map, numbered subtopics (<span class="inline-code">x.y</span>), and practice questions with GeeksforGeeks Practice links into one reader.
+            Every track uses the same distraction-free interactive book layout, numbered subtopics (<span class="inline-code">x.y</span>), and clear trade-off notes.
           </p>
 
           <div class="mt-6 grid grid-cols-3 gap-2.5 text-center">
             <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.topics}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">Topics</span>
+              <span class="block font-display text-xl font-semibold text-[var(--text)]">{dsaStats.topics + sdStats.topics}</span>
+              <span class="text-[11px] font-medium text-[var(--text-muted)]">Live Books</span>
             </div>
             <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.logics}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">Subtopics</span>
+              <span class="block font-display text-xl font-semibold text-[var(--text)]">{dsaStats.questions}</span>
+              <span class="text-[11px] font-medium text-[var(--text-muted)]">DSA Qs</span>
             </div>
             <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.questions}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">Questions</span>
+              <span class="block font-display text-xl font-semibold text-[var(--text)]">{sdStats.subtopics}</span>
+              <span class="text-[11px] font-medium text-[var(--text-muted)]">SD Notes</span>
             </div>
           </div>
         </div>
@@ -122,146 +94,85 @@ const flowSteps = [
     </div>
   </section>
 
-  <!-- Interactive Visual Learning Showcase -->
-  <section class="border-b border-[var(--border)] py-14 sm:py-16">
-    <div class="mx-auto max-w-6xl space-y-8 px-4 sm:px-6">
-      <SectionHeader
-        eyebrow="Visual Learning Lab"
-        title="See Every Algorithm Before Coding It"
-        subtitle="Interact directly with animated pointer traces and self-drawing Big-O growth curves built right into your topic and question pages."
-      />
-      <ArrayPointerVisualizer id="home-demo-viz" trace={heroDemoTrace} />
-      <ComplexityCurvesChart id="home-bigo" />
-    </div>
-  </section>
-
-  <!-- 5-Step Navigation Architecture Strip -->
-  <section class="border-b border-[var(--border)] py-12 sm:py-16">
+  <!-- All 5 Tracks Directory -->
+  <section id="tracks" class="py-14 sm:py-20">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <SectionHeader
-        eyebrow="Learning Architecture"
-        title="How Every Topic Flows"
-        subtitle="Click any stage below to jump into a live example of the 5-level navigation hierarchy."
+        eyebrow="Choose a Track"
+        title="Computer Science & Engineering Tracks"
+        subtitle="Select any live section to open its roadmap and interactive books."
       />
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {flowSteps.map((s) => (
-          <a
-            href={s.href}
-            data-sheen
-            class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
-          >
-            <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-              Step {s.step}
-            </span>
-            <span class="mt-1.5 flex items-center justify-between font-display text-lg font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
-              <span>{s.title}</span>
-              <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">→</span>
-            </span>
-            <span class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">{s.desc}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {WIKI_TRACKS.map((track) => {
+          const isLive = track.status === 'live';
+          const href = `${baseUrl}${track.route}`;
+          return isLive ? (
+            <a
+              href={href}
+              data-reveal
+              data-sheen
+              class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <Badge variant="accent">{track.accentBadge}</Badge>
+                <span class="text-xs font-medium text-[var(--text-muted)]">{track.phaseCount}</span>
+              </div>
 
-  <!-- Featured & All Topics Grid -->
-  <section class="border-b border-[var(--border)] py-16 sm:py-20">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeader
-          eyebrow="Explore Topics"
-          title="DSA Topic Directory"
-          subtitle="Time & Space Complexity and Arrays are populated with your complete wiki notes and 31 curated problems; all other roadmap topics include live concept maps, logic templates, and starter problems."
-        />
-        <a
-          href={`${baseUrl}topics`}
-          class="mb-8 inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-        >
-          Filter by Phase →
-        </a>
-      </div>
-
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {topics.map((topic) => (
-          <article
-            data-reveal
-            data-sheen
-            class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <Badge variant="accent">Phase {topic.phase}</Badge>
-              <span class="text-xs font-medium text-[var(--text-muted)]">{topic.days}</span>
-            </div>
-
-            <a href={`${baseUrl}topics/${topic.slug}`} class="mt-3 block">
-              <h3 class="font-display text-2xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
-                {topic.name}
+              <h3 class="mt-4 font-display text-2xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
+                {track.title}
               </h3>
               <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                {topic.summary}
+                {track.summary}
               </p>
-            </a>
 
-            <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)]/60 pt-4 mt-5 text-xs font-semibold">
-              <div class="flex items-center gap-3 text-[var(--text-muted)]">
-                <a href={`${baseUrl}topics/${topic.slug}`} class="hover:text-[var(--accent)]">
-                  {topic.logics.length} Subtopics →
-                </a>
-                <a href={`${baseUrl}topics/${topic.slug}/questions`} class="hover:text-[var(--accent)]">
-                  {topic.questions.length} Questions →
-                </a>
+              <ul class="mt-4 space-y-1.5 text-xs text-[var(--text-muted)]">
+                {track.highlights.map((h) => (
+                  <li class="flex items-start gap-2">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div class="mt-auto flex items-center justify-between border-t border-[var(--border)]/60 pt-4 mt-5 text-xs font-semibold">
+                <span class="font-mono text-[var(--text-muted)]">/my-wiki/{track.route}</span>
+                <span class="text-[var(--accent)]">Open Track →</span>
               </div>
-              <a href={`${baseUrl}topics/${topic.slug}`} class="text-[var(--accent)] hover:underline">
-                Open Topic
-              </a>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+            </a>
+          ) : (
+            <article
+              data-reveal
+              class="flex flex-col rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)]/65 p-6 opacity-85"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <Badge variant="outline">{track.accentBadge}</Badge>
+                <span class="text-xs font-medium text-[var(--text-muted)]">{track.phaseCount}</span>
+              </div>
 
-  <!-- Phase 1 -> 8 Roadmap Timeline -->
-  <section class="border-b border-[var(--border)] py-16 sm:py-20">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <SectionHeader
-        eyebrow="Roadmap · 6–12 Weeks"
-        title="Phase-by-Phase Study Plan"
-        subtitle="Direct interactive edition of your topic-wise roadmap from dsa/README.md. Click any topic pill to open its hero page."
-      />
-      <PhaseRoadmap />
-    </div>
-  </section>
+              <h3 class="mt-4 font-display text-2xl font-semibold text-[var(--text)]">
+                {track.title}
+              </h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                {track.summary}
+              </p>
 
-  <!-- Interview Patterns Matrix (modeled on Chronicles SkillsMatrix) -->
-  <section class="py-16 sm:py-20">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeader
-          eyebrow="Pattern Recognition"
-          title="Core Interview Patterns Matrix"
-          subtitle="Jump straight from a problem cue to its reusable logic deep-dive."
-        />
-        <a
-          href={`${baseUrl}patterns`}
-          class="mb-8 inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-        >
-          View Full Matrix →
-        </a>
-      </div>
+              <ul class="mt-4 space-y-1.5 text-xs text-[var(--text-muted)]">
+                {track.highlights.map((h) => (
+                  <li class="flex items-start gap-2">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--border)]" aria-hidden="true"></span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {INTERVIEW_PATTERNS.slice(0, 12).map((p) => (
-          <a
-            href={`${baseUrl}topics/${p.topicSlug}?page=${p.logicSlug}`}
-            data-sheen
-            class="card-sheen rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--accent)]"
-          >
-            <p class="font-display text-base font-semibold text-[var(--text)]">{p.name}</p>
-            <p class="mt-1 text-xs leading-snug text-[var(--text-muted)]">{p.cue}</p>
-          </a>
-        ))}
+              <div class="mt-auto flex items-center justify-between border-t border-[var(--border)]/50 pt-4 mt-5 text-xs font-medium text-[var(--text-muted)]">
+                <span class="font-mono">/my-wiki/{track.route}</span>
+                <span>Coming soon</span>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </div>
   </section>
