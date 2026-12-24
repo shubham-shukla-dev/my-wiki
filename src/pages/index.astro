@@ -8,14 +8,15 @@ import { getTotalStats } from '../data/dsa';
 import { getSdStats } from '../data/systemDesign';
 import { getOsStats } from '../data/os';
 import { getDbmsStats } from '../data/dbms';
+import { getCnStats } from '../data/computerNetworks';
 
 const dsaStats = getTotalStats();
 const sdStats = getSdStats();
 const osStats = getOsStats();
 const dbmsStats = getDbmsStats();
+const cnStats = getCnStats();
 const liveCount = WIKI_TRACKS.filter((t) => t.status === 'live').length;
-const upcomingCount = WIKI_TRACKS.filter((t) => t.status !== 'live').length;
-const totalLiveBooks = dsaStats.topics + sdStats.topics + osStats.topics + dbmsStats.topics;
+const totalLiveBooks = dsaStats.topics + sdStats.topics + osStats.topics + dbmsStats.topics + cnStats.topics;
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -47,7 +48,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </p>
 
         <p class="hero-stagger mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[1.05rem]" style="--stagger: 2;">
-          One calm, book-style desk for core engineering fundamentals. Jump into <span class="font-medium text-[var(--text)]">DSA Atlas</span>, <span class="font-medium text-[var(--text)]">System Design</span>, <span class="font-medium text-[var(--text)]">Operating Systems</span>, or <span class="font-medium text-[var(--text)]">DBMS</span> today — with Computer Networks joining next.
+          One calm, book-style desk for core engineering fundamentals — all five tracks are live: <span class="font-medium text-[var(--text)]">DSA Atlas, System Design, Operating Systems, DBMS, and Computer Networks</span>.
         </p>
 
         <div class="hero-stagger mt-7 flex flex-wrap items-center gap-3" style="--stagger: 3;">
@@ -65,15 +66,21 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
           </a>
           <a
             href={`${baseUrl}os`}
-            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             OS →
           </a>
           <a
             href={`${baseUrl}dbms`}
-            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
           >
             DBMS →
+          </a>
+          <a
+            href={`${baseUrl}computer-networks`}
+            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            CN →
           </a>
         </div>
       </div>
@@ -88,7 +95,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
             Library Status
           </p>
           <p class="mt-2 font-display text-3xl font-semibold text-[var(--text)]">
-            {liveCount} Live · {upcomingCount} Planned
+            All {liveCount} Tracks Live
           </p>
           <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
             Every track uses the same distraction-free interactive book layout, numbered subtopics (<span class="inline-code">x.y</span>), and clear trade-off notes.
@@ -104,7 +111,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
               <span class="text-[11px] font-medium text-[var(--text-muted)]">DSA Qs</span>
             </div>
             <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{sdStats.subtopics + osStats.subtopics + dbmsStats.subtopics}</span>
+              <span class="block font-display text-xl font-semibold text-[var(--text)]">{sdStats.subtopics + osStats.subtopics + dbmsStats.subtopics + cnStats.subtopics}</span>
               <span class="text-[11px] font-medium text-[var(--text-muted)]">CS Notes</span>
             </div>
           </div>

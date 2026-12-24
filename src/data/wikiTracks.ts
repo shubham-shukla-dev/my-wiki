@@ -73,15 +73,15 @@ export const WIKI_TRACKS: WikiTrack[] = [
       'SQL joins, window functions & query execution',
       'Locks, MVCC, isolation levels & WAL recovery',
     ],
-    accentBadge: 'Live · New',
+    accentBadge: 'Live',
   },
   {
     id: 'computer-networks',
     title: 'Computer Networks',
     shortTitle: 'CN',
     route: 'computer-networks',
-    status: 'upcoming',
-    phaseCount: 'Planned Track',
+    status: 'live',
+    phaseCount: '4 Phases · 8 Books',
     summary:
       'OSI & TCP/IP models, subnetting & CIDR, TCP handshake & congestion control, UDP, HTTP/HTTPS, TLS, DNS resolution, and routing.',
     highlights: [
@@ -89,6 +89,6 @@ export const WIKI_TRACKS: WikiTrack[] = [
       'TCP reliability, flow & congestion control vs UDP',
       'DNS, HTTP, TLS handshake & reverse proxies',
     ],
-    accentBadge: 'Planned',
+    accentBadge: 'Live · New',
   },
 ];
