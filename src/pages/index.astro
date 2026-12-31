@@ -50,57 +50,6 @@ const TRACK_STYLE: Record<string, { accent: string; soft: string; icon: string; 
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>`,
   },
 };
-
-const quickJumpBooks = [
-  {
-    track: 'DSA',
-    title: 'Time & Space Complexity',
-    meta: 'Phase 1 · Big-O proofs & loop math',
-    href: `${baseUrl}topics/time-and-space-complexity`,
-    accent: 'var(--accent-dsa)',
-    soft: 'var(--accent-dsa-soft)',
-  },
-  {
-    track: 'DSA',
-    title: 'Arrays & Sliding Window',
-    meta: 'Phase 1 · Two pointers, Kadane & prefix sum',
-    href: `${baseUrl}topics/arrays`,
-    accent: 'var(--accent-dsa)',
-    soft: 'var(--accent-dsa-soft)',
-  },
-  {
-    track: 'System Design',
-    title: 'System Design Fundamentals',
-    meta: 'Book 1 · Scaling, latency math & SLAs',
-    href: `${baseUrl}system-design/fundamentals`,
-    accent: 'var(--accent-sd)',
-    soft: 'var(--accent-sd-soft)',
-  },
-  {
-    track: 'OS',
-    title: 'Processes & Threads',
-    meta: 'Book 2 · PCB, context switch & states',
-    href: `${baseUrl}os/processes-and-threads`,
-    accent: 'var(--accent-os)',
-    soft: 'var(--accent-os-soft)',
-  },
-  {
-    track: 'DBMS',
-    title: 'Indexing & B+ Trees',
-    meta: 'Book 5 · Primary, secondary & query speed',
-    href: `${baseUrl}dbms/indexing-and-btrees`,
-    accent: 'var(--accent-dbms)',
-    soft: 'var(--accent-dbms-soft)',
-  },
-  {
-    track: 'CN',
-    title: 'TCP Internals & Handshake',
-    meta: 'Book 5 · 3-way handshake, states & reliability',
-    href: `${baseUrl}computer-networks/tcp-internals`,
-    accent: 'var(--accent-cn)',
-    soft: 'var(--accent-cn-soft)',
-  },
-];
 ---
 
 <BaseLayout
@@ -148,10 +97,10 @@ const quickJumpBooks = [
       </button>
     </section>
 
-    <!-- Favorites: All 5 Tracks -->
-    <section aria-labelledby="favorites-heading">
+    <!-- Library: All 5 Tracks -->
+    <section aria-labelledby="library-heading">
       <div class="section-header-row">
-        <h2 id="favorites-heading" class="section-title-sm">Favorites</h2>
+        <h2 id="library-heading" class="section-title-sm">Library</h2>
         <span class="section-caption">{WIKI_TRACKS.length} tracks · {totalBooks} interactive books</span>
       </div>
 
@@ -176,31 +125,6 @@ const quickJumpBooks = [
             </a>
           );
         })}
-      </div>
-    </section>
-
-    <!-- Quick Jump Shelf -->
-    <section aria-labelledby="shelf-heading">
-      <div class="section-header-row">
-        <h2 id="shelf-heading" class="section-title-sm">Quick Jump</h2>
-        <span class="section-caption">Start reading right away</span>
-      </div>
-
-      <div class="shelf-grid">
-        {quickJumpBooks.map((book) => (
-          <a
-            href={book.href}
-            class="glass-card interactive shelf-card"
-            style={`--section-accent:${book.accent};--section-accent-soft:${book.soft};`}
-          >
-            <div class="shelf-top">
-              <span class="subject-chip">{book.track}</span>
-              <span class="text-xs text-[var(--ink-muted)]" aria-hidden="true">→</span>
-            </div>
-            <h3 class="shelf-title">{book.title}</h3>
-            <p class="shelf-meta">{book.meta}</p>
-          </a>
-        ))}
       </div>
     </section>
   </div>
