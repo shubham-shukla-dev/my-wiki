@@ -61,34 +61,31 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       </div>
 
       <div class="lg:col-span-5">
-        <div
-          data-sheen
-          class="card-sheen rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm"
-        >
+        <div class="rounded-2xl bg-[var(--surface)] p-6 sm:p-8" style="box-shadow: var(--shadow-soft);">
           <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
             Track Snapshot
           </p>
           <p class="mt-2 font-display text-3xl font-semibold text-[var(--text)]">
             {stats.topics} Interactive Books
           </p>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-            Each book blends clear layering diagrams, subnetting calculations, protocol comparison tables, interview Q&amp;A, and 30-second recaps.
+          <p class="mt-2 max-w-[44ch] text-sm leading-relaxed text-[var(--text-muted)]">
+            Blends clear layering flows, subnetting math, protocol tables, follow-up interview Q&amp;A, and 30-second recaps.
           </p>
 
-          <div class="mt-6 grid grid-cols-3 gap-2.5 text-center">
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.phases}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">Phases</span>
+          <dl class="mt-6 grid grid-cols-3 gap-4 border-t border-[var(--border)]/60 pt-6">
+            <div>
+              <dt class="text-xs font-medium text-[var(--text-muted)]">Phases</dt>
+              <dd class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{stats.phases}</dd>
             </div>
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.subtopics}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">Subtopics</span>
+            <div>
+              <dt class="text-xs font-medium text-[var(--text-muted)]">Subtopics</dt>
+              <dd class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{stats.subtopics}</dd>
             </div>
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{stats.interviewQs}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">Q&amp;A Checks</span>
+            <div>
+              <dt class="text-xs font-medium text-[var(--text-muted)]">Q&amp;A Checks</dt>
+              <dd class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{stats.interviewQs}</dd>
             </div>
-          </div>
+          </dl>
         </div>
       </div>
     </div>

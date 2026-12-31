@@ -28,6 +28,27 @@
   --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Standardized 8px spacing grid tokens */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+
+  /* Radii, elevation, measure & motion tokens */
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.25rem;
+  --shadow-soft: 0 8px 24px -18px rgb(0 0 0 / 0.16);
+  --shadow-popover: 0 18px 40px -16px rgb(0 0 0 / 0.2);
+  --measure: 65ch;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* =========================================================
@@ -231,8 +252,47 @@ body {
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  line-height: 1.68;
+  font-size: 1rem;
+  line-height: 1.62;
   min-height: 100dvh;
+  text-align: start;
+}
+
+/* Global accessible keyboard focus rings (3:1+ contrast, never visible on mouse clicks) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:where(button, input, select, textarea):disabled,
+:where([aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .card-sheen,
+  .kindle-page-frame,
+  .AppearancePopover {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Deliberate text wrapping & long-URL protection (never on *) */
+:where(h1, h2, h3, h4, th) {
+  text-wrap: balance;
+}
+
+:where(p, li, blockquote) {
+  overflow-wrap: break-word;
+}
+
+:where(main p, .kindle-prose p, .kindle-prose li) {
+  text-wrap: pretty;
 }
 
 .font-display {
@@ -241,15 +301,15 @@ body {
 }
 
 .fluid-hero-title {
-  font-size: clamp(2.05rem, 1.35rem + 2.9vw, 3.5rem);
-  line-height: 1.09;
-  letter-spacing: -0.03em;
+  font-size: clamp(2rem, 1.35rem + 2.4vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
 .fluid-section-title {
-  font-size: clamp(1.55rem, 1.18rem + 1.6vw, 2.25rem);
+  font-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.15rem);
   line-height: 1.18;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.02em;
 }
 
 /* Viewport-aware anchored Appearance Studio popover */
@@ -261,12 +321,12 @@ body {
   width: min(23.5rem, calc(100dvw - 1.5rem));
   max-height: calc(100dvh - 5rem);
   overflow-y: auto;
-  border-radius: 1.1rem;
+  border-radius: var(--radius-card);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 20px 46px -14px rgb(0 0 0 / 0.22);
-  padding: 1rem;
+  box-shadow: var(--shadow-popover);
+  padding: var(--space-4);
 }
 
 @supports (position-area: block-end) {
@@ -390,9 +450,9 @@ section,
 article,
 nav {
   transition:
-    background-color 260ms ease,
-    border-color 220ms ease,
-    color 180ms ease;
+    background-color var(--dur-base) ease-out,
+    border-color var(--dur-base) ease-out,
+    color var(--dur-fast) ease-out;
 }
 
 /* Sticky header reading progress bar */
@@ -577,11 +637,11 @@ nav {
 
   :where(button, a[class*="rounded-"]) {
     transition:
-      transform 160ms ease-out,
-      box-shadow 180ms ease-out,
-      background-color 200ms ease,
-      border-color 200ms ease,
-      color 160ms ease;
+      transform var(--dur-fast) ease-out,
+      box-shadow var(--dur-base) ease-out,
+      background-color var(--dur-fast) ease-out,
+      border-color var(--dur-fast) ease-out,
+      color var(--dur-fast) ease-out;
   }
   :where(button, a[class*="rounded-"]):active {
     transform: scale(0.985);
@@ -981,20 +1041,17 @@ nav {
 }
 
 .kindle-page-frame {
-  border-radius: 1.25rem;
-  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  border: 1px solid color-mix(in oklab, var(--border) 82%, transparent);
   background: var(--surface);
-  box-shadow:
-    0 1px 0 color-mix(in oklab, var(--border) 65%, transparent),
-    0 18px 42px -28px rgb(0 0 0 / 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow: var(--shadow-soft);
   overflow: hidden;
 }
 
 .kindle-prose {
   font-size: var(--book-font-size);
-  line-height: 1.82;
-  max-width: 72ch;
+  line-height: 1.65;
+  max-width: var(--measure);
 }
 
 .kindle-shell {
@@ -1167,7 +1224,7 @@ body.kindle-focus-mode [data-site-shell] {
 }
 
 .kindle-book.is-expanded .kindle-prose {
-  max-width: 76ch;
+  max-width: 68ch;
 }
 
 @media (prefers-reduced-motion: no-preference) {

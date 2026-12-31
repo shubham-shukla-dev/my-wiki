@@ -27,178 +27,108 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   title="My Wiki — CS & Engineering Knowledge Hub"
   description="Structured interactive books covering DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks."
 >
-  <!-- Main Hub Hero -->
-  <section class="relative overflow-hidden border-b border-[var(--border)]">
-    <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-10 pb-14 sm:px-6 sm:pt-14 sm:pb-16 lg:grid-cols-12 lg:gap-12">
+  <!-- Main Hub Hero: 3-Second Clarity, Single Primary CTA, Flattened Snapshot -->
+  <section class="border-b border-[var(--border)]/70">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12">
       <div class="lg:col-span-7">
-        <div class="hero-stagger inline-flex flex-wrap items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-muted)]" style="--stagger: 0;">
+        <p class="hero-stagger inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]" style="--stagger: 0;">
           <span class="LivePulse h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-          <span class="font-semibold text-[var(--text)]">My Wiki</span>
-          <span aria-hidden="true" class="text-[var(--border)]">|</span>
-          <span>5 Core Computer Science Tracks</span>
-        </div>
+          <span>5 Core CS Tracks · All Live</span>
+        </p>
 
-        <h1 class="hero-stagger fluid-hero-title mt-5 flex flex-wrap items-center gap-3.5 font-display font-semibold text-[var(--text)] sm:gap-4" style="--stagger: 1;">
-          <DsaCrest class="h-12 w-12 shrink-0 drop-shadow-sm sm:h-14 sm:w-14" />
+        <h1 class="hero-stagger fluid-hero-title mt-4 flex flex-wrap items-center gap-4 font-display font-semibold text-[var(--text)]" style="--stagger: 1;">
+          <DsaCrest class="h-12 w-12 shrink-0 sm:h-14 sm:w-14" />
           <span>My Wiki</span>
         </h1>
 
-        <p class="hero-stagger mt-2.5 text-base font-medium text-[var(--accent)] sm:text-lg" style="--stagger: 1;">
-          by Shubham Shukla · Interactive CS Study Library
+        <p class="hero-stagger mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--text-muted)] sm:text-lg" style="--stagger: 2;">
+          A calm, book-style desk for core computer science — <span class="font-medium text-[var(--text)]">DSA Atlas (C++), System Design, OS, DBMS, and Computer Networks</span> — structured for clear reading and interview revision.
         </p>
 
-        <p class="hero-stagger mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-[1.05rem]" style="--stagger: 2;">
-          One calm, book-style desk for core engineering fundamentals — all five tracks are live: <span class="font-medium text-[var(--text)]">DSA Atlas, System Design, Operating Systems, DBMS, and Computer Networks</span>.
-        </p>
-
-        <div class="hero-stagger mt-7 flex flex-wrap items-center gap-3" style="--stagger: 3;">
+        <!-- Single Primary Action + Quiet Secondary Link -->
+        <div class="hero-stagger mt-8 flex flex-wrap items-center gap-4" style="--stagger: 3;">
+          <a
+            href="#tracks"
+            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-contrast)] transition-opacity hover:opacity-90"
+          >
+            <span>Explore All {liveCount} Tracks</span>
+            <span aria-hidden="true">↓</span>
+          </a>
           <a
             href={`${baseUrl}dsa`}
-            class="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--accent)] px-5 py-3 text-sm font-semibold text-[var(--accent-contrast)] shadow-sm transition-opacity hover:opacity-90"
+            class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--text-muted)] hover:text-[var(--accent)]"
           >
-            DSA Atlas →
-          </a>
-          <a
-            href={`${baseUrl}system-design`}
-            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--accent)]/45 bg-[var(--accent)]/10 px-5 py-3 text-sm font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
-          >
-            System Design →
-          </a>
-          <a
-            href={`${baseUrl}os`}
-            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            OS →
-          </a>
-          <a
-            href={`${baseUrl}dbms`}
-            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            DBMS →
-          </a>
-          <a
-            href={`${baseUrl}computer-networks`}
-            class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            CN →
+            <span>Start with DSA Atlas</span>
+            <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>
 
-      <!-- Library Snapshot Card -->
+      <!-- Flattened Library Snapshot (Whitespace & Tonal Shift Instead of Nested Boxes) -->
       <div class="hero-stagger lg:col-span-5" style="--stagger: 3;">
-        <div
-          data-sheen
-          class="card-sheen rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm"
-        >
+        <div class="rounded-2xl bg-[var(--surface)] p-6 sm:p-8" style="box-shadow: var(--shadow-soft);">
           <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Library Status
+            Study Library
           </p>
           <p class="mt-2 font-display text-3xl font-semibold text-[var(--text)]">
-            All {liveCount} Tracks Live
+            {totalLiveBooks} Interactive Books
           </p>
-          <p class="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-            Every track uses the same distraction-free interactive book layout, numbered subtopics (<span class="inline-code">x.y</span>), and clear trade-off notes.
+          <p class="mt-2 max-w-[44ch] text-sm leading-relaxed text-[var(--text-muted)]">
+            Consistent reader across every subject with numbered subtopics, worked examples, and quick 30-second recaps.
           </p>
 
-          <div class="mt-6 grid grid-cols-3 gap-2.5 text-center">
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{totalLiveBooks}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">Live Books</span>
+          <dl class="mt-6 grid grid-cols-3 gap-4 border-t border-[var(--border)]/60 pt-6">
+            <div>
+              <dt class="text-xs font-medium text-[var(--text-muted)]">Tracks</dt>
+              <dd class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{liveCount}</dd>
             </div>
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{dsaStats.questions}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">DSA Qs</span>
+            <div>
+              <dt class="text-xs font-medium text-[var(--text-muted)]">DSA Qs</dt>
+              <dd class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{dsaStats.questions}</dd>
             </div>
-            <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3">
-              <span class="block font-display text-xl font-semibold text-[var(--text)]">{sdStats.subtopics + osStats.subtopics + dbmsStats.subtopics + cnStats.subtopics}</span>
-              <span class="text-[11px] font-medium text-[var(--text-muted)]">CS Notes</span>
+            <div>
+              <dt class="text-xs font-medium text-[var(--text-muted)]">CS Notes</dt>
+              <dd class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{sdStats.subtopics + osStats.subtopics + dbmsStats.subtopics + cnStats.subtopics}</dd>
             </div>
-          </div>
+          </dl>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- All 5 Tracks Directory -->
-  <section id="tracks" class="py-14 sm:py-20">
+  <!-- All 5 Tracks Directory (Clean 8px Grid, Subtle Elevation, No Heavy Clutter) -->
+  <section id="tracks" class="py-16 sm:py-20">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <SectionHeader
         eyebrow="Choose a Track"
         title="Computer Science & Engineering Tracks"
-        subtitle="Select any live section to open its roadmap and interactive books."
+        subtitle="Pick any subject to open its learning path and interactive books."
       />
 
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {WIKI_TRACKS.map((track) => {
-          const isLive = track.status === 'live';
-          const href = `${baseUrl}${track.route}`;
-          return isLive ? (
-            <a
-              href={href}
-              data-reveal
-              data-sheen
-              class="card-sheen group flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)]"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <Badge variant="accent">{track.accentBadge}</Badge>
-                <span class="text-xs font-medium text-[var(--text-muted)]">{track.phaseCount}</span>
-              </div>
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {WIKI_TRACKS.map((track) => (
+          <a
+            href={`${baseUrl}${track.route}`}
+            data-reveal
+            class="group flex flex-col rounded-2xl border border-[var(--border)]/75 bg-[var(--surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] sm:p-8"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <Badge variant="accent">{track.shortTitle}</Badge>
+              <span class="text-xs font-medium text-[var(--text-muted)]">{track.phaseCount}</span>
+            </div>
 
-              <h3 class="mt-4 font-display text-2xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
-                {track.title}
-              </h3>
-              <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                {track.summary}
-              </p>
+            <h3 class="mt-4 font-display text-2xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
+              {track.title}
+            </h3>
+            <p class="mt-2 max-w-[46ch] text-sm leading-relaxed text-[var(--text-muted)]">
+              {track.summary}
+            </p>
 
-              <ul class="mt-4 space-y-1.5 text-xs text-[var(--text-muted)]">
-                {track.highlights.map((h) => (
-                  <li class="flex items-start gap-2">
-                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div class="mt-auto flex items-center justify-between border-t border-[var(--border)]/60 pt-4 mt-5 text-xs font-semibold">
-                <span class="font-mono text-[var(--text-muted)]">/my-wiki/{track.route}</span>
-                <span class="text-[var(--accent)]">Open Track →</span>
-              </div>
-            </a>
-          ) : (
-            <article
-              data-reveal
-              class="flex flex-col rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)]/65 p-6 opacity-85"
-            >
-              <div class="flex items-center justify-between gap-2">
-                <Badge variant="outline">{track.accentBadge}</Badge>
-                <span class="text-xs font-medium text-[var(--text-muted)]">{track.phaseCount}</span>
-              </div>
-
-              <h3 class="mt-4 font-display text-2xl font-semibold text-[var(--text)]">
-                {track.title}
-              </h3>
-              <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-                {track.summary}
-              </p>
-
-              <ul class="mt-4 space-y-1.5 text-xs text-[var(--text-muted)]">
-                {track.highlights.map((h) => (
-                  <li class="flex items-start gap-2">
-                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--border)]" aria-hidden="true"></span>
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div class="mt-auto flex items-center justify-between border-t border-[var(--border)]/50 pt-4 mt-5 text-xs font-medium text-[var(--text-muted)]">
-                <span class="font-mono">/my-wiki/{track.route}</span>
-                <span>Coming soon</span>
-              </div>
-            </article>
-          );
-        })}
+            <div class="mt-auto pt-6 text-sm font-semibold text-[var(--accent)]">
+              Open Track <span aria-hidden="true" class="inline-block transition-transform duration-150 group-hover:translate-x-1">→</span>
+            </div>
+          </a>
+        ))}
       </div>
     </div>
   </section>
