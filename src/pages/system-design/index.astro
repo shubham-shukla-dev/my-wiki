@@ -52,6 +52,12 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
             </div>
 
             <div class="glass-card chapter-index-card">
+              <div class="chapter-index-head" aria-hidden="true">
+                <span>Book</span>
+                <span>Topic</span>
+                <span>Contents</span>
+                <span class="text-right">Action</span>
+              </div>
               <div class="chapter-index-list">
                 {phaseTopics.map((topic) => (
                   <a href={`${baseUrl}system-design/${topic.slug}`} class="chapter-row">

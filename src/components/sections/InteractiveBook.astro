@@ -78,7 +78,7 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
       </p>
     </div>
 
-    <!-- Kindle / Safari Paper Reader Frame -->
+    <!-- Interactive Paper Reader Frame -->
     <div class="kindle-page-frame">
       <!-- Slim top progress hairline -->
       <div class="reader-progress-track" aria-hidden="true">
@@ -420,7 +420,24 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
         nextBtn.textContent = current === total - 1 ? 'Book Complete' : 'Next Page →';
       }
 
-      try { localStorage.setItem(PAGE_KEY, String(current)); } catch {}
+      try {
+        localStorage.setItem(PAGE_KEY, String(current));
+        const track = document.body.dataset.track || 'dsa';
+        localStorage.setItem(
+          'my-wiki-last-book',
+          JSON.stringify({
+            id: bookId,
+            title: document.title.replace(/\s+—\s+My Wiki$/, '').trim(),
+            url: `${window.location.pathname}?page=${current + 1}`,
+            page: current + 1,
+            total,
+            pageTitle: `${tocNum} · ${activeTitle}`,
+            pct,
+            track,
+            updatedAt: Date.now(),
+          })
+        );
+      } catch {}
     };
 
     const goTo = (idx: number) => {

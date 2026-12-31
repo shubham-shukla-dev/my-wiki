@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* =========================================================================
-   MY WIKI — SAFARI GLASS & PAPER DESIGN SYSTEM (Light / Sepia / Dark)
+   MY WIKI — GLASS & PAPER DESIGN SYSTEM (Light / Sepia / Dark)
    Exact precision chrome with calm 3-theme reading sanctuary & full
    backward-compatible aliases for all 17 DSA books & visualizers.
    ========================================================================= */
@@ -379,7 +379,7 @@
 }
 
 /* =========================================================================
-   SAFARI-STYLE TOP BAR, OMNIBAR SEARCH & 3-THEME SWITCHER
+   FROSTED TOP BAR, OMNIBAR SEARCH & 3-THEME SWITCHER
    ========================================================================= */
 .topbar-wrap {
   position: sticky;
@@ -424,6 +424,70 @@ body.kindle-focus-mode .topbar-wrap {
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
+}
+
+/* Learning Path Strip */
+.study-path-card {
+  padding: 10px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.study-path-card::-webkit-scrollbar {
+  display: none;
+}
+
+.study-path-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.study-path-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.study-path-node:hover {
+  color: var(--ink);
+  border-color: var(--tab-accent, var(--border-strong));
+  background: var(--surface-subtle);
+}
+
+.study-path-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tab-accent, var(--accent));
+  flex: none;
+}
+
+.study-path-arrow {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  user-select: none;
+}
+
+.study-path-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--border-strong);
+  flex: none;
 }
 
 .nav-cluster {
@@ -478,7 +542,7 @@ body.kindle-focus-mode .topbar-wrap {
   flex: none;
 }
 
-/* Unified Safari Address & Search Pill */
+/* Unified Search & Navigation Pill */
 .omnibar-wrap {
   position: relative;
   max-width: 520px;
@@ -904,22 +968,96 @@ body.kindle-focus-mode .site-footer {
   color: var(--ink-muted);
 }
 
-/* Favorites Track Grid */
+/* Core Track Cards Grid */
 .favorites-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
   gap: 18px;
 }
 
 .favorite-tile {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 24px;
+  gap: 14px;
+  padding: 22px;
   text-align: left;
   text-decoration: none;
   position: relative;
   overflow: hidden;
+}
+
+.favorite-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.track-diagram-box {
+  height: 76px;
+  width: 100%;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(120% 90% at 10% 0%, var(--section-accent-soft, var(--accent-soft)), transparent 70%),
+    var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  overflow: hidden;
+}
+
+.track-diagram-box svg {
+  width: 100%;
+  height: 100%;
+  max-width: 240px;
+}
+
+.home-stats-strip {
+  margin: 18px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.home-hero-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.continue-reading-card {
+  margin: 22px 0 6px;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.continue-reading-card[hidden] {
+  display: none;
+}
+
+.continue-progress-bar {
+  width: 140px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.continue-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--section-accent, var(--accent));
 }
 
 .favorite-icon {
@@ -1557,7 +1695,7 @@ body.kindle-focus-mode .site-footer {
 }
 
 /* =========================================================================
-   KINDLE / SAFARI PAPER BOOK READER FRAME
+   INTERACTIVE PAPER BOOK READER FRAME
    ========================================================================= */
 .kindle-book {
   --book-font-size: 1.03rem;

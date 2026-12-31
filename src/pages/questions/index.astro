@@ -12,69 +12,84 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 ---
 
 <BaseLayout
-  title="Questions Bank — DSA Atlas"
+  title="Questions Bank — My Wiki"
   description="Searchable and filterable bank of curated DSA problems with hints, dry-run graphs, and C++ solutions."
 >
-  <section class="border-b border-[var(--border)] bg-[var(--surface-muted)]/35">
-    <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
-      <a href={baseUrl} class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text)]">
-        ← Back to DSA Hub
-      </a>
-      <p class="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-        Global Practice Hub
-      </p>
-      <h1 class="fluid-hero-title mt-2 font-display font-semibold text-[var(--text)]">
-        All Practice Questions
-      </h1>
-      <p class="mt-4 max-w-2xl text-base text-[var(--text-muted)] sm:text-lg">
-        Filter across all topics by difficulty, topic, or search by title &amp; pattern.
-      </p>
-    </div>
-  </section>
+  <div class="main-shell">
+    <nav aria-label="Breadcrumb" class="breadcrumb">
+      <a href={baseUrl}>My Wiki</a>
+      <span aria-hidden="true">/</span>
+      <a href={`${baseUrl}dsa`}>DSA Atlas</a>
+      <span aria-hidden="true">/</span>
+      <span class="breadcrumb-current">Questions Bank</span>
+    </nav>
 
-  <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6" data-qbank>
-    <!-- Controls -->
-    <div class="mb-8 grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 md:grid-cols-3">
-      <input
-        type="search"
-        data-q-search
-        placeholder="Search title or pattern..."
-        aria-label="Search questions"
-        class="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none md:col-span-1"
-      />
-      <select
-        data-q-topic
-        aria-label="Filter by topic"
-        class="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-      >
-        <option value="all">All Topics</option>
-        {topics.map((t) => (
-          <option value={t.slug}>{t.name} ({t.questions.length})</option>
+    <header class="hub-header">
+      <div>
+        <span class="hub-eyebrow">Global Practice Hub · C++</span>
+        <h1 class="hub-title">All Practice Questions</h1>
+        <p class="hub-desc">
+          Filter across all topics by difficulty, topic, or search by title &amp; algorithmic pattern.
+        </p>
+        <div class="hub-actions">
+          <a href={`${baseUrl}patterns`} class="pill-cta-secondary">
+            Interview Patterns Matrix
+          </a>
+          <a href={`${baseUrl}dsa`} class="pill-cta-secondary">
+            Back to DSA Atlas
+          </a>
+        </div>
+      </div>
+
+      <span class="class-stat-pill">
+        {allQuestions.length} Problems · {topics.length} Topics
+      </span>
+    </header>
+
+    <section class="mt-2" data-qbank>
+      <!-- Filter Controls -->
+      <div class="glass-card mb-6 grid grid-cols-1 gap-3 p-4 md:grid-cols-3">
+        <input
+          type="search"
+          data-q-search
+          placeholder="Search title or pattern..."
+          aria-label="Search questions"
+          class="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--section-accent)] focus:outline-none"
+        />
+        <select
+          data-q-topic
+          aria-label="Filter by topic"
+          class="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3 text-sm text-[var(--ink)] focus:border-[var(--section-accent)] focus:outline-none"
+        >
+          <option value="all">All Topics ({topics.length})</option>
+          {topics.map((t) => (
+            <option value={t.slug}>{t.name} ({t.questions.length})</option>
+          ))}
+        </select>
+        <select
+          data-q-diff
+          aria-label="Filter by difficulty"
+          class="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3 text-sm text-[var(--ink)] focus:border-[var(--section-accent)] focus:outline-none"
+        >
+          <option value="all">All Difficulties</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+          <option value="Theory">Theory</option>
+        </select>
+      </div>
+
+      <p class="mb-4 text-xs font-medium text-[var(--ink-muted)]">
+        Showing <strong class="text-[var(--ink)]" data-q-count>{allQuestions.length}</strong> of {allQuestions.length} questions
+      </p>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2" data-q-grid>
+        {allQuestions.map((q) => (
+          <QuestionCard topicSlug={q.topicSlug} topicName={q.topicName} question={q} showTopic={true} />
         ))}
-      </select>
-      <select
-        data-q-diff
-        aria-label="Filter by difficulty"
-        class="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-      >
-        <option value="all">All Difficulties</option>
-        <option value="Easy">Easy</option>
-        <option value="Medium">Medium</option>
-        <option value="Hard">Hard</option>
-        <option value="Theory">Theory</option>
-      </select>
-    </div>
-
-    <p class="mb-4 text-xs font-medium text-[var(--text-muted)]">
-      Showing <strong class="text-[var(--text)]" data-q-count>{allQuestions.length}</strong> of {allQuestions.length} questions
-    </p>
-
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2" data-q-grid>
-      {allQuestions.map((q) => (
-        <QuestionCard topicSlug={q.topicSlug} topicName={q.topicName} question={q} showTopic={true} />
-      ))}
-    </div>
-  </section>
+      </div>
+    </section>
+  </div>
 </BaseLayout>
 
 <script>

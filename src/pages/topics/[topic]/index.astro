@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../../components/layout/BaseLayout.astro';
-import Badge from '../../../components/ui/Badge.astro';
 import ComplexityReadingArticle from '../../../components/sections/ComplexityReadingArticle.astro';
 import ArraysConceptBook from '../../../components/sections/ArraysConceptBook.astro';
 import StringsConceptBook from '../../../components/sections/StringsConceptBook.astro';
@@ -30,6 +29,11 @@ export function getStaticPaths() {
 }
 
 const { topic } = Astro.props;
+const allTopics = getAllTopics();
+const topicIndex = allTopics.findIndex((t) => t.slug === topic.slug);
+const prevTopic = topicIndex > 0 ? allTopics[topicIndex - 1] : undefined;
+const nextTopic = topicIndex < allTopics.length - 1 ? allTopics[topicIndex + 1] : undefined;
+
 const isComplexity = topic.slug === 'time-and-space-complexity';
 const isArrays = topic.slug === 'arrays';
 const isStrings = topic.slug === 'strings';
@@ -47,6 +51,7 @@ const isBacktracking = topic.slug === 'recursion-and-backtracking';
 const isDp = topic.slug === 'dynamic-programming';
 const isGreedy = topic.slug === 'greedy';
 const isAdvancedDs = topic.slug === 'advanced-ds';
+
 const usedQIds = new Set<string>();
 let logicQuestionPages = 0;
 topic.logics.forEach((l) => {
@@ -81,144 +86,115 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 ---
 
 <BaseLayout
-  title={`${topic.name} — Topics — DSA Atlas`}
+  title={`${topic.name} — My Wiki`}
   description={topic.summary}
 >
-  <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-    <!-- Breadcrumb -->
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
-      <a href={baseUrl} class="hover:text-[var(--text)]">DSA Hub</a>
+  <article class="main-shell">
+    <nav aria-label="Breadcrumb" class="breadcrumb">
+      <a href={baseUrl}>My Wiki</a>
       <span aria-hidden="true">/</span>
-      <a href={`${baseUrl}topics`} class="hover:text-[var(--text)]">Topics</a>
+      <a href={`${baseUrl}dsa`}>DSA Atlas</a>
       <span aria-hidden="true">/</span>
-      <span class="font-medium text-[var(--text)]">{topic.name}</span>
+      <a href={`${baseUrl}topics`}>Topics</a>
+      <span aria-hidden="true">/</span>
+      <span class="breadcrumb-current">{topic.name}</span>
     </nav>
 
-    <!-- Compact Topic Header: Title Row Standalone, Links + Prerequisites Aligned Below -->
-    <header class="mt-6 border-b border-[var(--border)] pb-8">
-      <div>
+    <header class="hub-header">
+      <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2">
-          <Badge variant="accent">{topic.phaseLabel}</Badge>
-          <Badge>{topic.days}</Badge>
-          <Badge variant="outline">Interactive Book · {totalBookPages} Pages</Badge>
+          <span class="subject-chip">{topic.phaseLabel}</span>
+          <span class="class-stat-pill">{topic.days}</span>
+          <span class="class-stat-pill">Interactive Book · {totalBookPages} Pages</span>
         </div>
 
-        <h1 class="fluid-hero-title mt-4 font-display font-semibold text-[var(--text)]">
-          {topic.name}
-        </h1>
+        <h1 class="hub-title mt-3">{topic.name}</h1>
+        <p class="hub-desc">{topic.heroTagline}</p>
 
-        <p class="mt-3 max-w-3xl text-base font-medium text-[var(--accent)] sm:text-lg">
-          {topic.heroTagline}
-        </p>
+        <div class="hub-actions">
+          <a href="#reading-guide" class="pill-cta-primary">
+            Read Interactive Book ({totalBookPages} Pages) ↓
+          </a>
+          <a href={`${baseUrl}topics/${topic.slug}/questions`} class="pill-cta-secondary">
+            Practice Questions ({topic.questions.length}) →
+          </a>
+          <a href={`${baseUrl}topics/${topic.slug}/revise`} class="pill-cta-secondary">
+            Revise in 30s →
+          </a>
+        </div>
       </div>
 
-      <div class="mt-6 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        <ul class="space-y-2 lg:col-span-6">
-          <li>
-            <a
-              href="#reading-guide"
-              class="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
-            >
-              <span>Read Interactive Book ({totalBookPages} Pages)</span>
-              <span aria-hidden="true">↓</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href={`${baseUrl}topics/${topic.slug}/questions`}
-              class="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              <span>All Questions ({topic.questions.length})</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href={`${baseUrl}topics/${topic.slug}/revise`}
-              class="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/50 px-4 text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)]"
-            >
-              <span>Revise in 30s</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </li>
-        </ul>
-
-        <!-- Prerequisites Panel aligned with action list -->
-        <aside class="lg:col-span-6">
-          <div class="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Prerequisites</p>
-            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
-              {topic.prerequisites.map((pre) => (
-                <li class="flex items-start gap-2.5">
-                  <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-                  <span>{pre}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+      {topic.prerequisites.length > 0 && (
+        <aside class="glass-card p-4 w-full sm:w-auto sm:min-w-[260px] max-w-sm">
+          <p class="text-[0.7rem] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            Prerequisites
+          </p>
+          <ul class="mt-2 space-y-1.5 text-xs text-[var(--ink-secondary)]">
+            {topic.prerequisites.map((pre) => (
+              <li class="flex items-start gap-2">
+                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--section-accent)]" aria-hidden="true"></span>
+                <span>{pre}</span>
+              </li>
+            ))}
+          </ul>
         </aside>
-      </div>
+      )}
     </header>
 
     <!-- ALL Concepts of this Topic inside ONE Unified Interactive Book -->
-    {isComplexity ? (
-      <ComplexityReadingArticle topic={topic} />
-    ) : isArrays ? (
-      <ArraysConceptBook topic={topic} />
-    ) : isStrings ? (
-      <StringsConceptBook topic={topic} />
-    ) : isSorting ? (
-      <SortingConceptBook topic={topic} />
-    ) : isStack ? (
-      <StackConceptBook topic={topic} />
-    ) : isQueue ? (
-      <QueueConceptBook topic={topic} />
-    ) : isLinkedList ? (
-      <LinkedListConceptBook topic={topic} />
-    ) : isHashing ? (
-      <HashingConceptBook topic={topic} />
-    ) : isHeap ? (
-      <HeapConceptBook topic={topic} />
-    ) : isBinaryTree ? (
-      <BinaryTreeConceptBook topic={topic} />
-    ) : isBst ? (
-      <BstConceptBook topic={topic} />
-    ) : isBinarySearch ? (
-      <BinarySearchConceptBook topic={topic} />
-    ) : isGraphs ? (
-      <GraphsConceptBook topic={topic} />
-    ) : isBacktracking ? (
-      <BacktrackingConceptBook topic={topic} />
-    ) : isDp ? (
-      <DpConceptBook topic={topic} />
-    ) : isGreedy ? (
-      <GreedyConceptBook topic={topic} />
-    ) : isAdvancedDs ? (
-      <AdvancedDsConceptBook topic={topic} />
-    ) : (
-      <TopicConceptBook topic={topic} />
-    )}
+    <div class="mt-4">
+      {isComplexity ? (
+        <ComplexityReadingArticle topic={topic} />
+      ) : isArrays ? (
+        <ArraysConceptBook topic={topic} />
+      ) : isStrings ? (
+        <StringsConceptBook topic={topic} />
+      ) : isSorting ? (
+        <SortingConceptBook topic={topic} />
+      ) : isStack ? (
+        <StackConceptBook topic={topic} />
+      ) : isQueue ? (
+        <QueueConceptBook topic={topic} />
+      ) : isLinkedList ? (
+        <LinkedListConceptBook topic={topic} />
+      ) : isHashing ? (
+        <HashingConceptBook topic={topic} />
+      ) : isHeap ? (
+        <HeapConceptBook topic={topic} />
+      ) : isBinaryTree ? (
+        <BinaryTreeConceptBook topic={topic} />
+      ) : isBst ? (
+        <BstConceptBook topic={topic} />
+      ) : isBinarySearch ? (
+        <BinarySearchConceptBook topic={topic} />
+      ) : isGraphs ? (
+        <GraphsConceptBook topic={topic} />
+      ) : isBacktracking ? (
+        <BacktrackingConceptBook topic={topic} />
+      ) : isDp ? (
+        <DpConceptBook topic={topic} />
+      ) : isGreedy ? (
+        <GreedyConceptBook topic={topic} />
+      ) : isAdvancedDs ? (
+        <AdvancedDsConceptBook topic={topic} />
+      ) : (
+        <TopicConceptBook topic={topic} />
+      )}
+    </div>
 
     <!-- Practice Questions Preview -->
-    <section class="mt-14 border-t border-[var(--border)] pt-10">
-      <div class="flex flex-wrap items-end justify-between gap-4">
+    <section class="mt-12">
+      <div class="section-header-row">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">
-            Practice
-          </p>
-          <h2 class="mt-1 font-display text-2xl font-semibold text-[var(--text)] sm:text-3xl">
-            Practice Questions ({topic.questions.length})
-          </h2>
+          <span class="hub-eyebrow mb-0.5">Practice · C++</span>
+          <h2 class="section-title-sm">Practice Questions ({topic.questions.length})</h2>
         </div>
-        <a
-          href={`${baseUrl}topics/${topic.slug}/questions`}
-          class="inline-flex min-h-10 items-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
-        >
+        <a href={`${baseUrl}topics/${topic.slug}/questions`} class="pill-cta-primary">
           Open All Questions →
         </a>
       </div>
 
-      <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {topic.questions.slice(0, 6).map((q) => (
           <QuestionCard topicSlug={topic.slug} question={q} />
         ))}
@@ -226,38 +202,65 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 
       {topic.questions.length > 6 && (
         <div class="mt-6 text-center">
-          <a
-            href={`${baseUrl}topics/${topic.slug}/questions`}
-            class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-6 text-sm font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
+          <a href={`${baseUrl}topics/${topic.slug}/questions`} class="pill-cta-secondary">
             View all {topic.questions.length} {topic.name} questions →
           </a>
         </div>
       )}
     </section>
 
-    <!-- Last Subtopic: Revise in 30 Seconds (Links to its own page) -->
-    <section class="mt-14 border-t border-[var(--border)] pt-10">
+    <!-- Last Subtopic: Revise in 30 Seconds -->
+    <section class="mt-10">
       <a
         href={`${baseUrl}topics/${topic.slug}/revise`}
-        data-sheen
-        class="card-sheen group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)]/50 p-6 transition-colors hover:border-[var(--accent)]"
+        class="glass-card interactive flex flex-wrap items-center justify-between gap-4 p-6 no-underline"
       >
         <div>
-          <p class="text-xs font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Last Subtopic
-          </p>
-          <h2 class="mt-1 font-display text-2xl font-bold text-[var(--text)] group-hover:text-[var(--accent)]">
-            Revise in 30 Seconds
+          <span class="subject-chip">Quick Cheat Sheet</span>
+          <h2 class="mt-2 text-xl font-semibold tracking-tight text-[var(--ink)]">
+            Revise {topic.name} in 30 Seconds
           </h2>
-          <p class="mt-1 text-sm text-[var(--text-muted)]">
-            Core example, key takeaways, and subtopic summary for {topic.name}.
+          <p class="mt-1 text-sm text-[var(--ink-secondary)]">
+            Core example, key takeaways, and subtopic summary for rapid interview prep.
           </p>
         </div>
-        <span class="inline-flex min-h-11 items-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-contrast)]">
-          Open Revision Page →
-        </span>
+        <span class="pill-cta-primary">Open Revision Page →</span>
       </a>
     </section>
+
+    <!-- Prev / Next Topic Book Navigation -->
+    <nav aria-label="Topic navigation" class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {prevTopic ? (
+        <a
+          href={`${baseUrl}topics/${prevTopic.slug}`}
+          class="glass-card interactive p-4 no-underline transition-colors"
+        >
+          <span class="block text-xs text-[var(--ink-muted)]">← Previous Topic</span>
+          <span class="mt-1 block text-base font-semibold text-[var(--ink)]">
+            {prevTopic.name}
+          </span>
+        </a>
+      ) : (
+        <a
+          href={`${baseUrl}dsa`}
+          class="glass-card interactive p-4 no-underline transition-colors"
+        >
+          <span class="block text-xs text-[var(--ink-muted)]">← Track Hub</span>
+          <span class="mt-1 block text-base font-semibold text-[var(--ink)]">DSA Atlas Home</span>
+        </a>
+      )}
+
+      {nextTopic && (
+        <a
+          href={`${baseUrl}topics/${nextTopic.slug}`}
+          class="glass-card interactive p-4 text-right no-underline transition-colors"
+        >
+          <span class="block text-xs text-[var(--ink-muted)]">Next Topic →</span>
+          <span class="mt-1 block text-base font-semibold text-[var(--ink)]">
+            {nextTopic.name}
+          </span>
+        </a>
+      )}
+    </nav>
   </article>
 </BaseLayout>

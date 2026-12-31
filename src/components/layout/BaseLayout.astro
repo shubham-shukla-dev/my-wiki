@@ -10,7 +10,7 @@ interface Props {
 
 const {
   title = 'My Wiki — CS & Engineering Study Library',
-  description = 'Calm, Safari-style interactive study library covering DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks.',
+  description = 'Calm, focused interactive study library covering DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks.',
 } = Astro.props;
 
 const pathname = Astro.url.pathname;
@@ -100,7 +100,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     <script>
       const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
-      // 1. Feathered Safari topbar scroll fade (--scroll-p: 0 -> 1 over 56px)
+      // 1. Feathered topbar scroll fade (--scroll-p: 0 -> 1 over 56px)
       const topbarWrap = document.getElementById('topbarWrap');
       if (topbarWrap) {
         let scrollTick = false;

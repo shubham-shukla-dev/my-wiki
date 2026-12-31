@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../../../components/layout/BaseLayout.astro';
-import Badge from '../../../../components/ui/Badge.astro';
 import QuestionCard from '../../../../components/ui/QuestionCard.astro';
 import { getAllTopics } from '../../../../data/dsa';
 
@@ -20,57 +19,57 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 ---
 
 <BaseLayout
-  title={`Questions — ${topic.name} — DSA Atlas`}
-  description={`Curated ${topic.name} interview questions with pattern filters, difficulty filters, progress tracking, and dedicated Question Hero pages.`}
+  title={`Questions — ${topic.name} — My Wiki`}
+  description={`Curated ${topic.name} interview questions with pattern filters, difficulty filters, and dedicated Question pages.`}
 >
-  <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
-      <a href={baseUrl} class="hover:text-[var(--text)]">DSA Hub</a>
+  <article class="main-shell">
+    <nav aria-label="Breadcrumb" class="breadcrumb">
+      <a href={baseUrl}>My Wiki</a>
       <span aria-hidden="true">/</span>
-      <a href={`${baseUrl}topics`} class="hover:text-[var(--text)]">Topics</a>
+      <a href={`${baseUrl}dsa`}>DSA Atlas</a>
       <span aria-hidden="true">/</span>
-      <a href={`${baseUrl}topics/${topic.slug}`} class="hover:text-[var(--text)]">{topic.name}</a>
+      <a href={`${baseUrl}topics`}>Topics</a>
       <span aria-hidden="true">/</span>
-      <span class="font-medium text-[var(--text)]">Questions</span>
+      <a href={`${baseUrl}topics/${topic.slug}`}>{topic.name}</a>
+      <span aria-hidden="true">/</span>
+      <span class="breadcrumb-current">Questions</span>
     </nav>
 
-    <header class="mt-6 grid grid-cols-1 items-center gap-6 border-b border-[var(--border)] pb-8 lg:grid-cols-12">
-      <div class="lg:col-span-8">
-        <div class="flex flex-wrap items-center gap-2">
-          <Badge variant="accent">Step 4 · Questions Hub</Badge>
-          <Badge variant="outline">{topic.phaseLabel}</Badge>
-        </div>
-        <h1 class="fluid-hero-title mt-4 font-display font-semibold text-[var(--text)]">
-          {topic.name} Practice Questions
-        </h1>
-        <p class="mt-3 max-w-2xl text-base text-[var(--text-muted)] sm:text-lg">
-          Filter by logic pattern or difficulty. Click any card to open its full question page with progressive hints, dry-run flow graph, C++ solution, and GeeksforGeeks Practice link.
+    <header class="hub-header">
+      <div>
+        <span class="hub-eyebrow">{topic.phaseLabel} · Practice Questions</span>
+        <h1 class="hub-title">{topic.name} Practice Questions</h1>
+        <p class="hub-desc">
+          Filter by pattern or difficulty. Click any card to inspect progressive hints, dry-run flow graph, C++ solution, and practice links.
         </p>
-        <div class="mt-5 flex flex-wrap gap-3">
-          <a
-            href={`${baseUrl}topics/${topic.slug}`}
-            class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
+        <div class="hub-actions">
+          <a href={`${baseUrl}topics/${topic.slug}`} class="pill-cta-secondary">
             ← Back to {topic.name} Book
+          </a>
+          <a href={`${baseUrl}topics/${topic.slug}/revise`} class="pill-cta-secondary">
+            Revise in 30s
           </a>
         </div>
       </div>
 
+      <span class="class-stat-pill">
+        {topic.questions.length} Questions · {patterns.length} Patterns
+      </span>
     </header>
 
-    <section class="mt-8" data-topic-qfilter>
-      <div class="mb-6 grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 md:grid-cols-3">
+    <section class="mt-2" data-topic-qfilter>
+      <div class="glass-card mb-6 grid grid-cols-1 gap-3 p-4 md:grid-cols-3">
         <input
           type="search"
           data-tq-search
           placeholder="Search question..."
           aria-label="Search topic questions"
-          class="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+          class="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--section-accent)] focus:outline-none"
         />
         <select
           data-tq-pattern
           aria-label="Filter by pattern"
-          class="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+          class="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3 text-sm text-[var(--ink)] focus:border-[var(--section-accent)] focus:outline-none"
         >
           <option value="all">All Patterns</option>
           {patterns.map((p) => (
@@ -80,7 +79,7 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         <select
           data-tq-diff
           aria-label="Filter by difficulty"
-          class="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+          class="h-10 rounded-xl border border-[var(--border)] bg-[var(--surface-solid)] px-3 text-sm text-[var(--ink)] focus:border-[var(--section-accent)] focus:outline-none"
         >
           <option value="all">All Difficulties</option>
           <option value="Easy">Easy</option>
@@ -90,11 +89,11 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         </select>
       </div>
 
-      <p class="mb-4 text-xs font-medium text-[var(--text-muted)]">
-        Showing <strong class="text-[var(--text)]" data-tq-count>{topic.questions.length}</strong> of {topic.questions.length} questions
+      <p class="mb-4 text-xs font-medium text-[var(--ink-muted)]">
+        Showing <strong class="text-[var(--ink)]" data-tq-count>{topic.questions.length}</strong> of {topic.questions.length} questions
       </p>
 
-      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {topic.questions.map((q) => (
           <QuestionCard topicSlug={topic.slug} question={q} />
         ))}

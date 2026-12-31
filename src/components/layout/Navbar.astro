@@ -73,6 +73,22 @@ const searchIndex: SearchItem[] = [
     href: `${baseUrl}patterns`,
     q: 'patterns matrix two pointers sliding window templates'.toLowerCase(),
   },
+  {
+    group: 'DSA Atlas',
+    track: 'dsa',
+    title: 'All 17 DSA Topics Directory',
+    meta: 'Browse all data structures & algorithms chapters by phase',
+    href: `${baseUrl}topics`,
+    q: 'topics directory all chapters dsa atlas'.toLowerCase(),
+  },
+  {
+    group: 'DSA Atlas',
+    track: 'dsa',
+    title: '8-Phase DSA Study Roadmap',
+    meta: 'Sequenced curriculum from arrays to DP & graphs',
+    href: `${baseUrl}roadmap`,
+    q: 'roadmap curriculum phases study plan sequence'.toLowerCase(),
+  },
   // All 17 DSA Books
   ...dsaTopics.map((t) => ({
     group: 'DSA Atlas',
@@ -121,17 +137,21 @@ const searchIndex: SearchItem[] = [
 ];
 
 const serializedIndex = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
-const backFallback = pathname.includes('/topics/')
-  ? `${baseUrl}dsa`
-  : pathname.includes('/system-design/')
-    ? `${baseUrl}system-design`
-    : pathname.includes('/os/')
-      ? `${baseUrl}os`
-      : pathname.includes('/dbms/')
-        ? `${baseUrl}dbms`
-        : pathname.includes('/computer-networks/')
-          ? `${baseUrl}computer-networks`
-          : baseUrl;
+const backFallback =
+  pathname.includes('/topics') ||
+  pathname.includes('/questions') ||
+  pathname.includes('/patterns') ||
+  pathname.includes('/roadmap')
+    ? `${baseUrl}dsa`
+    : pathname.includes('/system-design/')
+      ? `${baseUrl}system-design`
+      : pathname.includes('/os/')
+        ? `${baseUrl}os`
+        : pathname.includes('/dbms/')
+          ? `${baseUrl}dbms`
+          : pathname.includes('/computer-networks/')
+            ? `${baseUrl}computer-networks`
+            : baseUrl;
 ---
 
 <div class="topbar-wrap" id="topbarWrap">

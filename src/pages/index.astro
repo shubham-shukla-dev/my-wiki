@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
 import { WIKI_TRACKS } from '../data/wikiTracks';
-import { getTotalStats } from '../data/dsa';
+import { DSA_PHASES, INTERVIEW_PATTERNS, getTotalStats } from '../data/dsa';
 import { getSdStats } from '../data/systemDesign';
 import { getOsStats } from '../data/os';
 import { getDbmsStats } from '../data/dbms';
@@ -12,52 +12,144 @@ const sdStats = getSdStats();
 const osStats = getOsStats();
 const dbmsStats = getDbmsStats();
 const cnStats = getCnStats();
-const totalBooks = dsaStats.topics + sdStats.topics + osStats.topics + dbmsStats.topics + cnStats.topics;
+const totalBooks =
+  dsaStats.topics + sdStats.topics + osStats.topics + dbmsStats.topics + cnStats.topics;
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-const TRACK_STYLE: Record<string, { accent: string; soft: string; icon: string; count: string }> = {
+const TRACK_STYLE: Record<
+  string,
+  { accent: string; soft: string; icon: string; diagram: string; count: string }
+> = {
   dsa: {
     accent: 'var(--accent-dsa)',
     soft: 'var(--accent-dsa-soft)',
     count: `${dsaStats.topics} books · ${dsaStats.questions} Qs`,
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+    diagram: `<svg viewBox="0 0 220 56" fill="none" aria-hidden="true">
+      <line x1="110" y1="12" x2="68" y2="36" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.6"/>
+      <line x1="110" y1="12" x2="152" y2="36" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.6"/>
+      <line x1="68" y1="36" x2="46" y2="48" stroke="currentColor" stroke-opacity="0.25" stroke-width="1.4"/>
+      <line x1="68" y1="36" x2="90" y2="48" stroke="var(--section-accent)" stroke-width="1.8"/>
+      <circle cx="110" cy="12" r="6" fill="var(--section-accent)"/>
+      <circle cx="68" cy="36" r="5" fill="var(--section-accent)" fill-opacity="0.8"/>
+      <circle cx="152" cy="36" r="5" fill="currentColor" fill-opacity="0.24"/>
+      <circle cx="46" cy="48" r="3.5" fill="currentColor" fill-opacity="0.24"/>
+      <circle cx="90" cy="48" r="4.5" fill="var(--section-accent)"/>
+      <rect x="172" y="12" width="38" height="32" rx="6" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2"/>
+      <path d="M179 22h24M179 29h18M179 36h12" stroke="var(--section-accent)" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`,
   },
   'system-design': {
     accent: 'var(--accent-sd)',
     soft: 'var(--accent-sd-soft)',
     count: `${sdStats.topics} books · ${sdStats.subtopics} notes`,
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1.2"/><rect x="14" y="4" width="7" height="6" rx="1.2"/><rect x="3" y="14" width="18" height="6" rx="1.2"/><path d="M6.5 10v4M17.5 10v4"/></svg>`,
+    diagram: `<svg viewBox="0 0 220 56" fill="none" aria-hidden="true">
+      <rect x="10" y="18" width="36" height="20" rx="5" fill="var(--section-accent)" fill-opacity="0.16" stroke="var(--section-accent)" stroke-width="1.4"/>
+      <rect x="74" y="16" width="44" height="24" rx="6" fill="var(--section-accent)" fill-opacity="0.9"/>
+      <rect x="146" y="7" width="60" height="16" rx="4" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.3"/>
+      <rect x="146" y="33" width="60" height="16" rx="4" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.3"/>
+      <path d="M46 28h28M118 24l28-9M118 32l28 9" stroke="var(--section-accent)" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="96" cy="28" r="3" fill="#fff"/>
+    </svg>`,
   },
   os: {
     accent: 'var(--accent-os)',
     soft: 'var(--accent-os-soft)',
     count: `${osStats.topics} books · ${osStats.subtopics} notes`,
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>`,
+    diagram: `<svg viewBox="0 0 220 56" fill="none" aria-hidden="true">
+      <rect x="12" y="12" width="46" height="32" rx="6" stroke="var(--section-accent)" stroke-width="1.5" fill="var(--section-accent)" fill-opacity="0.14"/>
+      <rect x="23" y="21" width="24" height="14" rx="3" fill="var(--section-accent)"/>
+      <rect x="76" y="12" width="132" height="12" rx="4" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2"/>
+      <rect x="78" y="14" width="42" height="8" rx="2.5" fill="var(--section-accent)"/>
+      <rect x="124" y="14" width="28" height="8" rx="2.5" fill="var(--section-accent)" fill-opacity="0.55"/>
+      <rect x="156" y="14" width="32" height="8" rx="2.5" fill="currentColor" fill-opacity="0.22"/>
+      <rect x="76" y="32" width="132" height="12" rx="4" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.2"/>
+      <path d="M84 38h74" stroke="var(--section-accent)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
   },
   dbms: {
     accent: 'var(--accent-dbms)',
     soft: 'var(--accent-dbms-soft)',
     count: `${dbmsStats.topics} books · ${dbmsStats.subtopics} notes`,
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>`,
+    diagram: `<svg viewBox="0 0 220 56" fill="none" aria-hidden="true">
+      <rect x="72" y="7" width="76" height="15" rx="4" fill="var(--section-accent)" fill-opacity="0.9"/>
+      <rect x="16" y="34" width="52" height="15" rx="4" stroke="var(--section-accent)" stroke-width="1.4" fill="var(--section-accent)" fill-opacity="0.14"/>
+      <rect x="84" y="34" width="52" height="15" rx="4" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.2"/>
+      <rect x="152" y="34" width="52" height="15" rx="4" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.2"/>
+      <path d="M92 22L42 34M110 22v12M128 22l50 12M68 41.5h16M136 41.5h16" stroke="var(--section-accent)" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>`,
   },
   'computer-networks': {
     accent: 'var(--accent-cn)',
     soft: 'var(--accent-cn-soft)',
     count: `${cnStats.topics} books · ${cnStats.subtopics} notes`,
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>`,
+    diagram: `<svg viewBox="0 0 220 56" fill="none" aria-hidden="true">
+      <circle cx="28" cy="28" r="10" fill="var(--section-accent)" fill-opacity="0.2" stroke="var(--section-accent)" stroke-width="1.6"/>
+      <circle cx="110" cy="15" r="7" fill="var(--section-accent)"/>
+      <circle cx="110" cy="41" r="7" fill="currentColor" fill-opacity="0.25"/>
+      <circle cx="192" cy="28" r="10" fill="var(--section-accent)" fill-opacity="0.9"/>
+      <path d="M38 25l65-9M117 16l65 9" stroke="var(--section-accent)" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M38 31l65 9M117 40l65-9" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="3 3" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`,
   },
 };
+
+const PATH_TRACKS = [
+  { label: 'DSA Atlas', href: `${baseUrl}dsa`, accent: 'var(--accent-dsa)' },
+  { label: 'System Design', href: `${baseUrl}system-design`, accent: 'var(--accent-sd)' },
+  { label: 'Operating Systems', href: `${baseUrl}os`, accent: 'var(--accent-os)' },
+  { label: 'DBMS', href: `${baseUrl}dbms`, accent: 'var(--accent-dbms)' },
+  { label: 'Networks', href: `${baseUrl}computer-networks`, accent: 'var(--accent-cn)' },
+];
+
+const PATH_TOOLS = [
+  { label: 'Topics', href: `${baseUrl}topics`, accent: 'var(--accent-dsa)' },
+  { label: 'Questions', href: `${baseUrl}questions`, accent: 'var(--accent-dsa)' },
+  { label: 'Patterns', href: `${baseUrl}patterns`, accent: 'var(--accent-dsa)' },
+  { label: 'Roadmap', href: `${baseUrl}roadmap`, accent: 'var(--accent-dsa)' },
+];
+
+const QUICK_TOOLS = [
+  {
+    title: 'All Questions Bank',
+    chip: 'Practice',
+    meta: `${dsaStats.questions} curated C++ problems with complexity, intuition, and brute-to-optimal code.`,
+    href: `${baseUrl}questions`,
+  },
+  {
+    title: 'Interview Patterns Matrix',
+    chip: 'Patterns',
+    meta: `${INTERVIEW_PATTERNS.length} problem-recognition cues mapped directly to reusable C++ templates.`,
+    href: `${baseUrl}patterns`,
+  },
+  {
+    title: '8-Phase DSA Roadmap',
+    chip: 'Curriculum',
+    meta: `${DSA_PHASES.length} structured phases sequencing fundamentals through Graphs and Dynamic Programming.`,
+    href: `${baseUrl}roadmap`,
+  },
+  {
+    title: 'All Topics Directory',
+    chip: 'Directory',
+    meta: `Every interactive DSA book (${dsaStats.topics} topics) organized cleanly for single-click revision.`,
+    href: `${baseUrl}topics`,
+  },
+];
 ---
 
 <BaseLayout
   title="My Wiki — Personal CS Study Hub"
-  description="Calm, Safari-style personal study hub for DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks."
+  description="Calm, focused personal study hub for DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks."
 >
   <div class="main-shell">
-    <!-- Safari Start Page Centered Hero -->
+    <!-- Study Hub Hero -->
     <section class="home-hero">
       <div class="lotus-emblem hero-stagger" style="--stagger: 0;" aria-hidden="true">
         <svg viewBox="0 0 64 64" fill="none">
@@ -84,23 +176,92 @@ const TRACK_STYLE: Record<string, { accent: string; soft: string; icon: string; 
         My Wiki
       </h1>
       <p class="home-subtitle hero-stagger" style="--stagger: 2;">
-        A quiet, book-style CS study desk for DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks.
+        A quiet computer science reading room for DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks.
       </p>
 
-      <button type="button" class="home-search-cta hero-stagger" style="--stagger: 3;" data-open-omnibar>
+      <div class="home-stats-strip hero-stagger" style="--stagger: 3;">
+        <span class="class-stat-pill">{WIKI_TRACKS.length} Tracks</span>
+        <span class="class-stat-pill">{totalBooks} Interactive Books</span>
+        <span class="class-stat-pill">{dsaStats.questions} Practice Problems</span>
+        <span class="class-stat-pill">Light · Sepia · Dark</span>
+      </div>
+
+      <button type="button" class="home-search-cta hero-stagger" style="--stagger: 4;" data-open-omnibar>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </svg>
-        <span>Search tracks, books, or topics…</span>
+        <span>Search tracks, books, or CS concepts…</span>
         <span class="kbd-hint" aria-hidden="true">⌘K</span>
       </button>
+
+      <div class="home-hero-actions hero-stagger" style="--stagger: 5;">
+        <a href={`${baseUrl}dsa`} class="pill-cta-primary">
+          Open DSA Atlas →
+        </a>
+        <a href={`${baseUrl}system-design`} class="pill-cta-secondary">
+          Explore System Design
+        </a>
+      </div>
+    </section>
+
+    <!-- Dynamic Continue Reading Banner (hydrated from localStorage) -->
+    <section id="continueReadingCard" class="glass-card continue-reading-card" hidden aria-label="Continue reading">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="subject-chip" id="continueTrackChip">Continue Reading</span>
+          <span class="text-xs font-medium text-[var(--ink-muted)]" id="continuePageLoc">Page 1</span>
+        </div>
+        <h2 class="mt-1.5 truncate text-base font-semibold tracking-tight text-[var(--ink)]" id="continueBookTitle">
+          Resume last opened chapter
+        </h2>
+        <p class="mt-0.5 truncate text-xs text-[var(--ink-secondary)]" id="continueSubtopicTitle"></p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex sm:flex-col sm:items-end sm:gap-1">
+          <span class="text-[11px] font-semibold text-[var(--ink-muted)]" id="continuePctLabel">0%</span>
+          <div class="continue-progress-bar" aria-hidden="true">
+            <div class="continue-progress-fill" id="continueProgressFill" style="width: 0%;"></div>
+          </div>
+        </div>
+        <a id="continueResumeBtn" href={`${baseUrl}dsa`} class="pill-cta-primary">
+          Resume →
+        </a>
+      </div>
+    </section>
+
+    <!-- Learning Path & Quick Navigation (right before Core CS Library) -->
+    <section aria-labelledby="study-path-heading">
+      <div class="section-header-row">
+        <h2 id="study-path-heading" class="section-title-sm">Learning Path</h2>
+        <span class="section-caption">Recommended CS sequence &amp; practice shortcuts</span>
+      </div>
+
+      <nav class="glass-card study-path-card" aria-label="Learning path across tracks and practice tools">
+        <div class="study-path-row">
+          {PATH_TRACKS.map((step, i) => (
+            <>
+              {i > 0 && <span class="study-path-arrow" aria-hidden="true">→</span>}
+              <a href={step.href} class="study-path-node" style={`--tab-accent:${step.accent};`}>
+                <span class="study-path-dot" aria-hidden="true"></span>
+                <span>{step.label}</span>
+              </a>
+            </>
+          ))}
+          <span class="study-path-divider" aria-hidden="true"></span>
+          {PATH_TOOLS.map((tool) => (
+            <a href={tool.href} class="study-path-node" style={`--tab-accent:${tool.accent};`}>
+              <span>{tool.label}</span>
+            </a>
+          ))}
+        </div>
+      </nav>
     </section>
 
     <!-- Library: All 5 Tracks -->
     <section aria-labelledby="library-heading">
       <div class="section-header-row">
-        <h2 id="library-heading" class="section-title-sm">Library</h2>
+        <h2 id="library-heading" class="section-title-sm">Core CS Library</h2>
         <span class="section-caption">{WIKI_TRACKS.length} tracks · {totalBooks} interactive books</span>
       </div>
 
@@ -113,11 +274,26 @@ const TRACK_STYLE: Record<string, { accent: string; soft: string; icon: string; 
               class="glass-card interactive favorite-tile"
               style={`--section-accent:${st.accent};--section-accent-soft:${st.soft};`}
             >
-              <div class="favorite-icon" set:html={st.icon} />
+              <div class="favorite-top-row">
+                <div class="favorite-icon" set:html={st.icon} />
+                <span class="subject-chip">{track.phaseCount}</span>
+              </div>
+
+              <div class="track-diagram-box" set:html={st.diagram} />
+
               <div>
                 <h3 class="favorite-title">{track.title}</h3>
                 <p class="favorite-desc">{track.summary}</p>
               </div>
+
+              <div class="flex flex-wrap gap-1.5">
+                {track.highlights.slice(0, 3).map((item) => (
+                  <span class="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[0.7rem] font-medium text-[var(--ink-secondary)]">
+                    {item}
+                  </span>
+                ))}
+              </div>
+
               <div class="favorite-footer">
                 <span>{st.count}</span>
                 <span class="favorite-arrow">Open <span aria-hidden="true">→</span></span>
@@ -127,5 +303,77 @@ const TRACK_STYLE: Record<string, { accent: string; soft: string; icon: string; 
         })}
       </div>
     </section>
+
+    <!-- Quick Study Shelf -->
+    <section aria-labelledby="quick-shelf-heading" class="mt-2">
+      <div class="section-header-row">
+        <h2 id="quick-shelf-heading" class="section-title-sm">Quick Study Desk</h2>
+        <span class="section-caption">Practice banks, pattern cues &amp; revision sheets</span>
+      </div>
+
+      <div class="shelf-grid">
+        {QUICK_TOOLS.map((tool) => (
+          <a
+            href={tool.href}
+            class="glass-card interactive shelf-card"
+            style="--section-accent:var(--accent-dsa);--section-accent-soft:var(--accent-dsa-soft);"
+          >
+            <div class="shelf-top">
+              <h3 class="shelf-title">{tool.title}</h3>
+              <span class="subject-chip">{tool.chip}</span>
+            </div>
+            <p class="shelf-meta m-0 leading-relaxed">{tool.meta}</p>
+          </a>
+        ))}
+      </div>
+    </section>
   </div>
 </BaseLayout>
+
+<script>
+  try {
+    const raw = localStorage.getItem('my-wiki-last-book');
+    if (raw) {
+      const data = JSON.parse(raw);
+      const card = document.getElementById('continueReadingCard');
+      if (card && data && data.url && data.title) {
+        const trackLabels: Record<string, string> = {
+          dsa: 'DSA Atlas',
+          'system-design': 'System Design',
+          os: 'Operating Systems',
+          dbms: 'DBMS',
+          'computer-networks': 'Computer Networks',
+        };
+        const trackAccent: Record<string, { accent: string; soft: string }> = {
+          dsa: { accent: 'var(--accent-dsa)', soft: 'var(--accent-dsa-soft)' },
+          'system-design': { accent: 'var(--accent-sd)', soft: 'var(--accent-sd-soft)' },
+          os: { accent: 'var(--accent-os)', soft: 'var(--accent-os-soft)' },
+          dbms: { accent: 'var(--accent-dbms)', soft: 'var(--accent-dbms-soft)' },
+          'computer-networks': { accent: 'var(--accent-cn)', soft: 'var(--accent-cn-soft)' },
+        };
+        const palette = trackAccent[data.track] || trackAccent.dsa;
+        card.style.setProperty('--section-accent', palette.accent);
+        card.style.setProperty('--section-accent-soft', palette.soft);
+
+        const chip = document.getElementById('continueTrackChip');
+        const loc = document.getElementById('continuePageLoc');
+        const titleEl = document.getElementById('continueBookTitle');
+        const subEl = document.getElementById('continueSubtopicTitle');
+        const pctLabel = document.getElementById('continuePctLabel');
+        const fill = document.getElementById('continueProgressFill');
+        const btn = document.getElementById('continueResumeBtn') as HTMLAnchorElement | null;
+
+        if (chip) chip.textContent = `Continue · ${trackLabels[data.track] || 'Study Book'}`;
+        if (loc) loc.textContent = `Page ${data.page || 1} of ${data.total || 1}`;
+        if (titleEl) titleEl.textContent = data.title;
+        if (subEl) subEl.textContent = data.pageTitle || '';
+        const pct = Math.max(0, Math.min(100, Number(data.pct) || 0));
+        if (pctLabel) pctLabel.textContent = `${pct}%`;
+        if (fill) fill.style.width = `${pct}%`;
+        if (btn) btn.href = data.url;
+
+        card.hidden = false;
+      }
+    }
+  } catch {}
+</script>
