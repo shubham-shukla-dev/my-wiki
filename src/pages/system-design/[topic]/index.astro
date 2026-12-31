@@ -26,56 +26,44 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   title={`${topic.name} — System Design — My Wiki`}
   description={topic.summary}
 >
-  <article class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
-      <a href={baseUrl} class="hover:text-[var(--text)]">My Wiki</a>
+  <article class="main-shell">
+    <nav aria-label="Breadcrumb" class="breadcrumb">
+      <a href={baseUrl}>My Wiki</a>
       <span aria-hidden="true">/</span>
-      <a href={`${baseUrl}system-design`} class="hover:text-[var(--text)]">System Design</a>
+      <a href={`${baseUrl}system-design`}>System Design</a>
       <span aria-hidden="true">/</span>
-      <span class="font-medium text-[var(--text)]">{topic.name}</span>
+      <span class="breadcrumb-current">{topic.name}</span>
     </nav>
 
-    <header class="mt-6 border-b border-[var(--border)] pb-8">
+    <header class="mt-2 pb-6">
       <div class="flex flex-wrap items-center gap-2">
-        <Badge variant="accent">{topic.phaseLabel}</Badge>
+        <span class="subject-chip">{topic.phaseLabel}</span>
         <Badge>Book {topic.order}</Badge>
         <Badge variant="outline">{topic.readTime}</Badge>
       </div>
 
-      <h1 class="fluid-hero-title mt-4 font-display font-semibold text-[var(--text)]">
+      <h1 class="hub-title mt-3">
         {topic.name}
       </h1>
 
-      <p class="mt-3 max-w-3xl text-base font-medium text-[var(--accent)] sm:text-lg">
+      <p class="hub-desc">
         {topic.heroTagline}
       </p>
 
-      <div class="mt-6 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
-        <ul class="space-y-2 lg:col-span-6">
-          <li>
-            <a
-              href="#reading-guide"
-              class="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90"
-            >
-              <span>Read Interactive Book</span>
-              <span aria-hidden="true">↓</span>
-            </a>
-          </li>
-          <li>
-            <a
-              href={`${baseUrl}system-design`}
-              class="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
-            >
-              <span>All System Design Books</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </li>
-        </ul>
+      <div class="mt-5 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+        <div class="flex flex-wrap items-start gap-2.5 lg:col-span-6">
+          <a href="#reading-guide" class="pill-cta-primary">
+            Read Interactive Book ↓
+          </a>
+          <a href={`${baseUrl}system-design`} class="pill-cta-secondary">
+            All System Design Books →
+          </a>
+        </div>
 
         <aside class="lg:col-span-6">
-          <div class="h-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">Prerequisites</p>
-            <ul class="mt-3 space-y-2 text-sm text-[var(--text)]">
+          <div class="glass-card h-full p-5">
+            <p class="text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">Prerequisites</p>
+            <ul class="mt-2.5 space-y-1.5 text-sm text-[var(--ink)]">
               {topic.prerequisites.map((pre) => (
                 <li class="flex items-start gap-2.5">
                   <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
@@ -93,23 +81,17 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     <!-- Prev / Next Book Navigation -->
     <nav aria-label="Book navigation" class="mt-12 grid grid-cols-1 gap-4 border-t border-[var(--border)] pt-8 sm:grid-cols-2">
       {prevTopic ? (
-        <a
-          href={`${baseUrl}system-design/${prevTopic.slug}`}
-          class="flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
-        >
-          <span class="text-xs font-semibold text-[var(--text-muted)]">← Previous Book</span>
-          <span class="mt-1 font-display text-lg font-semibold text-[var(--text)]">{prevTopic.name}</span>
+        <a href={`${baseUrl}system-design/${prevTopic.slug}`} class="glass-card interactive flex flex-col p-5">
+          <span class="text-xs font-semibold text-[var(--ink-muted)]">← Previous Book</span>
+          <span class="mt-1 text-base font-semibold text-[var(--ink)]">{prevTopic.name}</span>
         </a>
       ) : (
         <div />
       )}
       {nextTopic && (
-        <a
-          href={`${baseUrl}system-design/${nextTopic.slug}`}
-          class="flex flex-col items-end rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-right transition-colors hover:border-[var(--accent)]"
-        >
-          <span class="text-xs font-semibold text-[var(--text-muted)]">Next Book →</span>
-          <span class="mt-1 font-display text-lg font-semibold text-[var(--text)]">{nextTopic.name}</span>
+        <a href={`${baseUrl}system-design/${nextTopic.slug}`} class="glass-card interactive flex flex-col items-end p-5 text-right">
+          <span class="text-xs font-semibold text-[var(--ink-muted)]">Next Book →</span>
+          <span class="mt-1 text-base font-semibold text-[var(--ink)]">{nextTopic.name}</span>
         </a>
       )}
     </nav>

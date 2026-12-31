@@ -1,53 +1,21 @@
 ---
-import SectionIcon from '../ui/SectionIcon.astro';
 import { SITE_META } from '../../data/siteLinks';
 
-const year = new Date().getFullYear();
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
-
-const linkClass =
-  'inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 transition-colors hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]';
 ---
 
-<footer class="mt-24 border-t border-[var(--border)] bg-[var(--surface-muted)]/50">
-  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12 lg:flex-row lg:items-center lg:justify-between sm:px-6">
-    <div>
-      <p class="font-display text-lg font-semibold text-[var(--text)]">
-        {SITE_META.brand} · {SITE_META.owner}
-      </p>
-      <p class="mt-1 text-sm text-[var(--text-muted)]">
-        “The palest ink is better than the best memory.” — Structured CS &amp; engineering study library.
-      </p>
-    </div>
-
-    <div class="flex flex-wrap items-center gap-2 text-sm text-[var(--text-muted)]">
-      <a href={`${baseUrl}dsa`} class={linkClass}>
-        <SectionIcon name="topics" class="h-4 w-4 shrink-0" />
-        <span>DSA Atlas</span>
-      </a>
-      <a href={`${baseUrl}system-design`} class={linkClass}>
-        <SectionIcon name="system" class="h-4 w-4 shrink-0" />
-        <span>System Design</span>
-      </a>
-      <a href={`${baseUrl}os`} class={linkClass}>
-        <SectionIcon name="logic" class="h-4 w-4 shrink-0" />
-        <span>OS</span>
-      </a>
-      <a href={`${baseUrl}dbms`} class={linkClass}>
-        <SectionIcon name="questions" class="h-4 w-4 shrink-0" />
-        <span>DBMS</span>
-      </a>
-      <a href={`${baseUrl}computer-networks`} class={linkClass}>
-        <SectionIcon name="roadmap" class="h-4 w-4 shrink-0" />
-        <span>CN</span>
-      </a>
-      <a href={SITE_META.portfolioUrl} target="_blank" rel="noopener noreferrer" class={linkClass}>
-        <SectionIcon name="portfolio" class="h-4 w-4 shrink-0" />
-        <span>Portfolio ↗</span>
-      </a>
-      <span class="pl-1 text-xs">© {year}</span>
-    </div>
-  </div>
+<footer class="site-footer">
+  <p>
+    {SITE_META.brand} · calm study sanctuary · press <kbd>⌘K</kbd> to jump, <kbd>←</kbd> <kbd>→</kbd> to turn pages, <kbd>F</kbd> to maximize reader
+  </p>
+  <p class="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[0.76rem]">
+    <a href={`${baseUrl}dsa`}>DSA Atlas</a>
+    <a href={`${baseUrl}system-design`}>System Design</a>
+    <a href={`${baseUrl}os`}>OS</a>
+    <a href={`${baseUrl}dbms`}>DBMS</a>
+    <a href={`${baseUrl}computer-networks`}>CN</a>
+    <a href={SITE_META.portfolioUrl} target="_blank" rel="noopener noreferrer">Portfolio ↗</a>
+  </p>
 </footer>

@@ -1,8 +1,5 @@
 ---
 import BaseLayout from '../components/layout/BaseLayout.astro';
-import Badge from '../components/ui/Badge.astro';
-import DsaCrest from '../components/ui/DsaCrest.astro';
-import SectionHeader from '../components/ui/SectionHeader.astro';
 import { WIKI_TRACKS } from '../data/wikiTracks';
 import { getTotalStats } from '../data/dsa';
 import { getSdStats } from '../data/systemDesign';
@@ -15,121 +12,196 @@ const sdStats = getSdStats();
 const osStats = getOsStats();
 const dbmsStats = getDbmsStats();
 const cnStats = getCnStats();
-const liveCount = WIKI_TRACKS.filter((t) => t.status === 'live').length;
-const totalLiveBooks = dsaStats.topics + sdStats.topics + osStats.topics + dbmsStats.topics + cnStats.topics;
+const totalBooks = dsaStats.topics + sdStats.topics + osStats.topics + dbmsStats.topics + cnStats.topics;
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
+
+const TRACK_STYLE: Record<string, { accent: string; soft: string; icon: string; count: string }> = {
+  dsa: {
+    accent: 'var(--accent-dsa)',
+    soft: 'var(--accent-dsa-soft)',
+    count: `${dsaStats.topics} books · ${dsaStats.questions} Qs`,
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+  },
+  'system-design': {
+    accent: 'var(--accent-sd)',
+    soft: 'var(--accent-sd-soft)',
+    count: `${sdStats.topics} books · ${sdStats.subtopics} notes`,
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="6" rx="1.2"/><rect x="14" y="4" width="7" height="6" rx="1.2"/><rect x="3" y="14" width="18" height="6" rx="1.2"/><path d="M6.5 10v4M17.5 10v4"/></svg>`,
+  },
+  os: {
+    accent: 'var(--accent-os)',
+    soft: 'var(--accent-os-soft)',
+    count: `${osStats.topics} books · ${osStats.subtopics} notes`,
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>`,
+  },
+  dbms: {
+    accent: 'var(--accent-dbms)',
+    soft: 'var(--accent-dbms-soft)',
+    count: `${dbmsStats.topics} books · ${dbmsStats.subtopics} notes`,
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>`,
+  },
+  'computer-networks': {
+    accent: 'var(--accent-cn)',
+    soft: 'var(--accent-cn-soft)',
+    count: `${cnStats.topics} books · ${cnStats.subtopics} notes`,
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>`,
+  },
+};
+
+const quickJumpBooks = [
+  {
+    track: 'DSA',
+    title: 'Time & Space Complexity',
+    meta: 'Phase 1 · Big-O proofs & loop math',
+    href: `${baseUrl}topics/time-and-space-complexity`,
+    accent: 'var(--accent-dsa)',
+    soft: 'var(--accent-dsa-soft)',
+  },
+  {
+    track: 'DSA',
+    title: 'Arrays & Sliding Window',
+    meta: 'Phase 1 · Two pointers, Kadane & prefix sum',
+    href: `${baseUrl}topics/arrays`,
+    accent: 'var(--accent-dsa)',
+    soft: 'var(--accent-dsa-soft)',
+  },
+  {
+    track: 'System Design',
+    title: 'System Design Fundamentals',
+    meta: 'Book 1 · Scaling, latency math & SLAs',
+    href: `${baseUrl}system-design/fundamentals`,
+    accent: 'var(--accent-sd)',
+    soft: 'var(--accent-sd-soft)',
+  },
+  {
+    track: 'OS',
+    title: 'Processes & Threads',
+    meta: 'Book 2 · PCB, context switch & states',
+    href: `${baseUrl}os/processes-and-threads`,
+    accent: 'var(--accent-os)',
+    soft: 'var(--accent-os-soft)',
+  },
+  {
+    track: 'DBMS',
+    title: 'Indexing & B+ Trees',
+    meta: 'Book 5 · Primary, secondary & query speed',
+    href: `${baseUrl}dbms/indexing-and-btrees`,
+    accent: 'var(--accent-dbms)',
+    soft: 'var(--accent-dbms-soft)',
+  },
+  {
+    track: 'CN',
+    title: 'TCP Internals & Handshake',
+    meta: 'Book 5 · 3-way handshake, states & reliability',
+    href: `${baseUrl}computer-networks/tcp-internals`,
+    accent: 'var(--accent-cn)',
+    soft: 'var(--accent-cn-soft)',
+  },
+];
 ---
 
 <BaseLayout
-  title="My Wiki — CS & Engineering Knowledge Hub"
-  description="Structured interactive books covering DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks."
+  title="My Wiki — Personal CS Study Hub"
+  description="Calm, Safari-style personal study hub for DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks."
 >
-  <!-- Main Hub Hero: 3-Second Clarity, Single Primary CTA, Flattened Snapshot -->
-  <section class="border-b border-[var(--border)]/70">
-    <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12">
-      <div class="lg:col-span-7">
-        <p class="hero-stagger inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]" style="--stagger: 0;">
-          <span class="LivePulse h-2 w-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-          <span>5 Core CS Tracks · All Live</span>
-        </p>
-
-        <h1 class="hero-stagger fluid-hero-title mt-4 flex flex-wrap items-center gap-4 font-display font-semibold text-[var(--text)]" style="--stagger: 1;">
-          <DsaCrest class="h-12 w-12 shrink-0 sm:h-14 sm:w-14" />
-          <span>My Wiki</span>
-        </h1>
-
-        <p class="hero-stagger mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--text-muted)] sm:text-lg" style="--stagger: 2;">
-          A calm, book-style desk for core computer science — <span class="font-medium text-[var(--text)]">DSA Atlas (C++), System Design, OS, DBMS, and Computer Networks</span> — structured for clear reading and interview revision.
-        </p>
-
-        <!-- Single Primary Action + Quiet Secondary Link -->
-        <div class="hero-stagger mt-8 flex flex-wrap items-center gap-4" style="--stagger: 3;">
-          <a
-            href="#tracks"
-            class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[var(--accent-contrast)] transition-opacity hover:opacity-90"
-          >
-            <span>Explore All {liveCount} Tracks</span>
-            <span aria-hidden="true">↓</span>
-          </a>
-          <a
-            href={`${baseUrl}dsa`}
-            class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-[var(--text-muted)] hover:text-[var(--accent)]"
-          >
-            <span>Start with DSA Atlas</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
+  <div class="main-shell">
+    <!-- Safari Start Page Centered Hero -->
+    <section class="home-hero">
+      <div class="lotus-emblem hero-stagger" style="--stagger: 0;" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="color:var(--ink-muted)" opacity="0.45">
+            <line x1="32" y1="15" x2="17" y2="33" />
+            <line x1="32" y1="15" x2="47" y2="33" />
+            <line x1="17" y1="33" x2="12" y2="48" />
+            <line x1="17" y1="33" x2="27" y2="48" />
+            <line x1="47" y1="33" x2="38" y2="48" />
+            <line x1="47" y1="33" x2="52" y2="48" />
+          </g>
+          <path d="M 32 15 L 17 33 L 27 48" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="32" cy="15" r="5" fill="var(--accent)" />
+          <circle cx="17" cy="33" r="4.4" fill="var(--accent)" />
+          <circle cx="47" cy="33" r="4" fill="var(--ink)" opacity="0.72" />
+          <circle cx="12" cy="48" r="3.2" fill="var(--ink)" opacity="0.58" />
+          <circle cx="27" cy="48" r="4.2" fill="var(--accent)" />
+          <circle cx="38" cy="48" r="3.2" fill="var(--ink)" opacity="0.58" />
+          <circle cx="52" cy="48" r="3.2" fill="var(--ink)" opacity="0.58" />
+        </svg>
       </div>
 
-      <!-- Flattened Library Snapshot (Whitespace & Tonal Shift Instead of Nested Boxes) -->
-      <div class="hero-stagger lg:col-span-5" style="--stagger: 3;">
-        <div class="rounded-2xl bg-[var(--surface)] p-6 sm:p-8" style="box-shadow: var(--shadow-soft);">
-          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent)]">
-            Study Library
-          </p>
-          <p class="mt-2 font-display text-3xl font-semibold text-[var(--text)]">
-            {totalLiveBooks} Interactive Books
-          </p>
-          <p class="mt-2 max-w-[44ch] text-sm leading-relaxed text-[var(--text-muted)]">
-            Consistent reader across every subject with numbered subtopics, worked examples, and quick 30-second recaps.
-          </p>
+      <h1 class="home-greeting hero-stagger" style="--stagger: 1;">
+        My Wiki
+      </h1>
+      <p class="home-subtitle hero-stagger" style="--stagger: 2;">
+        A quiet, book-style CS study desk for DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks.
+      </p>
 
-          <dl class="mt-6 grid grid-cols-3 gap-4 border-t border-[var(--border)]/60 pt-6">
-            <div>
-              <dt class="text-xs font-medium text-[var(--text-muted)]">Tracks</dt>
-              <dd class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{liveCount}</dd>
-            </div>
-            <div>
-              <dt class="text-xs font-medium text-[var(--text-muted)]">DSA Qs</dt>
-              <dd class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{dsaStats.questions}</dd>
-            </div>
-            <div>
-              <dt class="text-xs font-medium text-[var(--text-muted)]">CS Notes</dt>
-              <dd class="mt-1 font-display text-2xl font-semibold text-[var(--text)]">{sdStats.subtopics + osStats.subtopics + dbmsStats.subtopics + cnStats.subtopics}</dd>
-            </div>
-          </dl>
-        </div>
+      <button type="button" class="home-search-cta hero-stagger" style="--stagger: 3;" data-open-omnibar>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <span>Search tracks, books, or topics…</span>
+        <span class="kbd-hint" aria-hidden="true">⌘K</span>
+      </button>
+    </section>
+
+    <!-- Favorites: All 5 Tracks -->
+    <section aria-labelledby="favorites-heading">
+      <div class="section-header-row">
+        <h2 id="favorites-heading" class="section-title-sm">Favorites</h2>
+        <span class="section-caption">{WIKI_TRACKS.length} tracks · {totalBooks} interactive books</span>
       </div>
-    </div>
-  </section>
 
-  <!-- All 5 Tracks Directory (Clean 8px Grid, Subtle Elevation, No Heavy Clutter) -->
-  <section id="tracks" class="py-16 sm:py-20">
-    <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <SectionHeader
-        eyebrow="Choose a Track"
-        title="Computer Science & Engineering Tracks"
-        subtitle="Pick any subject to open its learning path and interactive books."
-      />
+      <div class="favorites-grid">
+        {WIKI_TRACKS.map((track) => {
+          const st = TRACK_STYLE[track.id] || TRACK_STYLE.dsa;
+          return (
+            <a
+              href={`${baseUrl}${track.route}`}
+              class="glass-card interactive favorite-tile"
+              style={`--section-accent:${st.accent};--section-accent-soft:${st.soft};`}
+            >
+              <div class="favorite-icon" set:html={st.icon} />
+              <div>
+                <h3 class="favorite-title">{track.title}</h3>
+                <p class="favorite-desc">{track.summary}</p>
+              </div>
+              <div class="favorite-footer">
+                <span>{st.count}</span>
+                <span class="favorite-arrow">Open <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
 
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {WIKI_TRACKS.map((track) => (
+    <!-- Quick Jump Shelf -->
+    <section aria-labelledby="shelf-heading">
+      <div class="section-header-row">
+        <h2 id="shelf-heading" class="section-title-sm">Quick Jump</h2>
+        <span class="section-caption">Start reading right away</span>
+      </div>
+
+      <div class="shelf-grid">
+        {quickJumpBooks.map((book) => (
           <a
-            href={`${baseUrl}${track.route}`}
-            data-reveal
-            class="group flex flex-col rounded-2xl border border-[var(--border)]/75 bg-[var(--surface)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] sm:p-8"
+            href={book.href}
+            class="glass-card interactive shelf-card"
+            style={`--section-accent:${book.accent};--section-accent-soft:${book.soft};`}
           >
-            <div class="flex items-center justify-between gap-2">
-              <Badge variant="accent">{track.shortTitle}</Badge>
-              <span class="text-xs font-medium text-[var(--text-muted)]">{track.phaseCount}</span>
+            <div class="shelf-top">
+              <span class="subject-chip">{book.track}</span>
+              <span class="text-xs text-[var(--ink-muted)]" aria-hidden="true">→</span>
             </div>
-
-            <h3 class="mt-4 font-display text-2xl font-semibold text-[var(--text)] group-hover:text-[var(--accent)]">
-              {track.title}
-            </h3>
-            <p class="mt-2 max-w-[46ch] text-sm leading-relaxed text-[var(--text-muted)]">
-              {track.summary}
-            </p>
-
-            <div class="mt-auto pt-6 text-sm font-semibold text-[var(--accent)]">
-              Open Track <span aria-hidden="true" class="inline-block transition-transform duration-150 group-hover:translate-x-1">→</span>
-            </div>
+            <h3 class="shelf-title">{book.title}</h3>
+            <p class="shelf-meta">{book.meta}</p>
           </a>
         ))}
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>

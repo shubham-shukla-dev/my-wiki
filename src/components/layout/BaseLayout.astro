@@ -2,7 +2,6 @@
 import '../../styles/global.css';
 import Navbar from './Navbar.astro';
 import Footer from './Footer.astro';
-import AmbientBackground from './AmbientBackground.astro';
 
 interface Props {
   title?: string;
@@ -11,14 +10,25 @@ interface Props {
 
 const {
   title = 'My Wiki — CS & Engineering Study Library',
-  description = 'Calm, book-style Computer Science study studio covering DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks.',
+  description = 'Calm, Safari-style interactive study library covering DSA Atlas (C++), System Design, Operating Systems, DBMS, and Computer Networks.',
 } = Astro.props;
 
-const tabSubject =
-  title === 'My Wiki — CS & Engineering Study Library'
-    ? ''
-    : title.replace(/\s*—\s*(?:DSA Atlas|My Wiki).*$/, '').trim();
-const initialSsrTitle = tabSubject ? `${tabSubject} · My Wiki` : 'My Wiki · Study Desk';
+const pathname = Astro.url.pathname;
+const activeTrack = pathname.includes('/system-design')
+  ? 'system-design'
+  : pathname.includes('/os/') || pathname.endsWith('/os')
+    ? 'os'
+    : pathname.includes('/dbms/') || pathname.endsWith('/dbms')
+      ? 'dbms'
+      : pathname.includes('/computer-networks')
+        ? 'computer-networks'
+        : pathname.includes('/dsa') ||
+            pathname.includes('/topics') ||
+            pathname.includes('/questions') ||
+            pathname.includes('/patterns') ||
+            pathname.includes('/roadmap')
+          ? 'dsa'
+          : '';
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -26,94 +36,62 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
 ---
 
 <!doctype html>
-<html lang="en" data-mode="comfort" data-style="study" data-ambient="dotgrid">
+<html lang="en" data-theme="light" data-track={activeTrack || undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light" />
-    <meta name="dsa-tab-subject" content={tabSubject} />
-    <title>{initialSsrTitle}</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} data-dsa-favicon />
+    <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} />
 
-    <meta property="og:title" content={initialSsrTitle} />
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+
+    <!-- Fonts matching my-lotus with graceful system fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
 
     <script is:inline>
       (() => {
         try {
-          const validModes = ['comfort', 'light', 'dark'];
-          const validStyles = ['study', 'whiteboard', 'observatory'];
-          const validAmbients = ['auto', 'dotgrid', 'constellation', 'ripples', 'off'];
-
-          const THEME_IDENTITY = {
-            study: {
-              comfort: { bg: '#f1f3ee', ink: '#1f2a24', accent: '#2f6f55', tab: 'Study Desk · DSA Atlas' },
-              light: { bg: '#fafbf9', ink: '#16201a', accent: '#1e6b4d', tab: 'Sage Daylight · DSA Atlas' },
-              dark: { bg: '#111714', ink: '#e6efe9', accent: '#5ec293', tab: 'Night Moss · DSA Atlas' },
-            },
-            whiteboard: {
-              comfort: { bg: '#edf1f4', ink: '#1b2833', accent: '#0f766e', tab: 'Whiteboard · DSA Atlas' },
-              light: { bg: '#f6f9fb', ink: '#0f1d28', accent: '#0369a1', tab: 'Blueprint · DSA Atlas' },
-              dark: { bg: '#0e161d', ink: '#e5eff6', accent: '#38bdf8', tab: 'Night Lab · DSA Atlas' },
-            },
-            observatory: {
-              comfort: { bg: '#f0f0f5', ink: '#222336', accent: '#4c51a8', tab: 'Observatory · DSA Atlas' },
-              light: { bg: '#f8f8fc', ink: '#17182b', accent: '#4338ca', tab: 'Clear Sky · DSA Atlas' },
-              dark: { bg: '#131622', ink: '#e9ecf6', accent: '#8ea5ff', tab: 'Quiet Night · DSA Atlas' },
-            },
-          };
-
-          const applyDsaIdentity = (activeMode, activeStyle) => {
-            const styleGroup = THEME_IDENTITY[activeStyle] || THEME_IDENTITY.study;
-            const palette = styleGroup[activeMode] || styleGroup.comfort;
-
-            const iconEl = document.querySelector('link[data-dsa-favicon]');
-            if (iconEl) {
-              const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="3" y="3" width="58" height="58" rx="14" fill="${palette.bg}" stroke="${palette.ink}" stroke-width="3.6"/><g stroke="${palette.ink}" stroke-width="2.6" stroke-linecap="round"><line x1="32" y1="18" x2="18" y2="33"/><line x1="32" y1="18" x2="46" y2="33"/><line x1="18" y1="33" x2="13" y2="47"/><line x1="18" y1="33" x2="27" y2="47"/><line x1="46" y1="33" x2="39" y2="47"/><line x1="46" y1="33" x2="51" y2="47"/></g><path d="M 32 18 L 18 33 L 27 47" stroke="${palette.accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18" r="5.2" fill="${palette.accent}" stroke="${palette.bg}" stroke-width="1.6"/><circle cx="18" cy="33" r="4.5" fill="${palette.accent}" stroke="${palette.bg}" stroke-width="1.4"/><circle cx="46" cy="33" r="4.2" fill="${palette.ink}"/><circle cx="13" cy="47" r="3.4" fill="${palette.ink}"/><circle cx="27" cy="47" r="4.2" fill="${palette.accent}" stroke="${palette.bg}" stroke-width="1.4"/><circle cx="39" cy="47" r="3.4" fill="${palette.ink}"/><circle cx="51" cy="47" r="3.4" fill="${palette.ink}"/></svg>`;
-              iconEl.setAttribute('href', `data:image/svg+xml,${encodeURIComponent(svg)}`);
-            }
-
-            const subjectMeta = document.querySelector('meta[name="dsa-tab-subject"]');
-            const subject = subjectMeta ? subjectMeta.getAttribute('content') : '';
-            document.title = subject ? `${subject} · ${palette.tab}` : palette.tab;
-          };
-
-          window.__applyDsaIdentity = applyDsaIdentity;
-
-          const savedMode = localStorage.getItem('dsa-atlas-mode');
-          const savedStyle = localStorage.getItem('dsa-atlas-style');
-          const savedAmbient = localStorage.getItem('dsa-atlas-ambient');
-          const mode = validModes.includes(savedMode) ? savedMode : 'comfort';
-          const style = validStyles.includes(savedStyle) ? savedStyle : 'study';
-          const ambient = validAmbients.includes(savedAmbient) ? savedAmbient : 'dotgrid';
-          const root = document.documentElement;
-          root.dataset.mode = mode;
-          root.dataset.style = style;
-          root.dataset.ambient = ambient;
-          const schemeMeta = document.querySelector('meta[name="color-scheme"]');
-          if (schemeMeta) {
-            schemeMeta.setAttribute('content', mode === 'dark' ? 'dark' : 'light');
+          const saved = localStorage.getItem('my-wiki-theme');
+          const meta = document.querySelector('meta[name="color-scheme"]');
+          if (saved === 'sepia') {
+            document.documentElement.setAttribute('data-theme', 'sepia');
+            if (meta) meta.setAttribute('content', 'light');
+          } else if (saved === 'light' || saved === 'dark') {
+            document.documentElement.setAttribute('data-theme', saved);
+            if (meta) meta.setAttribute('content', saved);
+          } else {
+            const prefersDark =
+              window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+            if (meta) meta.setAttribute('content', 'light dark');
           }
-          applyDsaIdentity(mode, style);
-        } catch {}
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
       })();
     </script>
   </head>
-  <body class="antialiased selection:bg-[var(--accent)] selection:text-[var(--accent-contrast)]">
+  <body class="antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--ink)]">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[var(--accent)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-[var(--accent-contrast)]"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[950] focus:rounded-full focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-[var(--accent-contrast)]"
     >
       Skip to content
     </a>
 
     <Navbar />
-    <AmbientBackground />
 
     <div data-site-shell class="relative z-10">
-      <main id="main-content">
+      <main id="main-content" tabindex="-1">
         <slot />
       </main>
       <Footer />
@@ -122,7 +100,29 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
     <script>
       const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
 
-      // 1. Calm one-time scroll reveals
+      // 1. Feathered Safari topbar scroll fade (--scroll-p: 0 -> 1 over 56px)
+      const topbarWrap = document.getElementById('topbarWrap');
+      if (topbarWrap) {
+        let scrollTick = false;
+        const syncScroll = () => {
+          scrollTick = false;
+          const progress = Math.min(1, Math.max(0, window.scrollY / 56));
+          topbarWrap.style.setProperty('--scroll-p', progress.toFixed(3));
+        };
+        syncScroll();
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!scrollTick) {
+              scrollTick = true;
+              requestAnimationFrame(syncScroll);
+            }
+          },
+          { passive: true }
+        );
+      }
+
+      // 2. Calm one-time scroll reveals
       const revealEls = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
       if (prefersMotion && revealEls.length > 0 && 'IntersectionObserver' in window) {
         const markRevealed = (el: HTMLElement) => {
@@ -159,38 +159,46 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         }
       }
 
-      // 2. Scroll progress fallback
-      if (!CSS.supports('animation-timeline: scroll()')) {
-        let ticking = false;
-        const updateScroll = () => {
-          ticking = false;
-          const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          const ratio = Math.max(0, Math.min(1, window.scrollY / max));
-          document.documentElement.style.setProperty('--scroll-progress', ratio.toFixed(4));
-        };
-        updateScroll();
-        window.addEventListener('scroll', () => {
-          if (!ticking) {
-            ticking = true;
-            requestAnimationFrame(updateScroll);
-          }
-        }, { passive: true });
-      }
+      // 3. Global 3-Theme controller (Light / Sepia / Dark) synced with reader dots
+      type WikiTheme = 'light' | 'sepia' | 'dark';
+      const applyWikiTheme = (raw: string, persist = true) => {
+        const theme: WikiTheme =
+          raw === 'light' || raw === 'sepia' || raw === 'dark' ? raw : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? 'dark' : 'light');
 
-      // 3. Soft card sheen on pointer hover
-      if (prefersMotion && window.matchMedia('(hover: hover)').matches) {
-        document.querySelectorAll<HTMLElement>('[data-sheen]').forEach((card) => {
-          card.addEventListener('pointermove', (event) => {
-            const rect = card.getBoundingClientRect();
-            const x = (((event.clientX - rect.left) / Math.max(1, rect.width)) * 100).toFixed(1);
-            const y = (((event.clientY - rect.top) / Math.max(1, rect.height)) * 100).toFixed(1);
-            card.style.setProperty('--mx', `${x}%`);
-            card.style.setProperty('--my', `${y}%`);
-          }, { passive: true });
+        if (persist) {
+          try {
+            localStorage.setItem('my-wiki-theme', theme);
+          } catch {}
+        }
+
+        document.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.setTheme === theme ? 'true' : 'false');
         });
-      }
+        document.querySelectorAll<HTMLButtonElement>('.reader-theme-dot').forEach((dot) => {
+          dot.setAttribute('aria-pressed', dot.dataset.t === theme ? 'true' : 'false');
+        });
+      };
 
-      // 4. Shared Copy Button & Toggle-All Accordion handler (Modern Web Guidance)
+      (window as unknown as { __applyWikiTheme?: typeof applyWikiTheme }).__applyWikiTheme =
+        applyWikiTheme;
+
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      applyWikiTheme(currentTheme, false);
+
+      document.querySelectorAll<HTMLButtonElement>('[data-set-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => applyWikiTheme(btn.dataset.setTheme || 'light'));
+      });
+      document.querySelectorAll<HTMLButtonElement>('.reader-theme-dot').forEach((dot) => {
+        dot.addEventListener('click', () => applyWikiTheme(dot.dataset.t || 'light'));
+      });
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'my-wiki-theme' && e.newValue) applyWikiTheme(e.newValue, false);
+      });
+
+      // 4. Shared Copy Button & Toggle-All Accordion handler
       let lastCopyMessage = '';
       const copyTimers = new WeakMap<Element, number>();
 
@@ -222,12 +230,17 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         if (tip) tip.textContent = '';
         void (button as HTMLElement).offsetWidth;
         button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
-        requestAnimationFrame(() => { if (tip) tip.textContent = message; });
-        copyTimers.set(button, window.setTimeout(() => {
-          button.removeAttribute('data-copied');
-          button.removeAttribute('data-failed');
-          if (tip) tip.textContent = '';
-        }, 2000));
+        requestAnimationFrame(() => {
+          if (tip) tip.textContent = message;
+        });
+        copyTimers.set(
+          button,
+          window.setTimeout(() => {
+            button.removeAttribute('data-copied');
+            button.removeAttribute('data-failed');
+            if (tip) tip.textContent = '';
+          }, 2000)
+        );
       };
 
       const performCopy = async (button: Element, target: HTMLElement) => {
@@ -245,17 +258,23 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
       };
 
       if ('CommandEvent' in window) {
-        document.addEventListener('command', (event: any) => {
-          if (event.command === '--copy' && event.source && event.target) {
-            performCopy(event.source, event.target);
-          }
-          if (event.command === '--toggle-all' && event.source && event.target) {
-            const expand = event.source.getAttribute('aria-expanded') !== 'true';
-            event.target.querySelectorAll(':scope > details').forEach((d: HTMLDetailsElement) => {
-              d.open = expand;
-            });
-          }
-        }, true);
+        document.addEventListener(
+          'command',
+          (event: any) => {
+            if (event.command === '--copy' && event.source && event.target) {
+              performCopy(event.source, event.target);
+            }
+            if (event.command === '--toggle-all' && event.source && event.target) {
+              const expand = event.source.getAttribute('aria-expanded') !== 'true';
+              event.target
+                .querySelectorAll(':scope > details')
+                .forEach((d: HTMLDetailsElement) => {
+                  d.open = expand;
+                });
+            }
+          },
+          true
+        );
       } else {
         document.addEventListener('click', (event) => {
           if (event.defaultPrevented || !(event.target instanceof Element)) return;
@@ -279,19 +298,22 @@ const baseUrl = import.meta.env.BASE_URL.endsWith('/')
         });
       }
 
-      document.addEventListener('toggle', (event) => {
-        const target = event.target;
-        if (!(target instanceof HTMLDetailsElement)) return;
-        const accordion = target.parentElement;
-        if (!accordion || !accordion.classList.contains('dsa-accordion')) return;
-        const btn = document.querySelector<HTMLButtonElement>(
-          `button[command="--toggle-all"][commandfor="${CSS.escape(accordion.id)}"]`
-        );
-        if (!btn) return;
-        const items = accordion.querySelectorAll<HTMLDetailsElement>(':scope > details');
-        btn.setAttribute('aria-expanded', String(Array.from(items).every((d) => d.open)));
-      }, true);
+      document.addEventListener(
+        'toggle',
+        (event) => {
+          const target = event.target;
+          if (!(target instanceof HTMLDetailsElement)) return;
+          const accordion = target.parentElement;
+          if (!accordion || !accordion.classList.contains('dsa-accordion')) return;
+          const btn = document.querySelector<HTMLButtonElement>(
+            `button[command="--toggle-all"][commandfor="${CSS.escape(accordion.id)}"]`
+          );
+          if (!btn) return;
+          const items = accordion.querySelectorAll<HTMLDetailsElement>(':scope > details');
+          btn.setAttribute('aria-expanded', String(Array.from(items).every((d) => d.open)));
+        },
+        true
+      );
     </script>
-
   </body>
 </html>

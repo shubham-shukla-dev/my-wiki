@@ -1,461 +1,429 @@
 ---
-import DsaCrest from '../ui/DsaCrest.astro';
-import SectionIcon from '../ui/SectionIcon.astro';
-import { SITE_META } from '../../data/siteLinks';
+import { WIKI_TRACKS } from '../../data/wikiTracks';
+import { getAllTopics } from '../../data/dsa';
+import { getAllSdTopics } from '../../data/systemDesign';
+import { getAllOsTopics } from '../../data/os';
+import { getAllDbmsTopics } from '../../data/dbms';
+import { getAllCnTopics } from '../../data/computerNetworks';
 
 const baseUrl = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
 const pathname = Astro.url.pathname;
+const isHome = pathname === baseUrl || pathname === baseUrl.slice(0, -1) || pathname === '/';
 
-const isSystemDesign = pathname.includes('/system-design');
-const isOs = pathname.includes('/os/') || pathname.endsWith('/os');
-const isDbms = pathname.includes('/dbms/') || pathname.endsWith('/dbms');
-const isCn = pathname.includes('/computer-networks');
-const isDsaSection =
-  pathname.includes('/dsa') ||
-  pathname.includes('/topics') ||
-  pathname.includes('/questions') ||
-  pathname.includes('/patterns') ||
-  pathname.includes('/roadmap');
+const trackLabel = pathname.includes('/system-design')
+  ? 'system-design'
+  : pathname.includes('/os/') || pathname.endsWith('/os')
+    ? 'operating-systems'
+    : pathname.includes('/dbms/') || pathname.endsWith('/dbms')
+      ? 'dbms'
+      : pathname.includes('/computer-networks')
+        ? 'computer-networks'
+        : pathname.includes('/dsa') ||
+            pathname.includes('/topics') ||
+            pathname.includes('/questions') ||
+            pathname.includes('/patterns') ||
+            pathname.includes('/roadmap')
+          ? 'dsa-atlas'
+          : 'my-wiki';
 
-const navLinks = isSystemDesign
-  ? ([
-      { key: 'overview', label: 'Hub', href: baseUrl, match: '__hub__' },
-      { key: 'system', label: 'SD', href: `${baseUrl}system-design`, match: '/system-design' },
-      { key: 'topics', label: 'DSA', href: `${baseUrl}dsa`, match: '/dsa' },
-      { key: 'logic', label: 'OS', href: `${baseUrl}os`, match: '/os' },
-      { key: 'questions', label: 'DBMS', href: `${baseUrl}dbms`, match: '/dbms' },
-      { key: 'roadmap', label: 'CN', href: `${baseUrl}computer-networks`, match: '/computer-networks' },
-    ] as const)
-  : isOs
-    ? ([
-        { key: 'overview', label: 'Hub', href: baseUrl, match: '__hub__' },
-        { key: 'logic', label: 'OS', href: `${baseUrl}os`, match: '/os' },
-        { key: 'topics', label: 'DSA', href: `${baseUrl}dsa`, match: '/dsa' },
-        { key: 'system', label: 'SD', href: `${baseUrl}system-design`, match: '/system-design' },
-        { key: 'questions', label: 'DBMS', href: `${baseUrl}dbms`, match: '/dbms' },
-        { key: 'roadmap', label: 'CN', href: `${baseUrl}computer-networks`, match: '/computer-networks' },
-      ] as const)
-    : isDbms
-      ? ([
-          { key: 'overview', label: 'Hub', href: baseUrl, match: '__hub__' },
-          { key: 'questions', label: 'DBMS', href: `${baseUrl}dbms`, match: '/dbms' },
-          { key: 'topics', label: 'DSA', href: `${baseUrl}dsa`, match: '/dsa' },
-          { key: 'system', label: 'SD', href: `${baseUrl}system-design`, match: '/system-design' },
-          { key: 'logic', label: 'OS', href: `${baseUrl}os`, match: '/os' },
-          { key: 'roadmap', label: 'CN', href: `${baseUrl}computer-networks`, match: '/computer-networks' },
-        ] as const)
-      : isCn
-        ? ([
-            { key: 'overview', label: 'Hub', href: baseUrl, match: '__hub__' },
-            { key: 'roadmap', label: 'CN', href: `${baseUrl}computer-networks`, match: '/computer-networks' },
-            { key: 'topics', label: 'DSA', href: `${baseUrl}dsa`, match: '/dsa' },
-            { key: 'system', label: 'SD', href: `${baseUrl}system-design`, match: '/system-design' },
-            { key: 'logic', label: 'OS', href: `${baseUrl}os`, match: '/os' },
-            { key: 'questions', label: 'DBMS', href: `${baseUrl}dbms`, match: '/dbms' },
-          ] as const)
-        : isDsaSection
-          ? ([
-              { key: 'topics', label: 'DSA Hub', href: `${baseUrl}dsa`, match: '/dsa' },
-              { key: 'logic', label: 'Topics', href: `${baseUrl}topics`, match: '/topics' },
-              { key: 'questions', label: 'Questions', href: `${baseUrl}questions`, match: '/questions' },
-              { key: 'patterns', label: 'Patterns', href: `${baseUrl}patterns`, match: '/patterns' },
-              { key: 'system', label: 'SD', href: `${baseUrl}system-design`, match: '/system-design' },
-            ] as const)
-          : ([
-              { key: 'topics', label: 'DSA', href: `${baseUrl}dsa`, match: '/dsa' },
-              { key: 'system', label: 'SD', href: `${baseUrl}system-design`, match: '/system-design' },
-              { key: 'logic', label: 'OS', href: `${baseUrl}os`, match: '/os' },
-              { key: 'questions', label: 'DBMS', href: `${baseUrl}dbms`, match: '/dbms' },
-              { key: 'roadmap', label: 'CN', href: `${baseUrl}computer-networks`, match: '/computer-networks' },
-            ] as const);
+const placeholderText = `${trackLabel} — search or jump…`;
 
-const modeOptions = [
-  { id: 'comfort', label: 'Soft Eye', hint: 'Matte calm' },
-  { id: 'light', label: 'Light', hint: 'Crisp day' },
-  { id: 'dark', label: 'Dark', hint: 'No glare' },
-] as const;
+interface SearchItem {
+  group: string;
+  track: string;
+  title: string;
+  meta: string;
+  href: string;
+  q: string;
+}
 
-const styleOptions = [
+const dsaTopics = getAllTopics();
+const sdTopics = getAllSdTopics();
+const osTopics = getAllOsTopics();
+const dbmsTopics = getAllDbmsTopics();
+const cnTopics = getAllCnTopics();
+
+const searchIndex: SearchItem[] = [
+  // Quick-jump Track Hubs
+  ...WIKI_TRACKS.map((t) => ({
+    group: 'Tracks',
+    track: t.id,
+    title: t.title,
+    meta: t.phaseCount,
+    href: `${baseUrl}${t.route}`,
+    q: `${t.title} ${t.shortTitle} ${t.summary} hub track`.toLowerCase(),
+  })),
+  // Quick DSA tools
   {
-    id: 'study',
-    label: 'Study Desk',
-    desc: 'Sage Paper & Moss · Breathing Dot-Grid',
-    swatches: ['#f1f3ee', '#2f6f55', '#111714'],
+    group: 'DSA Atlas',
+    track: 'dsa',
+    title: 'All DSA Questions Bank',
+    meta: 'Filter C++ practice problems by topic & difficulty',
+    href: `${baseUrl}questions`,
+    q: 'questions bank practice gfg leetcode problems dsa'.toLowerCase(),
   },
   {
-    id: 'whiteboard',
-    label: 'Whiteboard',
-    desc: 'Blueprint & Teal · Graph Constellation',
-    swatches: ['#edf1f4', '#0f766e', '#38bdf8'],
+    group: 'DSA Atlas',
+    track: 'dsa',
+    title: 'Interview Patterns Matrix',
+    meta: 'Jump from problem cues to C++ templates',
+    href: `${baseUrl}patterns`,
+    q: 'patterns matrix two pointers sliding window templates'.toLowerCase(),
   },
-  {
-    id: 'observatory',
-    label: 'Observatory',
-    desc: 'Quiet Slate-Indigo · Slow BFS Ripples',
-    swatches: ['#f0f0f5', '#4c51a8', '#8ea5ff'],
-  },
-] as const;
+  // All 17 DSA Books
+  ...dsaTopics.map((t) => ({
+    group: 'DSA Atlas',
+    track: 'dsa',
+    title: t.name,
+    meta: `Phase ${t.phase} · ${t.logics.length} subtopics · ${t.questions.length} Qs`,
+    href: `${baseUrl}topics/${t.slug}`,
+    q: `dsa ${t.name} ${t.shortName} ${t.summary} ${t.logics.map((l) => l.title).join(' ')}`.toLowerCase(),
+  })),
+  // All 10 System Design Books
+  ...sdTopics.map((t) => ({
+    group: 'System Design',
+    track: 'system-design',
+    title: t.name,
+    meta: `Book ${t.order} · ${t.subtopics.length} subtopics · ${t.readTime}`,
+    href: `${baseUrl}system-design/${t.slug}`,
+    q: `system design sd ${t.name} ${t.summary} ${t.subtopics.map((s) => s.title).join(' ')}`.toLowerCase(),
+  })),
+  // All 8 OS Books
+  ...osTopics.map((t) => ({
+    group: 'Operating Systems',
+    track: 'os',
+    title: t.name,
+    meta: `Book ${t.order} · ${t.subtopics.length} subtopics · ${t.readTime}`,
+    href: `${baseUrl}os/${t.slug}`,
+    q: `os operating systems ${t.name} ${t.summary} ${t.subtopics.map((s) => s.title).join(' ')}`.toLowerCase(),
+  })),
+  // All 8 DBMS Books
+  ...dbmsTopics.map((t) => ({
+    group: 'DBMS',
+    track: 'dbms',
+    title: t.name,
+    meta: `Book ${t.order} · ${t.subtopics.length} subtopics · ${t.readTime}`,
+    href: `${baseUrl}dbms/${t.slug}`,
+    q: `dbms database sql ${t.name} ${t.summary} ${t.subtopics.map((s) => s.title).join(' ')}`.toLowerCase(),
+  })),
+  // All 8 CN Books
+  ...cnTopics.map((t) => ({
+    group: 'Computer Networks',
+    track: 'computer-networks',
+    title: t.name,
+    meta: `Book ${t.order} · ${t.subtopics.length} subtopics · ${t.readTime}`,
+    href: `${baseUrl}computer-networks/${t.slug}`,
+    q: `cn computer networks ${t.name} ${t.summary} ${t.subtopics.map((s) => s.title).join(' ')}`.toLowerCase(),
+  })),
+];
 
-const ambientOptions = [
-  { id: 'auto', label: 'Theme Signature', hint: 'Auto-paired calm scene per theme' },
-  { id: 'dotgrid', label: 'Dot-Grid Wash', hint: 'Notebook dots & soft daylight' },
-  { id: 'constellation', label: 'Graph Nodes', hint: 'Floating vertices & quiet edges' },
-  { id: 'ripples', label: 'BFS Ripples', hint: 'Slow expanding wave layers' },
-  { id: 'off', label: 'Still Paper', hint: 'Zero motion (exam focus)' },
-] as const;
+const serializedIndex = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
+const backFallback = pathname.includes('/topics/')
+  ? `${baseUrl}dsa`
+  : pathname.includes('/system-design/')
+    ? `${baseUrl}system-design`
+    : pathname.includes('/os/')
+      ? `${baseUrl}os`
+      : pathname.includes('/dbms/')
+        ? `${baseUrl}dbms`
+        : pathname.includes('/computer-networks/')
+          ? `${baseUrl}computer-networks`
+          : baseUrl;
 ---
 
-<header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/88 backdrop-blur-md">
-  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-    <a
-      href={baseUrl}
-      aria-current={pathname === baseUrl || pathname === baseUrl.slice(0, -1) ? 'page' : undefined}
-      class="inline-flex min-h-11 items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]"
-    >
-      <DsaCrest class="h-8 w-8 shrink-0" />
-      <span>{SITE_META.brand}</span>
-      <span class="hidden rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent)] xl:inline">
-        Study Studio
-      </span>
-    </a>
-
-    <nav class="hidden items-center gap-0.5 md:flex lg:gap-1" aria-label="Primary">
-      {navLinks.map((item) => {
-        const isActive =
-          item.match === '__hub__'
-            ? false
-            : item.match === '/topics'
-              ? pathname.includes('/topics') && !pathname.endsWith('/questions') && !pathname.endsWith('/questions/')
-              : pathname.includes(item.match);
-        return (
-          <a
-            href={item.href}
-            aria-current={isActive ? 'page' : undefined}
-            class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--accent)] aria-[current=page]:bg-[var(--accent-soft)] aria-[current=page]:text-[var(--accent)] aria-[current=page]:font-semibold lg:px-3 lg:text-sm"
-          >
-            <SectionIcon name={item.key} class="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
-            <span>{item.label}</span>
-          </a>
-        );
-      })}
-      <a
-        href={SITE_META.portfolioUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--accent)] lg:px-3 lg:text-sm"
-      >
-        <SectionIcon name="portfolio" class="h-3.5 w-3.5 shrink-0 lg:h-4 lg:w-4" />
-        <span>Portfolio ↗</span>
-      </a>
-    </nav>
-
-    <div class="flex items-center gap-1.5">
-      <button
-        type="button"
-        id="appearance-trigger"
-        popovertarget="appearance-popover"
-        aria-label="Customize reading mode, theme, and ambient animation"
-        class="AppearanceTrigger inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:bg-[var(--surface-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-      >
-        <span class="inline-flex items-center -space-x-1" aria-hidden="true">
-          <span class="h-3 w-3 rounded-full border border-[var(--border)] bg-[var(--bg)]"></span>
-          <span class="h-3 w-3 rounded-full border border-[var(--surface)] bg-[var(--accent)]"></span>
-        </span>
-        <span data-appearance-summary class="hidden sm:inline">Soft Eye · Study Desk</span>
-        <svg class="h-3.5 w-3.5 text-[var(--text-muted)]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+<div class="topbar-wrap" id="topbarWrap">
+  <header class="topbar" role="banner">
+    <div class="nav-cluster">
+      <a href={baseUrl} class="icon-pill-btn brand-mini" aria-label="My Wiki Home" title="Home">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="3.2" stroke-linecap="round" opacity="0.55">
+            <line x1="32" y1="16" x2="17" y2="33" />
+            <line x1="32" y1="16" x2="47" y2="33" />
+            <line x1="17" y1="33" x2="12" y2="48" />
+            <line x1="17" y1="33" x2="27" y2="48" />
+            <line x1="47" y1="33" x2="38" y2="48" />
+            <line x1="47" y1="33" x2="52" y2="48" />
+          </g>
+          <path d="M 32 16 L 17 33 L 27 48" stroke="var(--accent)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="32" cy="16" r="5.5" fill="var(--accent)" />
+          <circle cx="17" cy="33" r="4.8" fill="var(--accent)" />
+          <circle cx="47" cy="33" r="4.5" fill="currentColor" opacity="0.7" />
+          <circle cx="12" cy="48" r="3.6" fill="currentColor" opacity="0.6" />
+          <circle cx="27" cy="48" r="4.6" fill="var(--accent)" />
+          <circle cx="38" cy="48" r="3.6" fill="currentColor" opacity="0.6" />
+          <circle cx="52" cy="48" r="3.6" fill="currentColor" opacity="0.6" />
         </svg>
-      </button>
-
-      <div id="appearance-popover" popover="auto" class="AppearancePopover">
-        <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">
-              Study Studio
-            </p>
-            <p class="text-xs text-[var(--text-muted)]">
-              Pick a calm palette &amp; soothing motion
-            </p>
-          </div>
-          <button
-            type="button"
-            data-appearance-reset
-            class="inline-flex min-h-8 items-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 text-[11px] font-semibold text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
-          >
-            Default
-          </button>
-        </div>
-
-        <div class="mt-3.5">
-          <p class="text-xs font-semibold text-[var(--text)]" id="mode-group-label">1. Reading Mode</p>
-          <div role="group" aria-labelledby="mode-group-label" class="mt-2 grid grid-cols-3 gap-2">
-            {modeOptions.map((m) => (
-              <button
-                type="button"
-                data-mode-btn={m.id}
-                aria-pressed={m.id === 'comfort' ? 'true' : 'false'}
-                class="flex min-h-11 flex-col items-start justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent)] aria-[pressed=true]:text-[var(--accent-contrast)]"
-              >
-                <span class="text-xs font-semibold">{m.label}</span>
-                <span class="mt-0.5 text-[10px] opacity-80">{m.hint}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div class="mt-4">
-          <p class="text-xs font-semibold text-[var(--text)]" id="style-group-label">2. Learning Theme</p>
-          <div role="group" aria-labelledby="style-group-label" class="mt-2 space-y-2">
-            {styleOptions.map((t) => (
-              <button
-                type="button"
-                data-style-btn={t.id}
-                aria-pressed={t.id === 'study' ? 'true' : 'false'}
-                class="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-2 aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent-soft)]"
-              >
-                <div>
-                  <span class="block text-xs font-semibold text-[var(--text)]">{t.label}</span>
-                  <span class="block text-[11px] text-[var(--text-muted)]">{t.desc}</span>
-                </div>
-                <span class="flex shrink-0 items-center -space-x-1" aria-hidden="true">
-                  {t.swatches.map((hex) => (
-                    <span class="h-4 w-4 rounded-full border border-black/15" style={`background-color: ${hex};`}></span>
-                  ))}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div class="mt-4">
-          <p class="text-xs font-semibold text-[var(--text)]" id="ambient-group-label">3. Calm Background</p>
-          <div role="group" aria-labelledby="ambient-group-label" class="mt-2 grid grid-cols-2 gap-2">
-            {ambientOptions.map((a) => (
-              <button
-                type="button"
-                data-ambient-btn={a.id}
-                aria-pressed={a.id === 'dotgrid' ? 'true' : 'false'}
-                class={`${a.id === 'auto' ? 'col-span-2 ' : ''}flex min-h-11 flex-col items-start justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-left transition-colors hover:border-[var(--accent)] aria-[pressed=true]:border-[var(--accent)] aria-[pressed=true]:bg-[var(--accent-soft)] aria-[pressed=true]:ring-1 aria-[pressed=true]:ring-[var(--accent)]`}
-              >
-                <span class="text-xs font-semibold text-[var(--text)]">{a.label}</span>
-                <span class="mt-0.5 text-[10px] leading-tight text-[var(--text-muted)]">{a.hint}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
+        <span>My Wiki</span>
+      </a>
       <button
-        id="drawer-open"
         type="button"
-        aria-label="Open navigation menu"
-        aria-expanded="false"
-        aria-controls="mobile-nav-drawer"
-        class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:bg-[var(--surface-muted)] md:hidden"
+        class="icon-pill-btn"
+        id="navBackBtn"
+        data-fallback-href={backFallback}
+        aria-label="Go back"
+        title="Back"
+        disabled={isHome}
       >
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6" />
         </svg>
       </button>
     </div>
-  </div>
-  <div class="ScrollProgress" aria-hidden="true"></div>
-</header>
 
-<dialog class="Drawer" id="mobile-nav-drawer" aria-label="Navigation drawer">
-  <div class="Drawer-scroller">
-    <nav class="Drawer-sheet p-5" aria-label="Mobile navigation">
-      <div class="flex items-center justify-between border-b border-[var(--border)] pb-4">
-        <span class="inline-flex items-center gap-2 font-display text-lg font-bold">
-          <DsaCrest class="h-7 w-7" />
-          <span>{SITE_META.brand}</span>
+    <div class="omnibar-wrap">
+      <div class="omnibar" id="omnibar">
+        <span class="omnibar-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
         </span>
-        <button
-          id="drawer-close"
-          type="button"
-          aria-label="Close navigation menu"
-          autofocus
-          class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-muted)]"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+        <label for="omnibarInput" class="sr-only">Search tracks, books, or CS topics</label>
+        <input
+          type="text"
+          id="omnibarInput"
+          class="omnibar-input"
+          placeholder={placeholderText}
+          autocomplete="off"
+          spellcheck="false"
+          role="combobox"
+          aria-expanded="false"
+          aria-controls="omnibarResults"
+          aria-autocomplete="list"
+        />
+        <span class="kbd-hint" aria-hidden="true">⌘K</span>
+        <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="Clear search">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
       </div>
+      <div class="omnibar-results" id="omnibarResults" role="listbox" aria-label="Search results" hidden></div>
+    </div>
 
-      <ul class="mt-4 flex flex-col gap-1">
-        <li>
-          <a href={baseUrl} data-drawer-link class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]">
-            <SectionIcon name="overview" class="h-4 w-4 shrink-0 text-[var(--accent)]" />
-            <span>Overview</span>
-          </a>
-        </li>
-        {navLinks.map((item) => (
-          <li>
-            <a href={item.href} data-drawer-link class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--text)] hover:bg-[var(--surface-muted)]">
-              <SectionIcon name={item.key} class="h-4 w-4 shrink-0 text-[var(--accent)]" />
-              <span>{item.label}</span>
-            </a>
-          </li>
-        ))}
-        <li>
-          <a href={SITE_META.portfolioUrl} target="_blank" rel="noopener noreferrer" data-drawer-link class="flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-base font-medium text-[var(--accent)] hover:bg-[var(--surface-muted)]">
-            <SectionIcon name="portfolio" class="h-4 w-4 shrink-0" />
-            <span>Chronicles Portfolio ↗</span>
-          </a>
-        </li>
-      </ul>
+    <div class="theme-segment" role="group" aria-label="Reading theme">
+      <button type="button" class="theme-btn" data-set-theme="light" aria-pressed="false" title="Light theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <span class="theme-btn-label">Light</span>
+      </button>
+      <button type="button" class="theme-btn" data-set-theme="sepia" aria-pressed="false" title="Sepia reading theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </svg>
+        <span class="theme-btn-label">Sepia</span>
+      </button>
+      <button type="button" class="theme-btn" data-set-theme="dark" aria-pressed="false" title="Dark theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <span class="theme-btn-label">Dark</span>
+      </button>
+    </div>
+  </header>
+</div>
 
-      <div class="space-y-3 border-t border-[var(--border)] pt-4">
-        <p class="text-xs text-[var(--text-muted)]">Swipe left or tap outside to close</p>
-      </div>
-    </nav>
-  </div>
-</dialog>
+<script type="application/json" id="wiki-search-index" is:inline set:html={serializedIndex}></script>
 
 <script>
-  const drawer = document.getElementById('mobile-nav-drawer') as HTMLDialogElement | null;
-  const openBtn = document.getElementById('drawer-open') as HTMLButtonElement | null;
-  const closeBtn = document.getElementById('drawer-close') as HTMLButtonElement | null;
-  const scroller = drawer?.querySelector('.Drawer-scroller') as HTMLElement | null;
-  const sheet = drawer?.querySelector('.Drawer-sheet') as HTMLElement | null;
-
-  if (drawer && openBtn && closeBtn && scroller && sheet) {
-    const openDrawer = async () => {
-      drawer.showModal();
-      if (!CSS.supports('scroll-initial-target', 'nearest')) {
-        scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
-        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-      }
-      scroller.scrollTo({ left: 0, behavior: 'auto' });
-    };
-    const closeDrawer = () => scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
-
-    if (!CSS.supports('animation-timeline: scroll()')) {
-      scroller.addEventListener('scroll', () => {
-        if (!sheet.offsetWidth) return;
-        const ratio = Math.max(0, Math.min(1, 1 - scroller.scrollLeft / sheet.offsetWidth));
-        drawer.style.setProperty('--drawer-backdrop', String(ratio));
-      });
-    }
-
-    const visibleThreshold = 1 / Math.max(1, window.innerWidth);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries.at(-1);
-        if (!entry) return;
-        if (entry.intersectionRatio < visibleThreshold && drawer.open) {
-          drawer.close();
-          openBtn.setAttribute('aria-expanded', 'false');
-        }
-        if (entry.intersectionRatio >= 0.99) openBtn.setAttribute('aria-expanded', 'true');
-      },
-      { root: drawer, threshold: [visibleThreshold, 1] }
-    );
-    observer.observe(sheet);
-
-    openBtn.addEventListener('click', openDrawer);
-    closeBtn.addEventListener('click', closeDrawer);
-    drawer.addEventListener('click', (event) => {
-      if (event.target instanceof Node && !sheet.contains(event.target)) closeDrawer();
-    });
-    drawer.addEventListener('cancel', (event) => {
-      if (event.cancelable) {
-        event.preventDefault();
-        closeDrawer();
-      }
-    });
-    drawer.querySelectorAll('[data-drawer-link]').forEach((link) => {
-      link.addEventListener('click', () => {
-        drawer.close();
-        openBtn.setAttribute('aria-expanded', 'false');
-      });
-    });
+  interface SearchItem {
+    group: string;
+    track: string;
+    title: string;
+    meta: string;
+    href: string;
+    q: string;
   }
 
-  // Study Studio controller (distinct localStorage keys from Chronicles)
-  const VALID_MODES = ['comfort', 'light', 'dark'] as const;
-  const VALID_STYLES = ['study', 'whiteboard', 'observatory'] as const;
-  const VALID_AMBIENTS = ['auto', 'dotgrid', 'constellation', 'ripples', 'off'] as const;
-  type Mode = (typeof VALID_MODES)[number];
-  type Style = (typeof VALID_STYLES)[number];
-  type Ambient = (typeof VALID_AMBIENTS)[number];
-
-  const MODE_LABELS: Record<Mode, string> = { comfort: 'Soft Eye', light: 'Light', dark: 'Dark' };
-  const STYLE_LABELS: Record<Style, string> = { study: 'Study Desk', whiteboard: 'Whiteboard', observatory: 'Observatory' };
-
-  const summaryEls = document.querySelectorAll<HTMLElement>('[data-appearance-summary]');
-  const modeBtns = document.querySelectorAll<HTMLButtonElement>('[data-mode-btn]');
-  const styleBtns = document.querySelectorAll<HTMLButtonElement>('[data-style-btn]');
-  const ambientBtns = document.querySelectorAll<HTMLButtonElement>('[data-ambient-btn]');
-  const resetBtns = document.querySelectorAll<HTMLButtonElement>('[data-appearance-reset]');
-  const schemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-
-  const readCurrentState = (): { mode: Mode; style: Style; ambient: Ambient } => {
-    const rawMode = document.documentElement.dataset.mode;
-    const rawStyle = document.documentElement.dataset.style;
-    const rawAmbient = document.documentElement.dataset.ambient;
-    return {
-      mode: VALID_MODES.includes(rawMode as Mode) ? (rawMode as Mode) : 'comfort',
-      style: VALID_STYLES.includes(rawStyle as Style) ? (rawStyle as Style) : 'study',
-      ambient: VALID_AMBIENTS.includes(rawAmbient as Ambient) ? (rawAmbient as Ambient) : 'dotgrid',
-    };
+  const TRACK_COLORS: Record<string, { color: string; soft: string; icon: string }> = {
+    dsa: {
+      color: 'var(--accent-dsa)',
+      soft: 'var(--accent-dsa-soft)',
+      icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+    },
+    'system-design': {
+      color: 'var(--accent-sd)',
+      soft: 'var(--accent-sd-soft)',
+      icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M6.5 10v4M17.5 10v4"/></svg>',
+    },
+    os: {
+      color: 'var(--accent-os)',
+      soft: 'var(--accent-os-soft)',
+      icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+    },
+    dbms: {
+      color: 'var(--accent-dbms)',
+      soft: 'var(--accent-dbms-soft)',
+      icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>',
+    },
+    'computer-networks': {
+      color: 'var(--accent-cn)',
+      soft: 'var(--accent-cn-soft)',
+      icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 0 0 18M12 3a14 14 0 0 1 0 18"/></svg>',
+    },
   };
 
-  const applyState = (mode: Mode, style: Style, ambient: Ambient, persist = true) => {
-    document.documentElement.dataset.mode = mode;
-    document.documentElement.dataset.style = style;
-    document.documentElement.dataset.ambient = ambient;
-    if (schemeMeta) schemeMeta.setAttribute('content', mode === 'dark' ? 'dark' : 'light');
-    (window as unknown as { __applyDsaIdentity?: (m: Mode, s: Style) => void }).__applyDsaIdentity?.(mode, style);
+  const escapeHtml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
 
-    if (persist) {
-      try {
-        localStorage.setItem('dsa-atlas-mode', mode);
-        localStorage.setItem('dsa-atlas-style', style);
-        localStorage.setItem('dsa-atlas-ambient', ambient);
-      } catch {}
+  const navBackBtn = document.getElementById('navBackBtn') as HTMLButtonElement | null;
+  navBackBtn?.addEventListener('click', () => {
+    const fallback = navBackBtn.dataset.fallbackHref || '/';
+    if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) {
+      window.history.back();
+    } else {
+      window.location.href = fallback;
+    }
+  });
+
+  const indexEl = document.getElementById('wiki-search-index');
+  const omnibar = document.getElementById('omnibar');
+  const input = document.getElementById('omnibarInput') as HTMLInputElement | null;
+  const results = document.getElementById('omnibarResults');
+  const clearBtn = document.getElementById('searchClearBtn');
+
+  let items: SearchItem[] = [];
+  try {
+    items = indexEl ? (JSON.parse(indexEl.textContent || '[]') as SearchItem[]) : [];
+  } catch {}
+
+  let activeIdx = -1;
+
+  const closeSearch = () => {
+    if (!results || !input) return;
+    results.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    activeIdx = -1;
+  };
+
+  const renderResults = (query: string) => {
+    if (!results || !input || !omnibar) return;
+    const q = query.trim().toLowerCase();
+    activeIdx = -1;
+    omnibar.classList.toggle('has-query', q.length > 0);
+
+    let matches: SearchItem[];
+    if (!q) {
+      matches = items.filter((item) => item.group === 'Tracks');
+    } else {
+      const tokens = q.split(/\s+/);
+      matches = items.filter((item) => tokens.every((tok) => item.q.includes(tok))).slice(0, 24);
     }
 
-    const summaryText = `${MODE_LABELS[mode]} · ${STYLE_LABELS[style]}`;
-    summaryEls.forEach((el) => { el.textContent = summaryText; });
-    modeBtns.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.modeBtn === mode ? 'true' : 'false'));
-    styleBtns.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.styleBtn === style ? 'true' : 'false'));
-    ambientBtns.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.ambientBtn === ambient ? 'true' : 'false'));
-    resetBtns.forEach((btn) => { btn.hidden = mode === 'comfort' && style === 'study' && ambient === 'dotgrid'; });
+    if (matches.length === 0) {
+      results.innerHTML = `<div class="search-empty">No matches for “${escapeHtml(query)}”. Try <em>arrays</em>, <em>caching</em>, <em>paging</em>, or <em>tcp</em>.</div>`;
+    } else {
+      const groupOrder = ['Tracks', 'DSA Atlas', 'System Design', 'Operating Systems', 'DBMS', 'Computer Networks'];
+      let flatIdx = 0;
+      const html: string[] = [];
+
+      for (const group of groupOrder) {
+        const groupItems = matches.filter((m) => m.group === group);
+        if (!groupItems.length) continue;
+        html.push(`<div class="search-group-label">${escapeHtml(group)}</div>`);
+        for (const entry of groupItems) {
+          const style = TRACK_COLORS[entry.track] || TRACK_COLORS.dsa;
+          html.push(`
+            <a
+              href="${escapeHtml(entry.href)}"
+              class="search-item"
+              role="option"
+              aria-selected="false"
+              data-idx="${flatIdx++}"
+            >
+              <span class="search-dot" style="--item-accent:${style.color};--item-soft:${style.soft};">${style.icon}</span>
+              <span class="search-item-body">
+                <span class="search-item-title">${escapeHtml(entry.title)}</span>
+                <span class="search-item-meta">${escapeHtml(entry.meta)}</span>
+              </span>
+            </a>
+          `);
+        }
+      }
+      results.innerHTML = html.join('');
+    }
+
+    results.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
   };
 
-  const initial = readCurrentState();
-  applyState(initial.mode, initial.style, initial.ambient, false);
+  if (input && results && omnibar) {
+    input.addEventListener('focus', () => renderResults(input.value));
+    input.addEventListener('input', () => renderResults(input.value));
 
-  modeBtns.forEach((btn) => btn.addEventListener('click', () => {
-    const next = btn.dataset.modeBtn as Mode;
-    if (VALID_MODES.includes(next)) applyState(next, readCurrentState().style, readCurrentState().ambient);
-  }));
-  styleBtns.forEach((btn) => btn.addEventListener('click', () => {
-    const next = btn.dataset.styleBtn as Style;
-    if (VALID_STYLES.includes(next)) applyState(readCurrentState().mode, next, readCurrentState().ambient);
-  }));
-  ambientBtns.forEach((btn) => btn.addEventListener('click', () => {
-    const next = btn.dataset.ambientBtn as Ambient;
-    if (VALID_AMBIENTS.includes(next)) applyState(readCurrentState().mode, readCurrentState().style, next);
-  }));
-  resetBtns.forEach((btn) => btn.addEventListener('click', () => applyState('comfort', 'study', 'dotgrid')));
+    clearBtn?.addEventListener('click', () => {
+      input.value = '';
+      input.focus();
+      renderResults('');
+    });
 
-  const appearanceTrigger = document.getElementById('appearance-trigger') as HTMLButtonElement | null;
-  const appearancePopover = document.getElementById('appearance-popover') as HTMLElement | null;
-  if (appearanceTrigger && appearancePopover && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
-    appearanceTrigger.addEventListener('click', () => appearancePopover.classList.toggle(':popover-open'));
-    document.addEventListener('click', (event) => {
-      if (event.target instanceof Node && !appearancePopover.contains(event.target) && !appearanceTrigger.contains(event.target)) {
-        appearancePopover.classList.remove(':popover-open');
+    input.addEventListener('keydown', (e) => {
+      const links = Array.from(results.querySelectorAll<HTMLAnchorElement>('.search-item'));
+      if (e.key === 'Escape') {
+        input.value = '';
+        omnibar.classList.remove('has-query');
+        closeSearch();
+        input.blur();
+        return;
+      }
+      if (e.key === 'ArrowDown' && links.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % links.length;
+      } else if (e.key === 'ArrowUp' && links.length) {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + links.length) % links.length;
+      } else if (e.key === 'Enter' && links.length) {
+        e.preventDefault();
+        const chosen = links[Math.max(0, activeIdx)];
+        if (chosen) window.location.href = chosen.href;
+        return;
+      } else {
+        return;
+      }
+      links.forEach((el, i) => el.setAttribute('aria-selected', i === activeIdx ? 'true' : 'false'));
+      links[activeIdx]?.scrollIntoView({ block: 'nearest' });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.target instanceof Element && !e.target.closest('.omnibar-wrap')) closeSearch();
+    });
+
+    // Global ⌘K / Ctrl+K / `/` shortcut to focus Omnibar
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        input.focus();
+        input.select();
+        return;
+      }
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      const typing =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        (document.activeElement as HTMLElement | null)?.isContentEditable;
+      if (!typing && e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        input.focus();
       }
     });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') appearancePopover.classList.remove(':popover-open');
+
+    // Hook Start Page search CTA pill
+    document.querySelectorAll<HTMLElement>('[data-open-omnibar]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        input.focus();
+        renderResults(input.value);
+      });
     });
   }
 </script>

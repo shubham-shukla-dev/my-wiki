@@ -78,53 +78,81 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
       </p>
     </div>
 
-    <!-- Kindle Reader Frame -->
-    <div class="kindle-page-frame" style="perspective: 1200px;">
+    <!-- Kindle / Safari Paper Reader Frame -->
+    <div class="kindle-page-frame">
+      <!-- Slim top progress hairline -->
+      <div class="reader-progress-track" aria-hidden="true">
+        <div data-book-progress-bar class="reader-progress-fill" style={`width: ${initialPct}%;`}></div>
+      </div>
+
       <!-- Top Reader Toolbar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-muted)]/55 px-4 py-2.5 sm:px-6">
+      <div class="reader-toolbar">
         <div class="flex min-w-0 items-center gap-2">
           <button
             type="button"
             data-book-toc-toggle
             aria-expanded="true"
             aria-controls={tocId}
-            class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]"
+            class="reader-ctrl"
           >
-            <span aria-hidden="true">☰</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
             <span>Contents</span>
           </button>
-          <span data-book-running-title class="hidden max-w-[34ch] truncate text-xs font-medium text-[var(--text-muted)] sm:inline lg:max-w-[48ch]">
+          <span data-book-running-title class="hidden max-w-[34ch] truncate text-xs font-medium text-[var(--ink-muted)] sm:inline lg:max-w-[46ch]">
             {firstLabel}
           </span>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <div role="group" aria-label="Font size" class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface)]">
+          <button
+            type="button"
+            data-book-font-family
+            aria-pressed="false"
+            title="Switch between Sans and Serif reading font"
+            class="reader-ctrl"
+          >
+            <span data-book-font-family-label>Serif</span>
+          </button>
+
+          <div role="group" aria-label="Font size" class="inline-flex items-center gap-0.5 rounded-[9px] border border-[var(--border)] p-0.5">
             <button
               type="button"
               data-book-font="-1"
               aria-label="Decrease text size"
-              class="min-h-11 min-w-11 px-2.5 text-xs font-bold text-[var(--text)] hover:text-[var(--accent)]"
+              class="reader-ctrl border-0"
+              style="height:26px;min-width:28px;padding:0 6px;"
             >
               A−
             </button>
-            <span class="h-4 w-px bg-[var(--border)]" aria-hidden="true"></span>
             <button
               type="button"
               data-book-font="1"
               aria-label="Increase text size"
-              class="min-h-11 min-w-11 px-2.5 text-xs font-bold text-[var(--text)] hover:text-[var(--accent)]"
+              class="reader-ctrl border-0"
+              style="height:26px;min-width:28px;padding:0 6px;"
             >
               A+
             </button>
           </div>
+
+          <!-- Inline 3-theme dots (visible inside maximized Full View) -->
+          <div class="reader-theme-group" role="group" aria-label="Reader theme">
+            <button type="button" class="reader-theme-dot" data-t="light" aria-label="Light theme" aria-pressed="false" title="Light"></button>
+            <button type="button" class="reader-theme-dot" data-t="sepia" aria-label="Sepia theme" aria-pressed="false" title="Sepia"></button>
+            <button type="button" class="reader-theme-dot" data-t="dark" aria-label="Dark theme" aria-pressed="false" title="Dark"></button>
+          </div>
+
+          <span class="reader-divider hidden sm:inline-block" aria-hidden="true"></span>
 
           <button
             type="button"
             data-book-expand
             aria-pressed="false"
             aria-label="Expand book to full screen"
-            class="inline-flex min-h-11 min-w-[100px] items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            title="Toggle full view (F)"
+            class="reader-ctrl primary-expand"
           >
             <span data-book-expand-icon aria-hidden="true">⤢</span>
             <span data-book-expand-label>Full View</span>
@@ -215,33 +243,27 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
         </div>
       </div>
 
-      <!-- Bottom Kindle Page-Turn Bar + Progress Hairline -->
-      <div class="border-t border-[var(--border)] bg-[var(--surface-muted)]/45">
-        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <button
-            type="button"
-            data-book-prev
-            class="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] disabled:opacity-40"
-          >
-            ← Previous Page
-          </button>
+      <!-- Minimal Bottom Page-Turn Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--surface-paper)] px-4 py-2.5 sm:px-6">
+        <button
+          type="button"
+          data-book-prev
+          class="inline-flex h-9 items-center rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-4 text-xs font-semibold text-[var(--ink)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-35"
+        >
+          ← Previous
+        </button>
 
-          <div class="flex items-center gap-3 text-xs font-mono text-[var(--text-muted)]">
-            <span data-book-loc class="font-bold text-[var(--text)]">Page 1 of {chapters.length} · {initialPct}%</span>
-          </div>
+        <span data-book-loc class="font-mono text-xs font-medium text-[var(--ink-muted)]">
+          Page 1 of {chapters.length} · {initialPct}%
+        </span>
 
-          <button
-            type="button"
-            data-book-next
-            class="inline-flex min-h-11 min-w-[128px] items-center justify-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] hover:opacity-90 disabled:opacity-40"
-          >
-            {chapters.length <= 1 ? 'Book Complete' : 'Next Page →'}
-          </button>
-        </div>
-
-        <div class="h-1 w-full bg-[var(--border)]/50">
-          <div data-book-progress-bar class="h-full bg-[var(--accent)] transition-all duration-300" style={`width: ${initialPct}%;`}></div>
-        </div>
+        <button
+          type="button"
+          data-book-next
+          class="inline-flex h-9 min-w-[116px] items-center justify-center rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-contrast)] transition-opacity hover:opacity-90 disabled:opacity-35"
+        >
+          {chapters.length <= 1 ? 'Book Complete' : 'Next Page →'}
+        </button>
       </div>
     </div>
   </div>
@@ -271,6 +293,27 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
     const expandIcon = root.querySelector<HTMLElement>('[data-book-expand-icon]');
     const expandLbl = root.querySelector<HTMLElement>('[data-book-expand-label]');
     const fontBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-book-font]'));
+    const fontFamilyBtn = root.querySelector<HTMLButtonElement>('[data-book-font-family]');
+    const fontFamilyLbl = root.querySelector<HTMLElement>('[data-book-font-family-label]');
+    const READER_FONT_KEY = 'my-wiki-reader-font';
+
+    const applyReaderFont = (family: 'sans' | 'serif', persist = true) => {
+      root.dataset.readerFont = family;
+      if (fontFamilyBtn) fontFamilyBtn.setAttribute('aria-pressed', String(family === 'serif'));
+      if (fontFamilyLbl) fontFamilyLbl.textContent = family === 'serif' ? 'Sans' : 'Serif';
+      if (persist) {
+        try { localStorage.setItem(READER_FONT_KEY, family); } catch {}
+      }
+    };
+    try {
+      const savedFam = localStorage.getItem(READER_FONT_KEY);
+      applyReaderFont(savedFam === 'serif' ? 'serif' : 'sans', false);
+    } catch {
+      applyReaderFont('sans', false);
+    }
+    fontFamilyBtn?.addEventListener('click', () => {
+      applyReaderFont(root.dataset.readerFont === 'serif' ? 'sans' : 'serif');
+    });
 
     const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
 
@@ -494,6 +537,11 @@ const initialPct = chapters.length > 0 ? Math.round((1 / chapters.length) * 100)
       const rect = root.getBoundingClientRect();
       const inView = root.classList.contains('is-expanded') || (rect.top < window.innerHeight && rect.bottom > 0);
       if (!inView) return;
+      if (e.key.toLowerCase() === 'f' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setExpanded(!root.classList.contains('is-expanded'));
+        return;
+      }
       if (e.key === 'ArrowRight' && current < pages.length - 1) goTo(current + 1);
       if (e.key === 'ArrowLeft' && current > 0) goTo(current - 1);
     });
